@@ -69,7 +69,7 @@ $router->post('/api/auth/login',   [AuthController::class, 'apiLogin']);
 $router->post('/api/auth/logout',  [AuthController::class, 'apiLogout']);
 $router->get('/api/auth/me',       [AuthController::class, 'apiMe']);
 
-// Şifre Sıfırlama (Hafta 10 - Görev 5: Reset Password + Mailtrap)
+// Şifre Sıfırlama (Hafta 12 - Görev 5: Reset Password + Mailtrap)
 $router->get('/forgot-password',            [AuthController::class, 'showForgotPassword']);
 $router->post('/forgot-password',           [AuthController::class, 'forgotPassword']);
 $router->get('/reset-password',             [AuthController::class, 'showResetPassword']);
@@ -110,7 +110,7 @@ $router->get('/api/openapi.json', [ApiController::class, 'openapi']);
 $router->get('/api/test-500',     [ApiController::class, 'test500']); // 5xx Guardian & Log Test Uç Noktası (Hafta 07)
 $router->get('/api/mail/status',  [ApiController::class, 'mailStatus']); // Mailtrap Dış Servis Durumu
 $router->post('/api/mail/test',   [ApiController::class, 'mailTest']);   // Mailtrap Test E-postası (REST)
-$router->get('/api/exchange-rates',         [ApiController::class, 'exchangeRates']);   // Frankfurter (ECB) Döviz Kurları - Hafta 10 Görev 6
+$router->get('/api/exchange-rates',         [ApiController::class, 'exchangeRates']);   // Frankfurter (ECB) Döviz Kurları - Hafta 12 Görev 6
 $router->get('/api/exchange-rates/convert', [ApiController::class, 'exchangeConvert']); // Tutar Çevirisi (TRY / USD / EUR)
 
 // -------------------------------------------------------------

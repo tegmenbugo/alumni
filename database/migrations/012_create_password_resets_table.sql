@@ -1,6 +1,6 @@
 -- Migration 012: Şifre Sıfırlama Token Tablosu (password_resets)
 -- Kaynak: ddd.md Bölüm 4.8, 5 ve 9.6 (Password Reset Flow)
--- Hafta 10 - Görev 5: Reset password e-postası (Mailtrap Out Service)
+-- Hafta 12 - Görev 5: Reset password e-postası (Mailtrap Out Service)
 -- Doç. Dr. Emre Akadal · YBSB3001 Web Programming
 --
 -- Güvenlik notu: Token'ın kendisi asla saklanmaz; yalnızca SHA-256 özeti (token_hash) tutulur.

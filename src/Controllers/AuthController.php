@@ -12,7 +12,7 @@ use App\Services\PasswordResetService;
  * AuthController (Kimlik Doğrulama ve Kayıt Denetleyicisi)
  * ddd.md Bölüm 8 (Auth & RBAC) kurallarına uygun kullanıcı kaydı, giriş, çıkış
  * ve şifre sıfırlama (Web & REST API) işlemlerini yönetir.
- * Doç. Dr. Emre Akadal · YBSB3001 Web Programming - Hafta 09 & Hafta 10
+ * Doç. Dr. Emre Akadal · YBSB3001 Web Programming - Hafta 09 & Hafta 12
  */
 class AuthController
 {
@@ -409,7 +409,7 @@ class AuthController
     }
 
     // =========================================================================
-    // ŞİFRE SIFIRLAMA (RESET PASSWORD) - Hafta 10 Görev 5
+    // ŞİFRE SIFIRLAMA (RESET PASSWORD) - Hafta 12 Görev 5
     // İş mantığı PasswordResetService (Service Layer) içindedir.
     // =========================================================================
 

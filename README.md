@@ -111,11 +111,11 @@ alumni/
 │       ├── 005_create_skills_tables.sql
 │       ├── 006_create_job_postings_tables.sql
 │       ├── 007_seed_initial_data.sql
-│       ├── 008_update_job_postings_table.sql      # [Hafta 06 → Hafta 10'da uygulandı] İlan tablosu genişletme (maaş, çalışma ortamı vb.)
-│       ├── 009_update_job_applications_table.sql  # [Hafta 06 → Hafta 10'da uygulandı] Başvuru tablosu genişletme (CV, portfolyo vb.)
+│       ├── 008_update_job_postings_table.sql      # [Hafta 06 → Hafta 12'de uygulandı] İlan tablosu genişletme (maaş, çalışma ortamı vb.)
+│       ├── 009_update_job_applications_table.sql  # [Hafta 06 → Hafta 12'de uygulandı] Başvuru tablosu genişletme (CV, portfolyo vb.)
 │       ├── 010_add_password_hash_to_users_table.sql # [Hafta 09] Kayıt & Auth parola özeti migrasyonu
 │       ├── 011_assign_admin_role_to_owner.sql       # [Hafta 09] Proje sahibine admin rolü atama migrasyonu
-│       └── 012_create_password_resets_table.sql     # [Hafta 10] Şifre sıfırlama token tablosu (password_resets)
+│       └── 012_create_password_resets_table.sql     # [Hafta 12] Şifre sıfırlama token tablosu (password_resets)
 │
 ├── data/                               # [KALICI VERİ DEPOSU (Volume)]
 │   ├── alumni.sqlite                   # SQLite veritabanı dosyası
@@ -145,12 +145,12 @@ alumni/
 │   │   ├── User.php                    # Kullanıcı modeli (İş ilanları ve başvuru ilişkileri ile)
 │   │   ├── JobPosting.php              # İş İlanı modeli (ddd.md iş kuralları ve validasyon ile)
 │   │   ├── JobApplication.php          # Başvuru modeli (BelongsTo JobPosting, BelongsTo User)
-│   │   └── PasswordReset.php           # [Hafta 10] Şifre sıfırlama token'ları (SHA-256 özet, süre, tek kullanım)
+│   │   └── PasswordReset.php           # [Hafta 12] Şifre sıfırlama token'ları (SHA-256 özet, süre, tek kullanım)
 │   │
 │   ├── Services/                       # [SERVİS KATMANI (SERVICE LAYER) & DIŞ SERVİS ENTEGRASYONLARI]
 │   │   ├── MailtrapService.php         # Mailtrap SMTP / Sandbox HTTP API dış e-posta servisi
-│   │   ├── ExchangeRateService.php     # [Hafta 10] Frankfurter (ECB) döviz kurları ile maaş çevirisi (önbellek + yedek)
-│   │   └── PasswordResetService.php    # [Hafta 10] Şifremi Unuttum akışı (User + PasswordReset + MailtrapService)
+│   │   ├── ExchangeRateService.php     # [Hafta 12] Frankfurter (ECB) döviz kurları ile maaş çevirisi (önbellek + yedek)
+│   │   └── PasswordResetService.php    # [Hafta 12] Şifremi Unuttum akışı (User + PasswordReset + MailtrapService)
 │   │
 │   └── Controllers/                    # [CONTROLLER KATMANI (C)]
 │       ├── UserController.php          # [Web Controller] HTML arayüz CRUD işlemleri (/users)
@@ -178,8 +178,8 @@ alumni/
 │   ├── auth/                           # [KİMLİK DOĞRULAMA - Hafta 09 & 10]
 │   │   ├── login.php                   # Oturum açma sayfası ve demo hesap hızlı doldurma kartları
 │   │   ├── register.php                # Rol seçimli (Mezun/Öğrenci) yeni kullanıcı kayıt sayfası
-│   │   ├── forgot_password.php         # [Hafta 10] Şifremi Unuttum formu (/forgot-password)
-│   │   └── reset_password.php          # [Hafta 10] Yeni parola belirleme formu (/reset-password?token=...)
+│   │   ├── forgot_password.php         # [Hafta 12] Şifremi Unuttum formu (/forgot-password)
+│   │   └── reset_password.php          # [Hafta 12] Yeni parola belirleme formu (/reset-password?token=...)
 │   ├── errors/                         # [HATA ŞABLONLARI - Hafta 07 & 09]
 │   │   ├── 403.php                     # Yetkisiz erişim (403 Forbidden) RBAC bilgilendirme sayfası
 │   │   └── 404.php                     # Generic 404 sayfası ve otomatik geri sayımlı redirect
@@ -405,7 +405,7 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 * **Giriş & Çıkış (`GET/POST /login`, `GET/POST /logout`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`):**
   * `User::authenticate()` ile e-posta + Bcrypt parola doğrulaması yapılır, başarılı girişte `session_regenerate_id(true)` ile session fixation engellenir ve `$_SESSION['user']` başlatılır.
   * `status` değeri **`suspended`** veya **`pending`** olan hesapların girişi `403 Forbidden` ile durdurulur.
-* **Şifremi Unuttum & Şifre Sıfırlama (`GET/POST /forgot-password`, `GET/POST /reset-password`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Hafta 10):**
+* **Şifremi Unuttum & Şifre Sıfırlama (`GET/POST /forgot-password`, `GET/POST /reset-password`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Hafta 12):**
   * Giriş sayfasındaki **"Şifremi unuttum?"** bağlantısıyla başlar; tek kullanımlık, 60 dakika geçerli bağlantı Mailtrap ile e-postalanır. Ayrıntılar: [Şifre Sıfırlama Akışı](#password-reset-flow).
 
 ### 3. `AuthMiddleware` Koruma Katmanı ([`src/Middlewares/AuthMiddleware.php`](./src/Middlewares/AuthMiddleware.php))
@@ -447,7 +447,7 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 ---
 
 <a id="layers-and-out-services"></a>
-## 🧱 Mimari Katmanlar ve Dış Servisler (Layers & Out Services)
+## 🧱 Mimari Katmanlar ve Dış Servisler (Layers & Out Services — Hafta 12)
 
 Alumni Tracking System, yalnızca ham MVC ile sınırlı kalmayıp sorumlulukları net biçimde ayıran **5 katmanlı mimari (Layered Architecture)** ve dış dünyaya bağlanan **Dış Servisler (Out Services)** yaklaşımıyla yapılandırılmıştır.
 
@@ -537,7 +537,7 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
   | Servis çökük, önbellek boş | Çeviri gösterilmez, sayfa normal çalışır; API `503` döner | `unavailable` |
 
   Başarısız bir istekten sonra **5 dakika** tekrar denenmez; böylece servis çöktüğünde sayfalar her istekte 5 saniye beklemez. Hiçbir ilanda maaş yoksa dış servise hiç istek atılmaz. Her canlı istek `logs/exchange.log` dosyasına kaydedilir.
-* **Ön Koşul — Migrasyon `008` & `009`:** Hafta 06'da talimat gereği oluşturulup bekletilen bu iki migrasyon Hafta 10'da uygulandı. Uygulanmadan önce `job_postings` tablosunda maaş ve çalışma ortamı sütunları, `job_applications` tablosunda CV/portfolyo sütunları bulunmadığından ilan yayınlama ve başvuru `500` hatası veriyordu.
+* **Ön Koşul — Migrasyon `008` & `009`:** Hafta 06'da talimat gereği oluşturulup bekletilen bu iki migrasyon Hafta 12'de uygulandı. Uygulanmadan önce `job_postings` tablosunda maaş ve çalışma ortamı sütunları, `job_applications` tablosunda CV/portfolyo sütunları bulunmadığından ilan yayınlama ve başvuru `500` hatası veriyordu.
 * **Veri Bütünlüğü:** Veritabanında maaş daima **orijinal para birimiyle** saklanır; çeviri yalnızca gösterim içindir ve kaydedilmez ([ddd.md Bölüm 9.2 - Kural 10](./ddd.md)).
 * **Yapılandırma (`.env`, opsiyonel):** `EXCHANGE_RATE_API_URL` (vars. `https://api.frankfurter.dev/v1`) ve `EXCHANGE_RATE_CACHE_TTL` (vars. `21600` saniye).
 
@@ -554,9 +554,8 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 * [x] **Week 07:** Business Rules, Validation Contract, Logger Middleware, 404 & 5xx Guardians, Persistent File Logging (`logs/error.logs`), Generic 404 Page & Invalid Request Redirect.
 * [x] **Week 08:** Feature Branching Workflow (`git checkout -b feature/homepage-design` & return to `main`), Modern Alumni Portal Homepage, Brand Identity Guidelines ([brand.md](./brand.md)) & Design System Specification ([DESIGN.md](./DESIGN.md) via VoltAgent standard).
 * [x] **Week 09:** Authorization, Registration, Login/Logout, AuthMiddleware, Admin Panel, Dynamic Navigation, User-Specific Pages & Auth README — Complete RBAC (`ddd.md` Sec 8), Bcrypt `password_hash`, `AuthController` (`/register`, `/login`, `/logout`, `/api/auth/*`), `AuthMiddleware` (session, RBAC, job/application & ownership guards), `AdminController` (`/admin` + owner `admin` assignment), `DashboardController` (`/dashboard`, `/my-jobs`, `/my-applications`), Dynamic Role-Based Navbar (`views/partials/navbar.php`), `views/errors/403.php`, migrations `010`–`011`, and `#auth-section` in `README.md`.
-* [x] **Service Layers & Out Services (Mailtrap):** Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`), and a second out service: **Frankfurter (ECB) exchange rates** via [`ExchangeRateService`](./src/Services/ExchangeRateService.php) for salary conversion (`/api/exchange-rates`, `/api/exchange-rates/convert`). Migrations `008` and `009` (created but intentionally left pending in Week 06) were applied, fixing job posting and job application (HTTP 500 on missing columns).
-* [ ] **Week 10:** Views & front-end integration.
-* [ ] **Week 11:** Authentication & authorization.
-* [ ] **Week 12:** Service layers.
+* [x] **Week 10:** Views & front-end integration — *covered in Week 08 & Week 09:* modern portal homepage and redesign of all pages per [brand.md](./brand.md) & [DESIGN.md](./DESIGN.md) (Week 08), role-based dynamic navbar (`views/partials/navbar.php`) and user-specific pages `/dashboard`, `/my-jobs`, `/my-applications` (Week 09).
+* [x] **Week 11:** Authentication & authorization — *covered in Week 09:* registration, login/logout, Bcrypt passwords, `AuthMiddleware` RBAC & ownership guards, admin panel and `ddd.md` Section 8 authorization matrix.
+* [x] **Week 12:** Service Layers & Out Services — Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`), and a second out service: **Frankfurter (ECB) exchange rates** via [`ExchangeRateService`](./src/Services/ExchangeRateService.php) for salary conversion (`/api/exchange-rates`, `/api/exchange-rates/convert`). Migrations `008` and `009` (created but intentionally left pending in Week 06) were applied, fixing job posting and job application (HTTP 500 on missing columns).
 * [ ] **Week 13:** Deployment & CI/CD.
 * [ ] **Week 14:** Final presentations — system handover.

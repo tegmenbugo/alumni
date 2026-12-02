@@ -14,7 +14,7 @@ use PDO;
  *   - Token süresi dolunca (expires_at) geçersizdir.
  *   - Yeni token üretildiğinde kullanıcının önceki kullanılmamış token'ları iptal edilir.
  *
- * Doç. Dr. Emre Akadal · YBSB3001 Web Programming - Hafta 10
+ * Doç. Dr. Emre Akadal · YBSB3001 Web Programming - Hafta 12
  */
 class PasswordReset
 {

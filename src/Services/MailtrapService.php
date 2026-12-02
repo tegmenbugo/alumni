@@ -5,7 +5,7 @@ use App\Core\Env;
 use App\Middlewares\LoggerMiddleware;
 
 /**
- * MailtrapService (Servis Katmanı & Dış Servis Entegrasyonu - Hafta 10/12)
+ * MailtrapService (Servis Katmanı & Dış Servis Entegrasyonu - Hafta 12)
  *
  * MVC mimarisinde Controller ve Model katmanlarını dış e-posta servisi ayrıntılarından
  * soyutlayan Service Layer bileşenidir.
@@ -233,7 +233,7 @@ class MailtrapService
     }
 
     /**
-     * 4. Şifre sıfırlama bağlantısı içeren e-postayı gönderir (Hafta 10 - Görev 5).
+     * 4. Şifre sıfırlama bağlantısı içeren e-postayı gönderir (Hafta 12 - Görev 5).
      */
     public static function sendPasswordResetEmail(array $user, string $resetUrl, int $ttlMinutes): array
     {

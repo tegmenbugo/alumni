@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\PasswordReset;
 
 /**
- * PasswordResetService (Servis Katmanı - Hafta 10 Görev 5)
+ * PasswordResetService (Servis Katmanı - Hafta 12 Görev 5)
  *
  * "Şifremi Unuttum" akışını orkestre eder: User ve PasswordReset modellerini ve
  * MailtrapService dış servisini bir araya getirir. Web (AuthController) ve REST API

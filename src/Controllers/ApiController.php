@@ -186,7 +186,7 @@ class ApiController
                 ],
                 [
                     'name'        => 'ExternalServices',
-                    'description' => 'Dış Servis Entegrasyonları: Frankfurter (ECB) döviz kurları ile maaş çevirisi (Hafta 10)'
+                    'description' => 'Dış Servis Entegrasyonları: Frankfurter (ECB) döviz kurları ile maaş çevirisi (Hafta 12)'
                 ],
                 [
                     'name'        => 'JobApplications',

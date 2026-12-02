@@ -5,7 +5,7 @@ use App\Core\Env;
 use App\Middlewares\LoggerMiddleware;
 
 /**
- * ExchangeRateService (Servis Katmanı & Dış Servis Entegrasyonu - Hafta 10 Görev 6)
+ * ExchangeRateService (Servis Katmanı & Dış Servis Entegrasyonu - Hafta 12 Görev 6)
  *
  * İş ilanlarındaki maaşları (TRY / USD / EUR) diğer para birimlerine çevirmek için
  * Frankfurter API'sinden (Avrupa Merkez Bankası - ECB referans kurları) güncel kurları alır.

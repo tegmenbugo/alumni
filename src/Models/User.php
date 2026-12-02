@@ -331,7 +331,7 @@ class User
     }
 
     /**
-     * Kullanıcının parolasını Bcrypt ile özetleyerek günceller (Şifre Sıfırlama - Hafta 10).
+     * Kullanıcının parolasını Bcrypt ile özetleyerek günceller (Şifre Sıfırlama - Hafta 12).
      */
     public static function updatePassword(int $id, string $newPassword): bool
     {

@@ -1,6 +1,6 @@
 -- Migration 009: Job Applications Tablosu Güncellemesi (Hafta 06)
 -- Kaynak: ddd.md Bölüm 4.7 & 5
--- Durum: Hafta 06'da oluşturuldu ve talimat gereği bekletildi; Hafta 10'da uygulandı (ilan/başvuru formları bu sütunlara yazar)
+-- Durum: Hafta 06'da oluşturuldu ve talimat gereği bekletildi; Hafta 12'de uygulandı (ilan/başvuru formları bu sütunlara yazar)
 
 -- 1. Başvuru Süreci Yeni Sütunlarının Eklenmesi
 ALTER TABLE job_applications ADD COLUMN resume_url VARCHAR(255);
