@@ -39,7 +39,7 @@ class PasswordReset
 
     /**
      * password_resets tablosunun varlığını garanti eder.
-     * 007-009 migrasyonları bilinçli olarak beklemede tutulduğu için `php migrate.php`
+     * 007 (tohum veri) migrasyonu bilinçli olarak beklemede tutulduğu için `php migrate.php`
      * çalıştırılmadan da (User::ensureAuthColumns() ile aynı yaklaşım) yalnızca 012 güvenle uygulanır.
      */
     public static function ensureTable(): void

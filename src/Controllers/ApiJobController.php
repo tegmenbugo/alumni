@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 use App\Services\MailtrapService;
+use App\Services\ExchangeRateService;
 
 /**
  * ApiJobController (REST API Controller)
@@ -40,7 +41,7 @@ class ApiJobController
         ];
 
         $jobs = JobPosting::all(array_filter($filters));
-        Response::json($jobs, 200);
+        Response::json(ExchangeRateService::attachSalaryConversions($jobs), 200);
     }
 
     /**
@@ -120,6 +121,7 @@ class ApiJobController
         }
 
         $job['applications_count'] = count(JobPosting::applications((int)$id));
+        $job['salary_converted'] = ExchangeRateService::convertSalary($job);
         Response::json($job, 200);
     }
 

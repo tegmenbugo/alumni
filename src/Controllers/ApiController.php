@@ -5,6 +5,7 @@ use App\Core\Response;
 use App\Core\View;
 use App\Middlewares\AuthMiddleware;
 use App\Services\MailtrapService;
+use App\Services\ExchangeRateService;
 
 /**
  * ApiController (MVC - Controller Katmanı)
@@ -105,6 +106,60 @@ class ApiController
     }
 
     /**
+     * GET /api/exchange-rates - Frankfurter (ECB) dış servisinden güncel döviz kurları (herkese açık)
+     */
+    public function exchangeRates(): void
+    {
+        $rates = ExchangeRateService::getRates();
+        Response::json($rates, $rates['available'] ? 200 : 503);
+    }
+
+    /**
+     * GET /api/exchange-rates/convert?amount=45000&from=TRY&to=USD - Tutar çevirisi (herkese açık)
+     */
+    public function exchangeConvert(): void
+    {
+        $amountRaw = trim((string)($_GET['amount'] ?? ''));
+        $from      = strtoupper(trim((string)($_GET['from'] ?? '')));
+        $to        = strtoupper(trim((string)($_GET['to'] ?? '')));
+
+        $errors = [];
+        if ($amountRaw === '' || !is_numeric($amountRaw) || (float)$amountRaw < 0) {
+            $errors['amount'] = 'amount 0 veya pozitif bir sayı olmalıdır.';
+        }
+        foreach (['from' => $from, 'to' => $to] as $field => $code) {
+            if (!in_array($code, ExchangeRateService::SUPPORTED, true)) {
+                $errors[$field] = "{$field} yalnızca şu para birimlerinden biri olabilir: " . implode(', ', ExchangeRateService::SUPPORTED) . '.';
+            }
+        }
+        if (!empty($errors)) {
+            Response::json(['error' => 'Doğrulama Hatası (Validation Failed)', 'errors' => $errors], 422);
+        }
+
+        $amount = (float)$amountRaw;
+        $result = ExchangeRateService::convert($amount, $from, $to);
+        $rates  = ExchangeRateService::getRates();
+
+        if ($result === null) {
+            Response::json([
+                'error'   => 'Döviz kuru servisine şu an ulaşılamıyor (503 Service Unavailable)',
+                'source'  => $rates['source'],
+            ], 503);
+        }
+
+        Response::json([
+            'amount'    => $amount,
+            'from'      => $from,
+            'to'        => $to,
+            'result'    => round($result, 2),
+            'rate'      => round(ExchangeRateService::rate($from, $to), 6),
+            'rate_date' => $rates['date'],
+            'source'    => $rates['source'],
+            'provider'  => $rates['provider'],
+        ], 200);
+    }
+
+    /**
      * GET /api/openapi.json - OpenAPI 3.0 Şeması
      */
     public function openapi(): void
@@ -128,6 +183,10 @@ class ApiController
                 [
                     'name'        => 'Auth',
                     'description' => 'Kimlik Doğrulama, Kayıt ve RBAC Rol Yönetimi (Hafta 09)'
+                ],
+                [
+                    'name'        => 'ExternalServices',
+                    'description' => 'Dış Servis Entegrasyonları: Frankfurter (ECB) döviz kurları ile maaş çevirisi (Hafta 10)'
                 ],
                 [
                     'name'        => 'JobApplications',
@@ -432,7 +491,7 @@ class ApiController
                             ['name' => 'q', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string']],
                             ['name' => 'type', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string']]
                         ],
-                        'responses'   => ['200' => ['description' => 'İlanlar listesi']]
+                        'responses'   => ['200' => ['description' => 'İlanlar listesi (her ilanda salary_converted alanı ile)']]
                     ],
                     'post' => [
                         'tags'        => ['JobPostings'],
@@ -474,7 +533,7 @@ class ApiController
                         'tags'       => ['JobPostings'],
                         'summary'    => 'Tekil iş ilanı detayı - ApiJobController::show',
                         'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]],
-                        'responses'  => ['200' => ['description' => 'İlan detayı'], '404' => ['description' => 'İlan bulunamadı']]
+                        'responses'  => ['200' => ['description' => 'İlan detayı (salary_converted: maaşın diğer para birimlerindeki karşılığı, ExchangeRateService)'], '404' => ['description' => 'İlan bulunamadı']]
                     ]
                 ],
                 '/api/jobs/{id}/applications' => [
@@ -519,6 +578,33 @@ class ApiController
                         'tags'      => ['JobApplications'],
                         'summary'   => 'Tüm başvuruları listele (Doğrudan Rota) - ApiApplicationController::index',
                         'responses' => ['200' => ['description' => 'Başvurular listesi']]
+                    ]
+                ],
+                '/api/exchange-rates' => [
+                    'get' => [
+                        'tags'        => ['ExternalServices'],
+                        'summary'     => 'Güncel döviz kurları (Frankfurter / ECB) - ApiController::exchangeRates',
+                        'description' => 'EUR bazlı TRY ve USD kurları. Kurlar 6 saat önbelleğe alınır; servis erişilemezse son bilinen kurlar (source: stale-cache) döner.',
+                        'responses'   => [
+                            '200' => ['description' => 'Kurlar (source: live | cache | stale-cache)'],
+                            '503' => ['description' => 'Kur servisine ulaşılamıyor ve önbellekte kur yok (source: unavailable)']
+                        ]
+                    ]
+                ],
+                '/api/exchange-rates/convert' => [
+                    'get' => [
+                        'tags'       => ['ExternalServices'],
+                        'summary'    => 'Tutarı TRY / USD / EUR arasında çevir - ApiController::exchangeConvert',
+                        'parameters' => [
+                            ['name' => 'amount', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'number', 'example' => 45000]],
+                            ['name' => 'from', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['TRY', 'USD', 'EUR'], 'example' => 'TRY']],
+                            ['name' => 'to', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['TRY', 'USD', 'EUR'], 'example' => 'USD']]
+                        ],
+                        'responses'  => [
+                            '200' => ['description' => 'Çevrilmiş tutar, kullanılan kur ve kur tarihi'],
+                            '422' => ['description' => 'Geçersiz tutar veya desteklenmeyen para birimi'],
+                            '503' => ['description' => 'Kur servisine ulaşılamıyor']
+                        ]
                     ]
                 ],
                 '/api/mail/status' => [

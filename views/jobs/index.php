@@ -186,6 +186,18 @@
                                         <strong class="text-success">
                                             <?= number_format($job['salary_min']) ?> - <?= number_format($job['salary_max'] ?? $job['salary_min']) ?> <?= htmlspecialchars($job['salary_currency'] ?? 'TRY') ?>
                                         </strong>
+                                        <?php if (!empty($job['salary_converted'])): ?>
+                                            <?php
+                                                $fxParts = [];
+                                                foreach ($job['salary_converted']['conversions'] as $fxCode => $fxRange) {
+                                                    $fxParts[] = \App\Services\ExchangeRateService::format($fxRange['min'] ?? $fxRange['max'], $fxCode)
+                                                        . ($fxRange['max'] !== null && $fxRange['max'] != $fxRange['min'] ? '–' . \App\Services\ExchangeRateService::format($fxRange['max'], $fxCode) : '');
+                                                }
+                                            ?>
+                                            <div class="text-muted" style="font-size: 0.75rem;" title="ECB kurları (<?= htmlspecialchars($job['salary_converted']['rate_date'] ?? '') ?>) · Frankfurter API">
+                                                💱 ≈ <?= htmlspecialchars(implode(' · ', $fxParts)) ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 <?php endif; ?>
                                 <div class="d-flex justify-content-between align-items-center">

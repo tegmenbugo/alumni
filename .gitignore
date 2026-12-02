@@ -32,3 +32,6 @@ logs/*
 # Uploads
 public/uploads/*
 !public/uploads/.gitkeep
+
+# Dış servis önbellekleri (Döviz kuru vb. - otomatik oluşur)
+data/cache/

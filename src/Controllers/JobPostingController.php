@@ -8,6 +8,7 @@ use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 use App\Services\MailtrapService;
+use App\Services\ExchangeRateService;
 
 /**
  * JobPostingController (MVC - Web View Katmanı)
@@ -33,7 +34,7 @@ class JobPostingController
         $totalJobs = JobPosting::count();
 
         View::render('jobs/index', [
-            'jobs'      => $jobs,
+            'jobs'      => ExchangeRateService::attachSalaryConversions($jobs),
             'users'     => $users,
             'totalJobs' => $totalJobs,
             'filters'   => $filters,
@@ -59,7 +60,7 @@ class JobPostingController
         $users = User::all();
 
         View::render('jobs/show', [
-            'job'          => $job,
+            'job'          => $job + ['salary_converted' => ExchangeRateService::convertSalary($job)],
             'applications' => $applications,
             'users'        => $users,
             'message'      => null
@@ -113,7 +114,7 @@ class JobPostingController
         $totalJobs = JobPosting::count();
 
         View::render('jobs/index', [
-            'jobs'      => $jobs,
+            'jobs'      => ExchangeRateService::attachSalaryConversions($jobs),
             'users'     => $users,
             'totalJobs' => $totalJobs,
             'filters'   => [],
@@ -163,7 +164,7 @@ class JobPostingController
         $users = User::all();
 
         View::render('jobs/show', [
-            'job'          => $job,
+            'job'          => $job + ['salary_converted' => ExchangeRateService::convertSalary($job)],
             'applications' => $applications,
             'users'        => $users,
             'message'      => "✅ Başvurunuz başarıyla kaydedildi! ({$authUser['name']})"

@@ -111,8 +111,8 @@ alumni/
 │       ├── 005_create_skills_tables.sql
 │       ├── 006_create_job_postings_tables.sql
 │       ├── 007_seed_initial_data.sql
-│       ├── 008_update_job_postings_table.sql      # [Hafta 06] Bekleyen ilan migrasyonu
-│       ├── 009_update_job_applications_table.sql  # [Hafta 06] Bekleyen başvuru migrasyonu
+│       ├── 008_update_job_postings_table.sql      # [Hafta 06 → Hafta 10'da uygulandı] İlan tablosu genişletme (maaş, çalışma ortamı vb.)
+│       ├── 009_update_job_applications_table.sql  # [Hafta 06 → Hafta 10'da uygulandı] Başvuru tablosu genişletme (CV, portfolyo vb.)
 │       ├── 010_add_password_hash_to_users_table.sql # [Hafta 09] Kayıt & Auth parola özeti migrasyonu
 │       ├── 011_assign_admin_role_to_owner.sql       # [Hafta 09] Proje sahibine admin rolü atama migrasyonu
 │       └── 012_create_password_resets_table.sql     # [Hafta 10] Şifre sıfırlama token tablosu (password_resets)
@@ -149,6 +149,7 @@ alumni/
 │   │
 │   ├── Services/                       # [SERVİS KATMANI (SERVICE LAYER) & DIŞ SERVİS ENTEGRASYONLARI]
 │   │   ├── MailtrapService.php         # Mailtrap SMTP / Sandbox HTTP API dış e-posta servisi
+│   │   ├── ExchangeRateService.php     # [Hafta 10] Frankfurter (ECB) döviz kurları ile maaş çevirisi (önbellek + yedek)
 │   │   └── PasswordResetService.php    # [Hafta 10] Şifremi Unuttum akışı (User + PasswordReset + MailtrapService)
 │   │
 │   └── Controllers/                    # [CONTROLLER KATMANI (C)]
@@ -457,10 +458,11 @@ flowchart TD
     Client["Tarayıcı / Postman İstemcisi"] --> Router["1. Routing & Middleware Layer<br/>(index.php, Core\Router, Auth/Logger/Guardian Middlewares)"]
     Router --> Controller["2. Controller Layer<br/>(AuthController, JobPostingController, AdminController, Api*Controllers)"]
     Controller --> View["3. Presentation / View Layer<br/>(views/*.php, Dinamik Navbar, JSON Response)"]
-    Controller --> Service["4. Service Layer<br/>(MailtrapService, PasswordResetService)"]
+    Controller --> Service["4. Service Layer<br/>(MailtrapService, PasswordResetService, ExchangeRateService)"]
     Service --> Model
     Controller --> Model["5. Domain / Model & Persistence Layer<br/>(User, JobPosting, JobApplication, Core\Database)"]
     Service --> OutMail["Out Service: Mailtrap.io<br/>(SMTP Sandbox & HTTP API)"]
+    Service --> OutFx["Out Service: Frankfurter API<br/>(ECB Döviz Kurları)"]
     Model --> OutDB["Out Service / Storage: SQLite & MySQL 8.0<br/>(Kalıcı Volume Mount)"]
 ```
 
@@ -479,6 +481,7 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 | Dış Servis (`Out Service`) | Türü | Entegrasyon Katmanı | Görevi ve Kullanım Senaryosu |
 | :--- | :--- | :--- | :--- |
 | **Mailtrap (`mailtrap.io`)** | Giden E-Posta / SMTP Sandbox & HTTP API | [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) | Yeni kullanıcı kaydında *Hoş Geldiniz*, şifre sıfırlamada *Sıfırlama Bağlantısı & Parola Değişti Bildirimi*, iş başvurusunda *Başvuru Onayı & İlan Sahibi Bildirimi*, admin rol değişikliğinde *Yetki Güncellemesi* ve `/admin` panelinden *Test E-Postası* gönderimi. |
+| **Frankfurter API (`api.frankfurter.dev`)** | Döviz Kuru REST API (Avrupa Merkez Bankası referans kurları, API anahtarı gerektirmez) | [`src/Services/ExchangeRateService.php`](./src/Services/ExchangeRateService.php) | İş ilanlarındaki maaşların TRY / USD / EUR karşılıklarını `/jobs`, `/jobs/{id}` ve `GET /api/jobs*` yanıtlarında gösterme; `GET /api/exchange-rates` ve `GET /api/exchange-rates/convert`. Ayrıntılar: [Döviz Kuru Servisi](#exchange-rate-service). |
 | **MySQL 8.0 (`db` servisi) / SQLite** | İlişkisel Veritabanı Sunucusu | [`src/Core/Database.php`](./src/Core/Database.php) & [`docker-compose.yml`](./docker-compose.yml) | Konteyner içi (`db` servisi) veya yerel disk (`data/alumni.sqlite`) üzerinde kalıcı veri depolama. |
 | **Bootstrap 5 & Swagger UI CDN** | Harici Ön Yüz & API Dokümantasyon Varlıkları | `views/**/*.php`, [`views/swagger.php`](./views/swagger.php) | Tarayıcı arayüz stilleri (`cdn.jsdelivr.net`) ve OpenAPI 3.0 görselleştirme motoru (`unpkg.com`). |
 
@@ -508,7 +511,35 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 * **İstek sınırlama:** Aynı hesap için 60 saniyede en fazla 1 e-posta.
 * **Bağlantı güvenliği:** Link `Host` başlığından değil `.env` içindeki `APP_URL` değerinden üretilir (Host Header Injection koruması).
 * **Hesap durumu:** `suspended` hesaplara e-posta gönderilmez ve parolaları değiştirilemez.
-* **Veritabanı:** `012_create_password_resets_table.sql`; tablo `PasswordReset::ensureTable()` ile ilk kullanımda otomatik oluşturulur, bekleyen `007`–`009` migrasyonlarını tetiklemez.
+* **Veritabanı:** `012_create_password_resets_table.sql`; tablo `PasswordReset::ensureTable()` ile ilk kullanımda otomatik oluşturulur, bekleyen `007` tohum veri migrasyonunu tetiklemez.
+
+
+<a id="exchange-rate-service"></a>
+### 5. Döviz Kuru Servisi (Frankfurter / ECB — Görev 6: İkinci Dış Servis)
+
+İş ilanları maaşı `TRY`, `USD` veya `EUR` olarak kaydedebildiği için, farklı para birimindeki ilanları karşılaştırmak zordur. [`ExchangeRateService`](./src/Services/ExchangeRateService.php), [Frankfurter API](https://frankfurter.dev) üzerinden **Avrupa Merkez Bankası (ECB)** referans kurlarını alır ve her maaşın diğer iki para birimindeki yaklaşık karşılığını gösterir.
+
+* **Neden Frankfurter?** Ücretsiz, açık kaynak, **API anahtarı veya hesap gerektirmez**; projeyi klonlayan herkes ek ayar yapmadan çalıştırabilir. Kaynak resmi ECB verisidir (TRY dahil).
+* **Nerede Görünür?**
+  * `/jobs` ilan kartlarında maaşın altında `💱 ≈ $1.020–$1.480 · €940–€1.360` satırı.
+  * `/jobs/{id}` ilan detayında her para birimi ayrı satırda, kur tarihi ve kaynak bilgisiyle.
+  * `GET /api/jobs` ve `GET /api/jobs/{id}` yanıtlarında `salary_converted` alanı.
+* **REST API ([Swagger UI](/api/swagger) → `ExternalServices`):**
+  * `GET /api/exchange-rates` → `{"base":"EUR","date":"...","rates":{"EUR":1,"TRY":...,"USD":...},"source":"live|cache|stale-cache"}`
+  * `GET /api/exchange-rates/convert?amount=45000&from=TRY&to=USD` → çevrilmiş tutar, kur ve kur tarihi (`422` geçersiz girdi, `503` servis yok).
+* **Dayanıklılık (Resilience):**
+
+  | Durum | Davranış | `source` |
+  | :--- | :--- | :--- |
+  | Önbellek taze (< 6 saat) | Dış servise gidilmez, `data/cache/exchange_rates.json` kullanılır | `cache` |
+  | Önbellek eski | Frankfurter'dan yeni kur alınır ve önbelleğe yazılır (5 sn zaman aşımı) | `live` |
+  | Servis çökük, önbellekte kur var | Son bilinen kur kullanılır, ilan detayında uyarı gösterilir | `stale-cache` |
+  | Servis çökük, önbellek boş | Çeviri gösterilmez, sayfa normal çalışır; API `503` döner | `unavailable` |
+
+  Başarısız bir istekten sonra **5 dakika** tekrar denenmez; böylece servis çöktüğünde sayfalar her istekte 5 saniye beklemez. Hiçbir ilanda maaş yoksa dış servise hiç istek atılmaz. Her canlı istek `logs/exchange.log` dosyasına kaydedilir.
+* **Ön Koşul — Migrasyon `008` & `009`:** Hafta 06'da talimat gereği oluşturulup bekletilen bu iki migrasyon Hafta 10'da uygulandı. Uygulanmadan önce `job_postings` tablosunda maaş ve çalışma ortamı sütunları, `job_applications` tablosunda CV/portfolyo sütunları bulunmadığından ilan yayınlama ve başvuru `500` hatası veriyordu.
+* **Veri Bütünlüğü:** Veritabanında maaş daima **orijinal para birimiyle** saklanır; çeviri yalnızca gösterim içindir ve kaydedilmez ([ddd.md Bölüm 9.2 - Kural 10](./ddd.md)).
+* **Yapılandırma (`.env`, opsiyonel):** `EXCHANGE_RATE_API_URL` (vars. `https://api.frankfurter.dev/v1`) ve `EXCHANGE_RATE_CACHE_TTL` (vars. `21600` saniye).
 
 ---
 
@@ -523,7 +554,7 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 * [x] **Week 07:** Business Rules, Validation Contract, Logger Middleware, 404 & 5xx Guardians, Persistent File Logging (`logs/error.logs`), Generic 404 Page & Invalid Request Redirect.
 * [x] **Week 08:** Feature Branching Workflow (`git checkout -b feature/homepage-design` & return to `main`), Modern Alumni Portal Homepage, Brand Identity Guidelines ([brand.md](./brand.md)) & Design System Specification ([DESIGN.md](./DESIGN.md) via VoltAgent standard).
 * [x] **Week 09:** Authorization, Registration, Login/Logout, AuthMiddleware, Admin Panel, Dynamic Navigation, User-Specific Pages & Auth README — Complete RBAC (`ddd.md` Sec 8), Bcrypt `password_hash`, `AuthController` (`/register`, `/login`, `/logout`, `/api/auth/*`), `AuthMiddleware` (session, RBAC, job/application & ownership guards), `AdminController` (`/admin` + owner `admin` assignment), `DashboardController` (`/dashboard`, `/my-jobs`, `/my-applications`), Dynamic Role-Based Navbar (`views/partials/navbar.php`), `views/errors/403.php`, migrations `010`–`011`, and `#auth-section` in `README.md`.
-* [x] **Service Layers & Out Services (Mailtrap):** Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`).
+* [x] **Service Layers & Out Services (Mailtrap):** Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`), and a second out service: **Frankfurter (ECB) exchange rates** via [`ExchangeRateService`](./src/Services/ExchangeRateService.php) for salary conversion (`/api/exchange-rates`, `/api/exchange-rates/convert`). Migrations `008` and `009` (created but intentionally left pending in Week 06) were applied, fixing job posting and job application (HTTP 500 on missing columns).
 * [ ] **Week 10:** Views & front-end integration.
 * [ ] **Week 11:** Authentication & authorization.
 * [ ] **Week 12:** Service layers.

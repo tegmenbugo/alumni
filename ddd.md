@@ -724,6 +724,7 @@ Sistemin kurumsal ciddiyetini ve veri kalitesini korumak amacıyla geliştirdiğ
 7. **Çalışma Ortamı Enum Denetimi (`workplace_type`):** Yalnızca: `['Ofisten', 'Hibrit', 'Uzaktan / Remote']`.
 8. **İlan Statüsü (`status`):** Yalnızca: `['active', 'closed', 'draft', 'archived']`.
 9. **Son Başvuru Tarihi (`deadline`):** Opsiyoneldir; girilmişse `YYYY-MM-DD` biçiminde olmalı ve **geçmiş bir tarih olamaz** (`deadline >= CURRENT_DATE`).
+10. **Maaş Para Birimi Çevirisi (Hafta 10 - Dış Servis):** `salary_min`, `salary_max` ve `salary_currency` veritabanında **daima orijinal para birimiyle** saklanır. Diğer para birimlerindeki karşılıklar `App\Services\ExchangeRateService` tarafından Frankfurter API'den alınan ECB referans kurlarıyla yalnızca **gösterim sırasında** hesaplanır (`salary_converted` alanı, web arayüzü ve `GET /api/jobs*`) ve veritabanına yazılmaz. Kurlar veritabanında değil `data/cache/exchange_rates.json` önbellek dosyasında tutulur (vars. 6 saat); bu nedenle şemada yeni bir tablo yoktur. Kur alınamazsa çeviri gösterilmez, ilan verisi etkilenmez.
 
 ### 9.3. `JobApplication` (Başvuru) İş Kuralları
 1. **Aktif İlan Kuralı:** Yalnızca statüsü `active` olan iş ilanlarına başvuru yapılabilir. Kapanmış (`closed`) veya arşivlenmiş ilanlara gelen başvurular HTTP 400 ile engellenir.
@@ -843,11 +844,11 @@ sequenceDiagram
 | `005_create_skills_tables.sql` | Yetenek kataloğu ve eşleşmeler (N:M) | `skills`, `user_skills` |
 | `006_create_job_postings_tables.sql` | İş/staj ilanları ve başvurular | `job_postings`, `job_applications` |
 | `007_seed_initial_data.sql` | İÜ YBS mezunları ve sentetik tohum verisi | Tüm tablolar |
-| `008_update_job_postings_table.sql` | (Hafta 06) İlan tablosu genişletme (workplace, salary, requirements) | `job_postings` |
-| `009_update_job_applications_table.sql` | (Hafta 06) Başvuru tablosu genişletme (resume, portfolio, notes, interview) | `job_applications` |
+| `008_update_job_postings_table.sql` | (Hafta 06, Hafta 10'da uygulandı) İlan tablosu genişletme (workplace, salary, requirements) | `job_postings` |
+| `009_update_job_applications_table.sql` | (Hafta 06, Hafta 10'da uygulandı) Başvuru tablosu genişletme (resume, portfolio, notes, interview) | `job_applications` |
 | `010_add_password_hash_to_users_table.sql` | (Hafta 09) Kullanıcı kayıt (Register) ve parola özeti (`password_hash`) ile rol/durum indeksleri | `users` |
 | `011_assign_admin_role_to_owner.sql` | (Hafta 09) Proje sahibine (`bugrakaratas@alumni.iu.edu.tr`) `admin` rolü atama ve test rol hesapları | `users` |
-| `012_create_password_resets_table.sql` | (Hafta 10) Şifre sıfırlama token tablosu (SHA-256 `token_hash`, `expires_at`, `used_at`). `PasswordReset::ensureTable()` ile ilk kullanımda otomatik uygulanır; bekleyen `007`–`009` migrasyonlarını tetiklemez. | `password_resets` |
+| `012_create_password_resets_table.sql` | (Hafta 10) Şifre sıfırlama token tablosu (SHA-256 `token_hash`, `expires_at`, `used_at`). `PasswordReset::ensureTable()` ile ilk kullanımda otomatik uygulanır; bekleyen `007` tohum veri migrasyonunu tetiklemez. | `password_resets` |
 
 ### CLI ve API Üzerinden Çalıştırma:
 ```bash
@@ -894,4 +895,4 @@ Sistemin ilk açılışta zengin ve dinamik mezun verileriyle dolup taşması i�
 * [x] **Hafta 07:** İş Kuralları (Business Rules & Validation Contract), Postman geçersiz istek testleri, `LoggerMiddleware` (terminal ve dosya kaydı), `NotFoundGuardianMiddleware` (404 Guardian) ve `ServerErrorGuardianMiddleware` (5xx Guardian).
 * [x] **Hafta 08:** Geçici Dalda İş Akışı (`feature/homepage-design`), Marka Rehberi ([brand.md](./brand.md)) ve [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) standartlarında Tasarım Şartnamesi ([DESIGN.md](./DESIGN.md)).
 * [x] **Hafta 09:** Yetkilendirme Mimarisi (RBAC Rol Matrisi: `guest`, `student`, `alumnus`, `faculty`, `admin`), Sahiplik Kuralları, Kayıt Sayfası (`/register`), Giriş & Çıkış (`/login`, `/logout`, `/api/auth/*`), `AuthController`, `AuthMiddleware` (RBAC & İş İlanı/Başvuru/Sahiplik Bekçisi), Yönetici Paneli (`AdminController`, `/admin`, proje sahibine `admin` rolü ataması ve veri manipülasyonu), Kullanıcıya Özel Sayfalar (`DashboardController`: `/dashboard`, `/my-jobs`, `/my-applications`), Rol Tabanlı Dinamik Navigasyon (`AuthMiddleware::getNavigationMenu()` & `views/partials/navbar.php`), `views/errors/403.php`, `password_hash` Güvenliği, `010`–`011` migrasyonları ve `README.md` Auth dokümantasyonu.
-* [x] **Hafta 10:** Servis Katmanı ve Dış Servisler — `MailtrapService` (Sandbox API / SMTP / log yedeği), kayıt, başvuru, rol değişikliği ve admin test e-postaları; **Şifre Sıfırlama** (`PasswordResetService`, `password_resets` tablosu, `012_create_password_resets_table.sql`, `/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`).
+* [x] **Hafta 10:** Servis Katmanı ve Dış Servisler — `MailtrapService` (Sandbox API / SMTP / log yedeği), kayıt, başvuru, rol değişikliği ve admin test e-postaları; **Şifre Sıfırlama** (`PasswordResetService`, `password_resets` tablosu, `012_create_password_resets_table.sql`, `/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`); ikinci dış servis olarak **Frankfurter (ECB) döviz kurları** ile maaş çevirisi (`ExchangeRateService`, `/api/exchange-rates`, önbellek ve servis kesintisi yedeği — şema değişikliği yok); Hafta 06'dan bekleyen `008` ve `009` migrasyonları uygulandı (eksik sütunlar nedeniyle ilan yayınlama ve başvuru `500` hatası giderildi).

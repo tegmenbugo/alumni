@@ -102,6 +102,24 @@
                                     Belirtilmedi / Görüşmede
                                 <?php endif; ?>
                             </strong>
+                            <?php if (!empty($job['salary_converted'])): ?>
+                                <?php $fx = $job['salary_converted']; ?>
+                                <div class="mt-2 small">
+                                    <?php foreach ($fx['conversions'] as $fxCode => $fxRange): ?>
+                                        <div class="text-secondary">
+                                            💱 ≈ <?= htmlspecialchars(\App\Services\ExchangeRateService::format($fxRange['min'] ?? $fxRange['max'], $fxCode)) ?>
+                                            <?php if ($fxRange['max'] !== null && $fxRange['max'] != $fxRange['min']): ?>
+                                                – <?= htmlspecialchars(\App\Services\ExchangeRateService::format($fxRange['max'], $fxCode)) ?>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                        ECB referans kurları<?= !empty($fx['rate_date']) ? ' · ' . htmlspecialchars(date('d.m.Y', strtotime($fx['rate_date']))) : '' ?>
+                                        · <a href="https://frankfurter.dev" target="_blank" rel="noopener" class="text-muted">Frankfurter API</a>
+                                        <?= $fx['source'] === 'stale-cache' ? ' · ⚠️ servis geçici olarak erişilemiyor, son bilinen kur' : '' ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         </div>
                         <div class="col-sm-6">
                             <small class="text-muted d-block">İlan Referans No</small>

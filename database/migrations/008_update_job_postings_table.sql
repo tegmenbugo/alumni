@@ -1,6 +1,6 @@
 -- Migration 008: Job Postings Tablosu Güncellemesi (Hafta 06)
 -- Kaynak: ddd.md Bölüm 4.6 & 5
--- Durum: Oluşturuldu / Beklemede (Just created, pending migration per instructor directive)
+-- Durum: Hafta 06'da oluşturuldu ve talimat gereği bekletildi; Hafta 10'da uygulandı (ilan/başvuru formları bu sütunlara yazar)
 
 -- 1. Yeni Sütunların Eklenmesi
 ALTER TABLE job_postings ADD COLUMN workplace_type VARCHAR(50) DEFAULT 'Hibrit';

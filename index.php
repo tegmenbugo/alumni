@@ -110,6 +110,8 @@ $router->get('/api/openapi.json', [ApiController::class, 'openapi']);
 $router->get('/api/test-500',     [ApiController::class, 'test500']); // 5xx Guardian & Log Test Uç Noktası (Hafta 07)
 $router->get('/api/mail/status',  [ApiController::class, 'mailStatus']); // Mailtrap Dış Servis Durumu
 $router->post('/api/mail/test',   [ApiController::class, 'mailTest']);   // Mailtrap Test E-postası (REST)
+$router->get('/api/exchange-rates',         [ApiController::class, 'exchangeRates']);   // Frankfurter (ECB) Döviz Kurları - Hafta 10 Görev 6
+$router->get('/api/exchange-rates/convert', [ApiController::class, 'exchangeConvert']); // Tutar Çevirisi (TRY / USD / EUR)
 
 // -------------------------------------------------------------
 // WEB CONTROLLER ROTALARI: UserController (Week 04 - Görev 3 & 4 & 5 & 6)
