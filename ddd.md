@@ -747,6 +747,7 @@ API uç noktalarına gönderilen geçersiz isteklere sistemin verdiği standart 
 | **8. Geçmiş Son Başvuru Tarihi** | `{"title": "Dev", "company_name": "A", "deadline": "2020-01-01"}` | `422 Unprocessable` | `"deadline": "Son başvuru tarihi geçmiş bir tarih olamaz."` |
 | **9. Geçersiz / Boş JSON Gövdesi** | `{ invalid_json... }` veya boş body | `400 Bad Request` | `"error": "Geçersiz JSON sözdizimi"` veya `"Boş istek gövdesi"` |
 | **10. Olmayan İlan ID'si (GET/PUT/DELETE)** | `GET /api/jobs/99999` veya `GET /api/jobs/abc` | `404 Not Found` / `400 Bad Request` | `"error": "İş ilanı bulunamadı (ID: 99999)"` |
+| **11. Geçersiz Para Birimi (Enum)** | `{"title": "Dev", "company_name": "A", "salary_min": 1000, "salary_currency": "GBP"}` | `422 Unprocessable` | `"salary_currency": "Geçersiz para birimi (salary_currency). Yalnızca TRY, USD veya EUR seçilebilir."` |
 
 ### 9.5. HTTP Ara Katmanları ve Hata Bekçileri (Middlewares & Guardians - Hafta 07 & Hafta 09)
 

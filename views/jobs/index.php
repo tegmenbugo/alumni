@@ -276,17 +276,28 @@
                                 <option value="Ofisten">Ofisten</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold small">Şehir / Lokasyon (Opsiyonel)</label>
                             <input type="text" name="location" class="form-control" placeholder="Örn: İstanbul, Türkiye" maxlength="100">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small">Min Maaş (TRY)</label>
+                            <label class="form-label fw-semibold small">Min Maaş (Opsiyonel)</label>
                             <input type="number" name="salary_min" class="form-control" placeholder="45000" min="0">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small">Max Maaş (TRY)</label>
+                            <label class="form-label fw-semibold small">Max Maaş (Opsiyonel)</label>
                             <input type="number" name="salary_max" class="form-control" placeholder="65000" min="0">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold small" for="salary_currency">Para Birimi</label>
+                            <select name="salary_currency" id="salary_currency" class="form-select">
+                                <option value="TRY" selected>₺ TRY</option>
+                                <option value="USD">$ USD</option>
+                                <option value="EUR">€ EUR</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-text mt-0">💱 Maaş girildiğinde ilan kartlarında diğer para birimlerindeki karşılığı ECB güncel kurlarıyla otomatik gösterilir.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold small">İş Tanımı & Sorumluluklar (Opsiyonel)</label>

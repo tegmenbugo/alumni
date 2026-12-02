@@ -147,6 +147,13 @@ class JobPosting
             $errors['salary_range'] = 'Asgari maaş (salary_min), azami maaştan (salary_max) büyük olamaz.';
         }
 
+        // 5b. salary_currency enum kontrolü (ddd.md Bölüm 9.2 - Kural 3: yalnızca TRY, USD, EUR)
+        if (isset($data['salary_currency']) && $data['salary_currency'] !== '') {
+            if (!in_array($data['salary_currency'], ['TRY', 'USD', 'EUR'], true)) {
+                $errors['salary_currency'] = 'Geçersiz para birimi (salary_currency). Yalnızca TRY, USD veya EUR seçilebilir.';
+            }
+        }
+
         // 6. contact_email kontrolü (Sistem Kuralı)
         if (!empty($data['contact_email'])) {
             if (!filter_var($data['contact_email'], FILTER_VALIDATE_EMAIL)) {
