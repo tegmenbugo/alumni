@@ -114,7 +114,8 @@ alumni/
 │       ├── 008_update_job_postings_table.sql      # [Hafta 06] Bekleyen ilan migrasyonu
 │       ├── 009_update_job_applications_table.sql  # [Hafta 06] Bekleyen başvuru migrasyonu
 │       ├── 010_add_password_hash_to_users_table.sql # [Hafta 09] Kayıt & Auth parola özeti migrasyonu
-│       └── 011_assign_admin_role_to_owner.sql       # [Hafta 09] Proje sahibine admin rolü atama migrasyonu
+│       ├── 011_assign_admin_role_to_owner.sql       # [Hafta 09] Proje sahibine admin rolü atama migrasyonu
+│       └── 012_create_password_resets_table.sql     # [Hafta 10] Şifre sıfırlama token tablosu (password_resets)
 │
 ├── data/                               # [KALICI VERİ DEPOSU (Volume)]
 │   ├── alumni.sqlite                   # SQLite veritabanı dosyası
@@ -143,10 +144,12 @@ alumni/
 │   ├── Models/                         # [MODEL KATMANI (M)]
 │   │   ├── User.php                    # Kullanıcı modeli (İş ilanları ve başvuru ilişkileri ile)
 │   │   ├── JobPosting.php              # İş İlanı modeli (ddd.md iş kuralları ve validasyon ile)
-│   │   └── JobApplication.php          # Başvuru modeli (BelongsTo JobPosting, BelongsTo User)
+│   │   ├── JobApplication.php          # Başvuru modeli (BelongsTo JobPosting, BelongsTo User)
+│   │   └── PasswordReset.php           # [Hafta 10] Şifre sıfırlama token'ları (SHA-256 özet, süre, tek kullanım)
 │   │
 │   ├── Services/                       # [SERVİS KATMANI (SERVICE LAYER) & DIŞ SERVİS ENTEGRASYONLARI]
-│   │   └── MailtrapService.php         # Mailtrap SMTP / Sandbox HTTP API dış e-posta servisi
+│   │   ├── MailtrapService.php         # Mailtrap SMTP / Sandbox HTTP API dış e-posta servisi
+│   │   └── PasswordResetService.php    # [Hafta 10] Şifremi Unuttum akışı (User + PasswordReset + MailtrapService)
 │   │
 │   └── Controllers/                    # [CONTROLLER KATMANI (C)]
 │       ├── UserController.php          # [Web Controller] HTML arayüz CRUD işlemleri (/users)
@@ -155,7 +158,7 @@ alumni/
 │       ├── ApiJobController.php        # [REST API Controller] Doğrudan ve iç içe ilan API'leri (/api/jobs)
 │       ├── ApiApplicationController.php# [REST API Controller] Doğrudan başvuru API'leri (/api/applications)
 │       ├── HomeController.php          # Web sayfaları (/, /hello, /sum, /about, /Alumni)
-│       ├── AuthController.php          # [Kimlik & Kayıt - Hafta 09] Kayıt, Giriş ve Çıkış (/register, /login, /logout, /api/auth/*)
+│       ├── AuthController.php          # [Kimlik & Kayıt - Hafta 09/10] Kayıt, Giriş, Çıkış, Şifre Sıfırlama (/register, /login, /logout, /forgot-password, /reset-password, /api/auth/*)
 │       ├── AdminController.php         # [Admin Paneli - Hafta 09] Yönetici kontrol merkezi ve veri manipülasyonu (/admin)
 │       ├── DashboardController.php     # [Kişisel Sayfalar - Hafta 09] Panelim (/dashboard), İlanlarım (/my-jobs), Başvurularım (/my-applications)
 │       ├── ErrorController.php         # [Hata Yöneticisi - Hafta 07] Generic 404 ekranı ve yönlendirme (/404)
@@ -171,9 +174,11 @@ alumni/
 │   │   ├── index.php                   # Rol odaklı kişisel çalışma alanı (/dashboard)
 │   │   ├── applications.php            # Başvurularım & geri çekme sayfası (/my-applications)
 │   │   └── my_jobs.php                 # İlanlarım & aday değerlendirme sayfası (/my-jobs)
-│   ├── auth/                           # [KİMLİK DOĞRULAMA - Hafta 09]
+│   ├── auth/                           # [KİMLİK DOĞRULAMA - Hafta 09 & 10]
 │   │   ├── login.php                   # Oturum açma sayfası ve demo hesap hızlı doldurma kartları
-│   │   └── register.php                # Rol seçimli (Mezun/Öğrenci) yeni kullanıcı kayıt sayfası
+│   │   ├── register.php                # Rol seçimli (Mezun/Öğrenci) yeni kullanıcı kayıt sayfası
+│   │   ├── forgot_password.php         # [Hafta 10] Şifremi Unuttum formu (/forgot-password)
+│   │   └── reset_password.php          # [Hafta 10] Yeni parola belirleme formu (/reset-password?token=...)
 │   ├── errors/                         # [HATA ŞABLONLARI - Hafta 07 & 09]
 │   │   ├── 403.php                     # Yetkisiz erişim (403 Forbidden) RBAC bilgilendirme sayfası
 │   │   └── 404.php                     # Generic 404 sayfası ve otomatik geri sayımlı redirect
@@ -399,6 +404,8 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 * **Giriş & Çıkış (`GET/POST /login`, `GET/POST /logout`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`):**
   * `User::authenticate()` ile e-posta + Bcrypt parola doğrulaması yapılır, başarılı girişte `session_regenerate_id(true)` ile session fixation engellenir ve `$_SESSION['user']` başlatılır.
   * `status` değeri **`suspended`** veya **`pending`** olan hesapların girişi `403 Forbidden` ile durdurulur.
+* **Şifremi Unuttum & Şifre Sıfırlama (`GET/POST /forgot-password`, `GET/POST /reset-password`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Hafta 10):**
+  * Giriş sayfasındaki **"Şifremi unuttum?"** bağlantısıyla başlar; tek kullanımlık, 60 dakika geçerli bağlantı Mailtrap ile e-postalanır. Ayrıntılar: [Şifre Sıfırlama Akışı](#password-reset-flow).
 
 ### 3. `AuthMiddleware` Koruma Katmanı ([`src/Middlewares/AuthMiddleware.php`](./src/Middlewares/AuthMiddleware.php))
 | Guard Metodu | Koruduğu Rotalar / Kurallar | Yetkisiz Durumda Yanıt |
@@ -450,7 +457,8 @@ flowchart TD
     Client["Tarayıcı / Postman İstemcisi"] --> Router["1. Routing & Middleware Layer<br/>(index.php, Core\Router, Auth/Logger/Guardian Middlewares)"]
     Router --> Controller["2. Controller Layer<br/>(AuthController, JobPostingController, AdminController, Api*Controllers)"]
     Controller --> View["3. Presentation / View Layer<br/>(views/*.php, Dinamik Navbar, JSON Response)"]
-    Controller --> Service["4. Service Layer<br/>(src/Services/MailtrapService.php)"]
+    Controller --> Service["4. Service Layer<br/>(MailtrapService, PasswordResetService)"]
+    Service --> Model
     Controller --> Model["5. Domain / Model & Persistence Layer<br/>(User, JobPosting, JobApplication, Core\Database)"]
     Service --> OutMail["Out Service: Mailtrap.io<br/>(SMTP Sandbox & HTTP API)"]
     Model --> OutDB["Out Service / Storage: SQLite & MySQL 8.0<br/>(Kalıcı Volume Mount)"]
@@ -461,7 +469,7 @@ flowchart TD
 | **1. Presentation / View Layer** | `views/**/*.php`, `Core\View`, `Core\Response` | Bootstrap 5 tabanlı HTML sayfalar, `brand.md`/`DESIGN.md` bileşenleri, rol tabanlı dinamik menü (`views/partials/navbar.php`) ve JSON HTTP yanıtları üretir. |
 | **2. Routing & Middleware Layer** | `index.php`, `Core\Router`, `src/Middlewares/*` | Gelen HTTP isteğini yakalar; `LoggerMiddleware` (izleme), `AuthMiddleware` (401/403 RBAC), `NotFoundGuardianMiddleware` (404) ve `ServerErrorGuardianMiddleware` (5xx) bekçilerini çalıştırır. |
 | **3. Controller Layer** | `src/Controllers/*` | İstek girdilerini alır, yetkilendirme ve model doğrulamalarını tetikler, ilgili servis veya modeli çağırarak uygun View/JSON çıktısını döndürür ("Thin Controllers"). |
-| **4. Service Layer** | `src/Services/*` | Birden fazla modeli ilgilendiren orkestrasyonları ve **dış servis (`Out Services`)** entegrasyonlarını (`MailtrapService` gibi) uygulama çekirdeğinden izole eder. |
+| **4. Service Layer** | `src/Services/*` | Birden fazla modeli ilgilendiren orkestrasyonları (`PasswordResetService`: `User` + `PasswordReset` + e-posta) ve **dış servis (`Out Services`)** entegrasyonlarını (`MailtrapService`) uygulama çekirdeğinden izole eder. |
 | **5. Model & Persistence Layer** | `src/Models/*`, `Core\Database`, `database/*` | PDO Prepared Statements ile CRUD, veri doğrulama kuralları (`ddd.md`), tablo ilişkileri (`HasMany`, `BelongsTo`) ve şema migrasyonlarını yönetir. |
 
 ### 2. Dış Servisler (Out Services)
@@ -470,7 +478,7 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 
 | Dış Servis (`Out Service`) | Türü | Entegrasyon Katmanı | Görevi ve Kullanım Senaryosu |
 | :--- | :--- | :--- | :--- |
-| **Mailtrap (`mailtrap.io`)** | Giden E-Posta / SMTP Sandbox & HTTP API | [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) | Yeni kullanıcı kaydında *Hoş Geldiniz*, iş başvurusunda *Başvuru Onayı & İlan Sahibi Bildirimi*, admin rol değişikliğinde *Yetki Güncellemesi* ve `/admin` panelinden *Test E-Postası* gönderimi. |
+| **Mailtrap (`mailtrap.io`)** | Giden E-Posta / SMTP Sandbox & HTTP API | [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) | Yeni kullanıcı kaydında *Hoş Geldiniz*, şifre sıfırlamada *Sıfırlama Bağlantısı & Parola Değişti Bildirimi*, iş başvurusunda *Başvuru Onayı & İlan Sahibi Bildirimi*, admin rol değişikliğinde *Yetki Güncellemesi* ve `/admin` panelinden *Test E-Postası* gönderimi. |
 | **MySQL 8.0 (`db` servisi) / SQLite** | İlişkisel Veritabanı Sunucusu | [`src/Core/Database.php`](./src/Core/Database.php) & [`docker-compose.yml`](./docker-compose.yml) | Konteyner içi (`db` servisi) veya yerel disk (`data/alumni.sqlite`) üzerinde kalıcı veri depolama. |
 | **Bootstrap 5 & Swagger UI CDN** | Harici Ön Yüz & API Dokümantasyon Varlıkları | `views/**/*.php`, [`views/swagger.php`](./views/swagger.php) | Tarayıcı arayüz stilleri (`cdn.jsdelivr.net`) ve OpenAPI 3.0 görselleştirme motoru (`unpkg.com`). |
 
@@ -482,6 +490,25 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 * **Yönetim & Test Uç Noktaları:**
   * Web Admin Paneli: `/admin` → **📧 Mailtrap (Out Service)** sekmesi (`POST /admin/mail/test`)
   * REST API (Admin): `GET /api/mail/status` ve `POST /api/mail/test` ([Swagger UI](/api/swagger))
+
+<a id="password-reset-flow"></a>
+### 4. Şifre Sıfırlama Akışı (Reset Password — Service Layer Örneği)
+
+Şifre sıfırlama, servis katmanının neden var olduğunu gösteren tipik bir orkestrasyondur: tek bir işlem **iki modeli** (`User`, `PasswordReset`) ve **bir dış servisi** (`MailtrapService`) birlikte kullanır. Bu mantık [`PasswordResetService`](./src/Services/PasswordResetService.php) içinde toplanmıştır; `AuthController` yalnızca isteği alıp yanıtı üretir ve Web ile REST API aynı servisi paylaşır.
+
+| Adım | Web Rotası | REST API | Ne Olur? |
+| :--- | :--- | :--- | :--- |
+| 1. Talep | `GET/POST /forgot-password` | `POST /api/auth/forgot-password` | Kullanıcı aktifse eski token'lar iptal edilir, yeni token üretilir ve `APP_URL/reset-password?token=...` bağlantısı Mailtrap ile gönderilir. Yanıt her durumda aynıdır. |
+| 2. Bağlantı | `GET /reset-password?token=...` | — | Token geçerliyse yeni parola formu, değilse *"Bağlantı geçersiz veya süresi dolmuş"* ekranı gösterilir. |
+| 3. Yeni Parola | `POST /reset-password` | `POST /api/auth/reset-password` | Parola kuralı doğrulanır, `users.password_hash` güncellenir, token kullanılmış sayılır, *"Parolanız Değiştirildi"* e-postası gönderilir ve `/login?reset=1` sayfasına yönlendirilir. |
+
+**Güvenlik kuralları** ([ddd.md Bölüm 9.6](./ddd.md#password-reset-rules)):
+* **Hesap gizliliği:** E-posta kayıtlı olsun ya da olmasın aynı mesaj döner; dışarıdan kimin kayıtlı olduğu öğrenilemez.
+* **Token:** 256 bit rastgele; veritabanında yalnızca SHA-256 özeti (`password_resets.token_hash`) saklanır. 60 dakika geçerli ve tek kullanımlıktır; yeni talep eski bağlantıları geçersiz kılar.
+* **İstek sınırlama:** Aynı hesap için 60 saniyede en fazla 1 e-posta.
+* **Bağlantı güvenliği:** Link `Host` başlığından değil `.env` içindeki `APP_URL` değerinden üretilir (Host Header Injection koruması).
+* **Hesap durumu:** `suspended` hesaplara e-posta gönderilmez ve parolaları değiştirilemez.
+* **Veritabanı:** `012_create_password_resets_table.sql`; tablo `PasswordReset::ensureTable()` ile ilk kullanımda otomatik oluşturulur, bekleyen `007`–`009` migrasyonlarını tetiklemez.
 
 ---
 
@@ -496,7 +523,7 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 * [x] **Week 07:** Business Rules, Validation Contract, Logger Middleware, 404 & 5xx Guardians, Persistent File Logging (`logs/error.logs`), Generic 404 Page & Invalid Request Redirect.
 * [x] **Week 08:** Feature Branching Workflow (`git checkout -b feature/homepage-design` & return to `main`), Modern Alumni Portal Homepage, Brand Identity Guidelines ([brand.md](./brand.md)) & Design System Specification ([DESIGN.md](./DESIGN.md) via VoltAgent standard).
 * [x] **Week 09:** Authorization, Registration, Login/Logout, AuthMiddleware, Admin Panel, Dynamic Navigation, User-Specific Pages & Auth README — Complete RBAC (`ddd.md` Sec 8), Bcrypt `password_hash`, `AuthController` (`/register`, `/login`, `/logout`, `/api/auth/*`), `AuthMiddleware` (session, RBAC, job/application & ownership guards), `AdminController` (`/admin` + owner `admin` assignment), `DashboardController` (`/dashboard`, `/my-jobs`, `/my-applications`), Dynamic Role-Based Navbar (`views/partials/navbar.php`), `views/errors/403.php`, migrations `010`–`011`, and `#auth-section` in `README.md`.
-* [x] **Service Layers & Out Services (Mailtrap):** Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`).
+* [x] **Service Layers & Out Services (Mailtrap):** Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`).
 * [ ] **Week 10:** Views & front-end integration.
 * [ ] **Week 11:** Authentication & authorization.
 * [ ] **Week 12:** Service layers.

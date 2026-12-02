@@ -6,12 +6,13 @@ use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 use App\Services\MailtrapService;
+use App\Services\PasswordResetService;
 
 /**
  * AuthController (Kimlik Doğrulama ve Kayıt Denetleyicisi)
  * ddd.md Bölüm 8 (Auth & RBAC) kurallarına uygun kullanıcı kaydı, giriş, çıkış
- * (Web & REST API) işlemlerini yönetir.
- * Doç. Dr. Emre Akadal · YBSB3001 Web Programming - Hafta 09
+ * ve şifre sıfırlama (Web & REST API) işlemlerini yönetir.
+ * Doç. Dr. Emre Akadal · YBSB3001 Web Programming - Hafta 09 & Hafta 10
  */
 class AuthController
 {
@@ -148,6 +149,8 @@ class AuthController
         $success = null;
         if (!empty($_GET['logout'])) {
             $success = 'Oturumunuz başarıyla kapatıldı. Tekrar giriş yapabilirsiniz.';
+        } elseif (!empty($_GET['reset'])) {
+            $success = 'Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.';
         }
 
         View::render('auth/login', [
@@ -403,5 +406,164 @@ class AuthController
                 'is_admin'     => ($user['role'] ?? '') === 'admin',
             ]
         ], 200);
+    }
+
+    // =========================================================================
+    // ŞİFRE SIFIRLAMA (RESET PASSWORD) - Hafta 10 Görev 5
+    // İş mantığı PasswordResetService (Service Layer) içindedir.
+    // =========================================================================
+
+    /**
+     * GET /forgot-password - "Şifremi Unuttum" formunu görüntüler.
+     */
+    public function showForgotPassword(): void
+    {
+        View::render('auth/forgot_password', [
+            'errors'  => [],
+            'old'     => [],
+            'message' => null,
+        ]);
+    }
+
+    /**
+     * POST /forgot-password - Sıfırlama bağlantısını e-postayla gönderir.
+     * Hesap gizliliği gereği e-posta kayıtlı olsun ya da olmasın aynı mesaj gösterilir.
+     */
+    public function forgotPassword(): void
+    {
+        $email  = trim($_POST['email'] ?? '');
+        $result = PasswordResetService::requestReset($email, $_SERVER['REMOTE_ADDR'] ?? null);
+
+        if (!$result['ok']) {
+            http_response_code(422);
+            View::render('auth/forgot_password', [
+                'errors'  => $result['errors'] ?? [],
+                'old'     => ['email' => $email],
+                'message' => null,
+            ]);
+            return;
+        }
+
+        View::render('auth/forgot_password', [
+            'errors'  => [],
+            'old'     => [],
+            'message' => $result['message'],
+        ]);
+    }
+
+    /**
+     * GET /reset-password?token=... - Yeni parola formunu görüntüler (token geçerliyse).
+     */
+    public function showResetPassword(): void
+    {
+        $token = trim((string)($_GET['token'] ?? ''));
+        $valid = $token !== '' && PasswordResetService::isTokenValid($token);
+
+        if (!$valid) {
+            http_response_code(400);
+        }
+
+        View::render('auth/reset_password', [
+            'token'        => $valid ? $token : '',
+            'tokenInvalid' => !$valid,
+            'errors'       => [],
+            'message'      => null,
+        ]);
+    }
+
+    /**
+     * POST /reset-password - Token ile yeni parolayı kaydeder ve /login sayfasına yönlendirir.
+     */
+    public function resetPassword(): void
+    {
+        $token  = trim((string)($_POST['token'] ?? ''));
+        $result = PasswordResetService::resetPassword(
+            $token,
+            (string)($_POST['password'] ?? ''),
+            (string)($_POST['password_confirm'] ?? '')
+        );
+
+        if ($result['ok']) {
+            header('Location: /login?reset=1');
+            exit;
+        }
+
+        http_response_code($result['status']);
+        $tokenInvalid = $result['status'] !== 422;
+
+        View::render('auth/reset_password', [
+            'token'        => $tokenInvalid ? '' : $token,
+            'tokenInvalid' => $tokenInvalid,
+            'errors'       => $result['errors'] ?? [],
+            'message'      => $result['message'],
+        ]);
+    }
+
+    /**
+     * POST /api/auth/forgot-password - JSON REST API üzerinden sıfırlama talebi.
+     */
+    public function apiForgotPassword(): void
+    {
+        $data = $this->readJsonBody();
+        $result = PasswordResetService::requestReset((string)($data['email'] ?? ''), $_SERVER['REMOTE_ADDR'] ?? null);
+
+        if (!$result['ok']) {
+            Response::json([
+                'error'   => 'Doğrulama Hatası (Validation Failed)',
+                'message' => $result['message'],
+                'errors'  => $result['errors'] ?? [],
+            ], 422);
+            return;
+        }
+
+        // 'sent' alanı bilinçli olarak döndürülmez (hesap gizliliği)
+        Response::json(['message' => $result['message']], 200);
+    }
+
+    /**
+     * POST /api/auth/reset-password - JSON REST API üzerinden token ile yeni parola belirleme.
+     */
+    public function apiResetPassword(): void
+    {
+        $data = $this->readJsonBody();
+        $result = PasswordResetService::resetPassword(
+            (string)($data['token'] ?? ''),
+            (string)($data['password'] ?? ''),
+            (string)($data['password_confirm'] ?? '')
+        );
+
+        $payload = ['message' => $result['message']];
+        if (!$result['ok']) {
+            $payload = ['error' => 'Şifre Sıfırlama Başarısız'] + $payload;
+            if (!empty($result['errors'])) {
+                $payload['errors'] = $result['errors'];
+            }
+        }
+
+        Response::json($payload, $result['status']);
+    }
+
+    /**
+     * JSON istek gövdesini okur; boş veya geçersizse 400 döner.
+     */
+    private function readJsonBody(): array
+    {
+        $raw = file_get_contents('php://input');
+        if (trim((string)$raw) === '') {
+            Response::json([
+                'error'   => 'Boş istek gövdesi (Empty request body)',
+                'message' => 'İstek JSON formatında gönderilmelidir.'
+            ], 400);
+        }
+
+        $data = json_decode($raw, true);
+        if (!is_array($data)) {
+            Response::json([
+                'error'   => 'Geçersiz JSON sözdizimi',
+                'message' => json_last_error_msg()
+            ], 400);
+        }
+
+        return $data;
     }
 }

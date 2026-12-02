@@ -43,9 +43,26 @@ class MailtrapService
             $driver = 'log-fallback';
         }
 
+        // Aktif sürücünün gerçekte bağlandığı adres (API kullanılırken SMTP adresi gösterilmez)
+        $endpoint = match ($driver) {
+            'mailtrap-sandbox-api' => 'https://sandbox.api.mailtrap.io/api/send/' . $inboxId,
+            'mailtrap-live-api'    => 'https://send.api.mailtrap.io/api/send',
+            'mailtrap-smtp'        => "{$host}:{$port}",
+            default                => 'logs/mail.log',
+        };
+
+        // Aktif sürücünün kimlik bilgisi (maskeli)
+        $credential = match ($driver) {
+            'mailtrap-sandbox-api', 'mailtrap-live-api' => 'API Token ' . self::maskSecret($apiToken),
+            'mailtrap-smtp'                             => 'SMTP ' . self::maskSecret($username),
+            default                                     => null,
+        };
+
         return [
             'configured'   => $hasApi || $hasSmtp,
             'driver'       => $driver,
+            'endpoint'     => $endpoint,
+            'credential'   => $credential,
             'host'         => $host,
             'port'         => $port,
             'username'     => $hasSmtp ? self::maskSecret($username) : null,
@@ -216,7 +233,65 @@ class MailtrapService
     }
 
     /**
-     * 4. Admin veya API üzerinden Mailtrap bağlantısını doğrulamak için test e-postası yollar.
+     * 4. Şifre sıfırlama bağlantısı içeren e-postayı gönderir (Hafta 10 - Görev 5).
+     */
+    public static function sendPasswordResetEmail(array $user, string $resetUrl, int $ttlMinutes): array
+    {
+        $name    = htmlspecialchars($user['name'] ?? 'Değerli Üyemiz');
+        $email   = (string)($user['email'] ?? '');
+        $safeUrl = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
+
+        $html = self::wrapHtmlLayout(
+            '🔐 Şifre Sıfırlama Talebi',
+            "<p>Merhaba <strong>{$name}</strong>,</p>
+             <p>Hesabınız için bir şifre sıfırlama talebi aldık. Yeni parolanızı belirlemek için aşağıdaki butona tıklayın:</p>
+             <p style=\"margin-top:20px;\">
+                <a href=\"{$safeUrl}\" style=\"background:#2563eb;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
+                    🔑 Yeni Parola Belirle
+                </a>
+             </p>
+             <p style=\"font-size:13px;color:#475569;\">Bu bağlantı <strong>{$ttlMinutes} dakika</strong> geçerlidir ve yalnızca <strong>bir kez</strong> kullanılabilir.</p>
+             <p style=\"font-size:13px;color:#475569;\">Buton çalışmazsa bu adresi tarayıcınıza yapıştırın:<br><span style=\"word-break:break-all;\">{$safeUrl}</span></p>
+             <hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\">
+             <p style=\"font-size:12px;color:#64748b;\">Bu talebi siz yapmadıysanız bu e-postayı yok sayabilirsiniz; parolanız değişmeyecektir.</p>"
+        );
+
+        $text = "Merhaba " . ($user['name'] ?? '') . ",\n\n"
+            . "Yeni parolanızı belirlemek için bu bağlantıyı açın ({$ttlMinutes} dakika geçerli, tek kullanımlık):\n"
+            . "{$resetUrl}\n\n"
+            . "Bu talebi siz yapmadıysanız bu e-postayı yok sayabilirsiniz.";
+
+        return self::send($email, $user['name'] ?? '', '🔐 Şifre Sıfırlama · Alumni Tracking System', $html, $text, 'Password Reset');
+    }
+
+    /**
+     * 5. Parola başarıyla değiştirildiğinde güvenlik bildirimi gönderir.
+     */
+    public static function sendPasswordChangedEmail(array $user): array
+    {
+        $name   = htmlspecialchars($user['name'] ?? 'Değerli Üyemiz');
+        $email  = (string)($user['email'] ?? '');
+        $appUrl = rtrim((string)Env::get('APP_URL', 'http://localhost:8000'), '/');
+
+        $html = self::wrapHtmlLayout(
+            '✅ Parolanız Değiştirildi',
+            "<p>Merhaba <strong>{$name}</strong>,</p>
+             <p>Alumni Tracking System hesabınızın parolası <strong>" . date('d.m.Y H:i') . "</strong> tarihinde başarıyla değiştirildi.</p>
+             <p>Artık yeni parolanızla giriş yapabilirsiniz.</p>
+             <p style=\"margin-top:20px;\">
+                <a href=\"{$appUrl}/login\" style=\"background:#10b981;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
+                    🔑 Giriş Yap
+                </a>
+             </p>
+             <hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\">
+             <p style=\"font-size:12px;color:#64748b;\">Bu değişikliği siz yapmadıysanız hemen yeni bir şifre sıfırlama talebi oluşturun ve sistem yöneticisiyle iletişime geçin.</p>"
+        );
+
+        return self::send($email, $user['name'] ?? '', '✅ Parolanız Değiştirildi · Alumni Tracking System', $html, '', 'Password Changed');
+    }
+
+    /**
+     * 6. Admin veya API üzerinden Mailtrap bağlantısını doğrulamak için test e-postası yollar.
      */
     public static function sendTestEmail(string $toEmail, string $subject = '', string $message = ''): array
     {

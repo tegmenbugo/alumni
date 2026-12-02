@@ -291,12 +291,9 @@ class User
 
         // 7. Parola Güçlülük Kontrolü
         $password = (string)($data['password'] ?? '');
-        if ($password === '') {
-            $errors['password'] = 'Parola alanı zorunludur.';
-        } elseif (mb_strlen($password) < 6) {
-            $errors['password'] = 'Parola en az 6 karakter uzunluğunda olmalıdır.';
-        } elseif (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $errors['password'] = 'Parola güvenlik kuralı gereği en az 1 harf ve 1 rakam içermelidir.';
+        $passwordError = self::validatePasswordStrength($password);
+        if ($passwordError !== null) {
+            $errors['password'] = $passwordError;
         }
 
         // 8. Parola Tekrarı
@@ -313,6 +310,41 @@ class User
         }
 
         return $errors;
+    }
+
+    /**
+     * Parola güçlülük kuralı (ddd.md Bölüm 8.1): en az 6 karakter, en az 1 harf ve 1 rakam.
+     * Kayıt ve şifre sıfırlama akışları aynı kuralı kullanır. Geçerliyse null, değilse hata mesajı döner.
+     */
+    public static function validatePasswordStrength(string $password): ?string
+    {
+        if ($password === '') {
+            return 'Parola alanı zorunludur.';
+        }
+        if (mb_strlen($password) < 6) {
+            return 'Parola en az 6 karakter uzunluğunda olmalıdır.';
+        }
+        if (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+            return 'Parola güvenlik kuralı gereği en az 1 harf ve 1 rakam içermelidir.';
+        }
+        return null;
+    }
+
+    /**
+     * Kullanıcının parolasını Bcrypt ile özetleyerek günceller (Şifre Sıfırlama - Hafta 10).
+     */
+    public static function updatePassword(int $id, string $newPassword): bool
+    {
+        self::ensureAuthColumns();
+        $stmt = self::getDb()->prepare("
+            UPDATE users SET password_hash = :hash, updated_at = :updated WHERE id = :id
+        ");
+        $stmt->execute([
+            ':hash'    => password_hash($newPassword, PASSWORD_BCRYPT),
+            ':updated' => date('Y-m-d H:i:s'),
+            ':id'      => $id,
+        ]);
+        return $stmt->rowCount() > 0;
     }
 
     /**

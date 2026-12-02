@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Şifremi Unuttum · Alumni Tracking System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #1e3a8a;
+            --color-accent: #2563eb;
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --border-subtle: #e2e8f0;
+        }
+        body {
+            background-color: var(--bg-app);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #0f172a;
+        }
+        .auth-wrapper { max-width: 980px; margin: 48px auto 60px; }
+        .brand-panel {
+            background: linear-gradient(145deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            height: 100%;
+            box-shadow: 0 12px 30px rgba(30, 58, 138, 0.18);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .form-panel {
+            background: var(--bg-surface);
+            border-radius: 20px;
+            border: 1px solid var(--border-subtle);
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        }
+        .form-control:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+        }
+        .step {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <?php
+        $navbarId = 'forgotNav';
+        $extraActions = '';
+        include __DIR__ . '/../partials/navbar.php';
+    ?>
+
+    <main class="container auth-wrapper">
+        <div class="row g-4 align-items-stretch">
+            <!-- Sol Panel: Akış Bilgisi -->
+            <div class="col-lg-5">
+                <div class="brand-panel">
+                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
+                        📧 Mailtrap Out Service
+                    </span>
+                    <h1 class="h3 fw-bold mb-3">Parolanızı mı unuttunuz?</h1>
+                    <p class="small opacity-90 mb-4">
+                        Endişelenmeyin. Kayıtlı e-posta adresinize tek kullanımlık bir sıfırlama bağlantısı gönderelim.
+                    </p>
+
+                    <div class="step mb-2 small"><strong>1.</strong> E-posta adresinizi girin.</div>
+                    <div class="step mb-2 small"><strong>2.</strong> Gelen kutunuzdaki bağlantıya tıklayın (60 dakika geçerli).</div>
+                    <div class="step mb-2 small"><strong>3.</strong> Yeni parolanızı belirleyip giriş yapın.</div>
+                </div>
+            </div>
+
+            <!-- Sağ Panel: Form -->
+            <div class="col-lg-7">
+                <div class="form-panel">
+                    <div class="mb-4">
+                        <h2 class="h4 fw-bold mb-1">🔐 Şifremi Unuttum</h2>
+                        <p class="text-muted small mb-0">Hesabınıza kayıtlı e-posta adresini giriniz.</p>
+                    </div>
+
+                    <?php if (!empty($message)): ?>
+                        <div class="alert alert-success mb-4 rounded-3" role="alert">
+                            📬 <?= htmlspecialchars($message) ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <form method="POST" action="/forgot-password" id="forgotForm" novalidate>
+                        <div class="mb-4">
+                            <label for="email" class="form-label fw-semibold">📧 E-Posta Adresi</label>
+                            <input type="email" name="email" id="email"
+                                   class="form-control form-control-lg <?= !empty($errors['email']) ? 'is-invalid' : '' ?>"
+                                   placeholder="ornek@alumni.iu.edu.tr"
+                                   value="<?= htmlspecialchars($old['email'] ?? '') ?>"
+                                   required autofocus>
+                            <?php if (!empty($errors['email'])): ?>
+                                <div class="invalid-feedback"><?= htmlspecialchars($errors['email']) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-3" id="forgotBtn">
+                            📨 Sıfırlama Bağlantısı Gönder
+                        </button>
+
+                        <div class="text-center">
+                            <a href="/login" class="fw-semibold text-decoration-none small">← Giriş sayfasına dön</a>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 pt-4 border-top small text-muted">
+                        🛡️ Güvenlik gereği, e-posta adresi sistemde kayıtlı olsun ya da olmasın aynı mesajı gösteriyoruz.
+                        Bağlantı yalnızca bir kez kullanılabilir ve aynı hesap için dakikada en fazla bir e-posta gönderilir.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-top py-4 text-muted small text-center">
+        <div class="container">
+            Alumni Tracking System · İstanbul Üniversitesi İktisat Fakültesi YBS · 26-27 Web Programming
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('forgotForm').addEventListener('submit', function () {
+            const btn = document.getElementById('forgotBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Gönderiliyor...';
+        });
+    </script>
+</body>
+</html>

@@ -256,6 +256,60 @@ class ApiController
                         ]
                     ]
                 ],
+                '/api/auth/forgot-password' => [
+                    'post' => [
+                        'tags'        => ['Auth'],
+                        'summary'     => 'Şifre sıfırlama bağlantısını Mailtrap ile e-postala - AuthController::apiForgotPassword',
+                        'description' => 'Hesap gizliliği gereği e-posta kayıtlı olsun ya da olmasın aynı 200 yanıtı döner. Token 60 dakika geçerli ve tek kullanımlıktır; aynı hesap için 60 saniyede en fazla 1 e-posta gönderilir.',
+                        'requestBody' => [
+                            'required' => true,
+                            'content'  => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type'       => 'object',
+                                        'required'   => ['email'],
+                                        'properties' => [
+                                            'email' => ['type' => 'string', 'format' => 'email', 'example' => 'elif.kaya@alumni.iu.edu.tr']
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Tek tip mesaj: kayıtlıysa sıfırlama bağlantısı gönderildi'],
+                            '400' => ['description' => 'Boş veya geçersiz JSON gövdesi'],
+                            '422' => ['description' => 'Geçersiz e-posta formatı']
+                        ]
+                    ]
+                ],
+                '/api/auth/reset-password' => [
+                    'post' => [
+                        'tags'        => ['Auth'],
+                        'summary'     => 'E-postadaki token ile yeni parola belirle - AuthController::apiResetPassword',
+                        'requestBody' => [
+                            'required' => true,
+                            'content'  => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type'       => 'object',
+                                        'required'   => ['token', 'password', 'password_confirm'],
+                                        'properties' => [
+                                            'token'            => ['type' => 'string', 'description' => 'Sıfırlama e-postasındaki bağlantıda yer alan 64 karakterlik token', 'example' => 'e-postadaki-64-karakterlik-token'],
+                                            'password'         => ['type' => 'string', 'example' => 'YeniParola2026'],
+                                            'password_confirm' => ['type' => 'string', 'example' => 'YeniParola2026']
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Parola güncellendi, token geçersiz kılındı ve bilgilendirme e-postası gönderildi'],
+                            '400' => ['description' => 'Token geçersiz, süresi dolmuş veya daha önce kullanılmış'],
+                            '403' => ['description' => 'Hesap askıya alınmış (suspended)'],
+                            '422' => ['description' => 'Parola kurallara uymuyor veya tekrarı eşleşmiyor']
+                        ]
+                    ]
+                ],
                 '/api/users' => [
                     'get' => [
                         'tags'      => ['ApiUserController'],

@@ -69,6 +69,14 @@ $router->post('/api/auth/login',   [AuthController::class, 'apiLogin']);
 $router->post('/api/auth/logout',  [AuthController::class, 'apiLogout']);
 $router->get('/api/auth/me',       [AuthController::class, 'apiMe']);
 
+// Şifre Sıfırlama (Hafta 10 - Görev 5: Reset Password + Mailtrap)
+$router->get('/forgot-password',            [AuthController::class, 'showForgotPassword']);
+$router->post('/forgot-password',           [AuthController::class, 'forgotPassword']);
+$router->get('/reset-password',             [AuthController::class, 'showResetPassword']);
+$router->post('/reset-password',            [AuthController::class, 'resetPassword']);
+$router->post('/api/auth/forgot-password',  [AuthController::class, 'apiForgotPassword']);
+$router->post('/api/auth/reset-password',   [AuthController::class, 'apiResetPassword']);
+
 // -------------------------------------------------------------
 // YÖNETİCİ PANELİ ROTALARI (Hafta 09 - Görev 5: Admin Panel)
 // -------------------------------------------------------------

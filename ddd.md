@@ -60,6 +60,7 @@ erDiagram
     USERS ||--o{ JOB_POSTINGS : "creates posting (1:N)"
     JOB_POSTINGS ||--o{ JOB_APPLICATIONS : "receives (1:N)"
     USERS ||--o{ JOB_APPLICATIONS : "applies (1:N)"
+    USERS ||--o{ PASSWORD_RESETS : "requests reset (1:N)"
 
     USERS {
         int id PK
@@ -160,6 +161,16 @@ erDiagram
         datetime interview_date
         datetime applied_at
         datetime updated_at
+    }
+
+    PASSWORD_RESETS {
+        int id PK
+        int user_id FK
+        string token_hash UK
+        datetime expires_at
+        datetime used_at
+        string requested_ip
+        datetime created_at
     }
 ```
 
@@ -284,6 +295,19 @@ Mezunların, partner şirketlerin veya kurum temsilcilerinin açtığı iş/staj
 | `interview_date`| `DATETIME` | NULL | `NULL` | Planlanan mülakat tarihi |
 | `applied_at` | `DATETIME` | NOT NULL | `CURRENT_TIMESTAMP` | Başvuru zaman damgası |
 | `updated_at` | `DATETIME` | NULL | `CURRENT_TIMESTAMP` | Durum güncelleme zaman damgası |
+
+### 4.8. `password_resets` Tablosu (Şifre Sıfırlama Token'ları - Hafta 10)
+"Şifremi Unuttum" akışında e-postayla (Mailtrap) gönderilen tek kullanımlık sıfırlama bağlantılarını yönetir. Bir kullanıcının birden fazla (geçmiş) talebi olabilir (1:N), ancak aynı anda yalnızca **bir** geçerli token bulunur. Migrasyon: `012_create_password_resets_table.sql`.
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Sıfırlama talebi ID |
+| `user_id` | `INTEGER` | FK (`users.id`) ON DELETE CASCADE, NOT NULL | - | Parolası sıfırlanacak kullanıcı |
+| `token_hash` | `VARCHAR(64)` | UNIQUE, NOT NULL | - | Token'ın **SHA-256 özeti**. Düz token asla saklanmaz; yalnızca e-postadaki bağlantıda bulunur. |
+| `expires_at` | `DATETIME` | NOT NULL | `created_at + 60 dk` | Bu andan sonra token geçersizdir |
+| `used_at` | `DATETIME` | NULL | `NULL` | Token kullanıldığında veya yeni talep ile iptal edildiğinde doldurulur (tek kullanımlık) |
+| `requested_ip` | `VARCHAR(45)` | NULL | `NULL` | Talebin geldiği IP (IPv4/IPv6, denetim amaçlı) |
+| `created_at` | `DATETIME` | NOT NULL | `CURRENT_TIMESTAMP` | Talep zamanı (istek sınırlama hesabında kullanılır) |
 
 ---
 
@@ -426,6 +450,20 @@ CREATE TABLE IF NOT EXISTS job_applications (
 );
 
 CREATE INDEX IF NOT EXISTS idx_job_apps_status ON job_applications(status);
+
+-- 7. PASSWORD_RESETS TABLOSU (Şifre Sıfırlama Token'ları - Hafta 10)
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME,
+    requested_ip VARCHAR(45),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id);
 ```
 
 ---
@@ -595,6 +633,7 @@ Sistemin veriyi unutmadığını test etmek için aşağıdaki 4 adım izlenir:
 3. **Girdi Doğrulama (Sanitization & Validation):** Web ve API denetleyicileri (`AuthController`, `UserController`, `ApiUserController`, `ApiJobController`), boş alanları, geçersiz e-postaları ve mezuniyet yılı aralıklarını (1950 - 2040) model seviyesinde filtreler.
 4. **Çapraz Site Betik Koruması (XSS):** Tüm View katmanlarında (`views/**/*.php`) veriler ekrana basılırken `htmlspecialchars($val, ENT_QUOTES, 'UTF-8')` süzgecinden geçirilir.
 5. **Parola Güvenliği ve Gizlilik:** Kullanıcı parolaları hiçbir zaman düz metin (plain-text) saklanmaz; `password_hash($password, PASSWORD_BCRYPT)` ile özetlenerek `users.password_hash` sütununda tutulur ve `password_verify()` ile doğrulanır. API yanıtları ve Model getter'ları (`User::all()`, `User::find()`, `User::search()`) `password_hash` alanını **asla** dışarı sızdırmaz.
+6. **Şifre Sıfırlama Token Güvenliği:** Sıfırlama token'ları `random_bytes(32)` ile üretilir ve veritabanında yalnızca SHA-256 özeti (`password_resets.token_hash`) saklanır; veritabanı sızsa bile geçerli bir sıfırlama bağlantısı elde edilemez. Ayrıntılar: [Bölüm 9.6](#password-reset-rules).
 
 ---
 
@@ -619,6 +658,7 @@ Sistemdeki hangi kullanıcının/rolün hangi özelliğe erişebileceğini tanı
 | **Vitrin & Bilgi Sayfaları** (`GET /`, `/about`, `/404`, `/api/health`) | ✅ | ✅ | ✅ | ✅ | ✅ | Herkese açık (Public Read). |
 | **Kayıt Olma** (`GET /register`, `POST /register`, `POST /api/auth/register`) | ✅ | ❌ | ❌ | ❌ | ❌ | Yalnızca oturum açmamış ziyaretçiler kayıt olabilir (`student` veya `alumnus` seçilebilir). |
 | **Giriş Yapma & Çıkış Yapma** (`GET/POST /login`, `GET/POST /logout`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`) | ✅ *(Login)* | ✅ | ✅ | ✅ | ✅ | Bcrypt (`password_verify`) ile kimlik doğrulama ve session yenileme (`session_regenerate_id`); `suspended`/`pending` hesaplar engellenir (`403`). |
+| **Şifremi Unuttum & Şifre Sıfırlama** (`GET/POST /forgot-password`, `GET/POST /reset-password`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`) | ✅ | ✅ | ✅ | ✅ | ✅ | Herkese açık; yetki, e-postaya gönderilen tek kullanımlık token'ın sahipliğiyle kanıtlanır. `suspended` hesaplara e-posta gönderilmez ve parolaları değiştirilemez (`403`). Kurallar: [Bölüm 9.6](#password-reset-rules). |
 | **Swagger API Dokümantasyonu** (`GET /api/swagger`, `/api/openapi.json`) | ✅ | ✅ | ✅ | ✅ | ✅ | Geliştirici ve akademik denetim için herkese açık. |
 | **Mezun Rehberini Görüntüleme** (`GET /users`, `GET /api/users`) | ⚠️ Kısıtlı | ✅ | ✅ | ✅ | ✅ | `guest` yalnızca temel liste özetini görür (kişisel e-posta/iletişim gizli); giriş yapan tüm roller tam rehberi görür. |
 | **Mezun Profili Görüntüleme** (`GET /users/{id}`, `GET /api/users/{id}`) | ❌ `401` | ✅ | ✅ | ✅ | ✅ | Detaylı mezun profili görmek için oturum açmak zorunludur. |
@@ -751,6 +791,43 @@ Sistem mimarisine sunucu kararlılığını, hata izlenebilirliğini ve rol bazl
    * **Otomatik Geri Dönüş:** Generic 404 ekranında 6 saniyelik geri sayım sayacı çalışır ve kullanıcıyı otomatik olarak Ana Sayfa'ya (`/`) yönlendirir (kullanıcı isterse yönlendirmeyi butonla durdurabilir).
    * **API Ayrımı:** REST API uç noktaları (`/api/*`) redirect edilmez; doğrudan yapılandırılmış JSON 404 hata nesnesi döner.
 
+<a id="password-reset-rules"></a>
+### 9.6. Şifre Sıfırlama (Password Reset) İş Kuralları (Hafta 10)
+
+Akış `App\Services\PasswordResetService` (Service Layer) tarafından yönetilir; e-postalar `App\Services\MailtrapService` (Out Service) ile gönderilir.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Kullanıcı
+    participant C as AuthController
+    participant S as PasswordResetService
+    participant DB as users / password_resets
+    participant M as MailtrapService
+    U->>C: POST /forgot-password (email)
+    C->>S: requestReset(email, ip)
+    S->>DB: Kullanıcı aktif mi? Son 60 sn'de talep var mı?
+    S->>DB: Eski token'ları iptal et, yeni token_hash kaydet
+    S->>M: sendPasswordResetEmail(user, APP_URL/reset-password?token=...)
+    C-->>U: Tek tip mesaj (kayıtlı olsun/olmasın)
+    U->>C: POST /reset-password (token, password, password_confirm)
+    C->>S: resetPassword(...)
+    S->>DB: Token geçerli mi? → password_hash güncelle, used_at doldur
+    S->>M: sendPasswordChangedEmail(user)
+    C-->>U: 302 → /login?reset=1
+```
+
+1. **Hesap Gizliliği (Anti-Enumeration):** `POST /forgot-password` ve `POST /api/auth/forgot-password`, e-posta sistemde kayıtlı olsun ya da olmasın **aynı mesajla** (`200`) yanıt verir. Yalnızca e-posta formatı geçersizse `422` döner.
+2. **Token Üretimi ve Saklama:** 256 bit (`random_bytes(32)`, 64 hex karakter) rastgele token üretilir; veritabanına yalnızca `hash('sha256', $token)` yazılır.
+3. **Geçerlilik Süresi:** Token **60 dakika** geçerlidir (`expires_at`). Süresi dolan token ile yapılan istekler `400 Bad Request` döner.
+4. **Tek Kullanımlık Token:** Başarılı sıfırlamada `used_at` doldurulur; aynı bağlantı ikinci kez kullanılamaz (`400`).
+5. **Tek Geçerli Bağlantı:** Yeni talep oluşturulduğunda kullanıcının önceki kullanılmamış token'ları iptal edilir (`used_at` doldurulur).
+6. **İstek Sınırlama (Throttle):** Aynı hesap için **60 saniyede en fazla 1** sıfırlama e-postası gönderilir; fazlası sessizce yok sayılır (yanıt yine tek tip mesajdır).
+7. **Parola Kuralı:** Yeni parola kayıt ile aynı kurala tabidir (`User::validatePasswordStrength()`): en az 6 karakter, en az 1 harf ve 1 rakam; `password_confirm` ile eşleşmelidir. Aksi halde `422`.
+8. **Hesap Durumu:** `suspended` hesaplara sıfırlama e-postası gönderilmez; askıdaki bir hesabın parolası değiştirilemez (`403`).
+9. **Bağlantı Güvenliği (Host Header Injection Koruması):** Sıfırlama bağlantısı istek başlığındaki `Host` değerinden değil, `.env` içindeki `APP_URL` değerinden üretilir.
+10. **Bildirim:** Parola değiştiğinde kullanıcıya *"Parolanız Değiştirildi"* güvenlik e-postası gönderilir.
+
 ---
 
 ## ⚙️ 10. Otomatik Migrasyon Motoru ve CLI Koşucu (Migration Engine)
@@ -770,6 +847,7 @@ Sistem mimarisine sunucu kararlılığını, hata izlenebilirliğini ve rol bazl
 | `009_update_job_applications_table.sql` | (Hafta 06) Başvuru tablosu genişletme (resume, portfolio, notes, interview) | `job_applications` |
 | `010_add_password_hash_to_users_table.sql` | (Hafta 09) Kullanıcı kayıt (Register) ve parola özeti (`password_hash`) ile rol/durum indeksleri | `users` |
 | `011_assign_admin_role_to_owner.sql` | (Hafta 09) Proje sahibine (`bugrakaratas@alumni.iu.edu.tr`) `admin` rolü atama ve test rol hesapları | `users` |
+| `012_create_password_resets_table.sql` | (Hafta 10) Şifre sıfırlama token tablosu (SHA-256 `token_hash`, `expires_at`, `used_at`). `PasswordReset::ensureTable()` ile ilk kullanımda otomatik uygulanır; bekleyen `007`–`009` migrasyonlarını tetiklemez. | `password_resets` |
 
 ### CLI ve API Üzerinden Çalıştırma:
 ```bash
@@ -816,3 +894,4 @@ Sistemin ilk açılışta zengin ve dinamik mezun verileriyle dolup taşması i�
 * [x] **Hafta 07:** İş Kuralları (Business Rules & Validation Contract), Postman geçersiz istek testleri, `LoggerMiddleware` (terminal ve dosya kaydı), `NotFoundGuardianMiddleware` (404 Guardian) ve `ServerErrorGuardianMiddleware` (5xx Guardian).
 * [x] **Hafta 08:** Geçici Dalda İş Akışı (`feature/homepage-design`), Marka Rehberi ([brand.md](./brand.md)) ve [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) standartlarında Tasarım Şartnamesi ([DESIGN.md](./DESIGN.md)).
 * [x] **Hafta 09:** Yetkilendirme Mimarisi (RBAC Rol Matrisi: `guest`, `student`, `alumnus`, `faculty`, `admin`), Sahiplik Kuralları, Kayıt Sayfası (`/register`), Giriş & Çıkış (`/login`, `/logout`, `/api/auth/*`), `AuthController`, `AuthMiddleware` (RBAC & İş İlanı/Başvuru/Sahiplik Bekçisi), Yönetici Paneli (`AdminController`, `/admin`, proje sahibine `admin` rolü ataması ve veri manipülasyonu), Kullanıcıya Özel Sayfalar (`DashboardController`: `/dashboard`, `/my-jobs`, `/my-applications`), Rol Tabanlı Dinamik Navigasyon (`AuthMiddleware::getNavigationMenu()` & `views/partials/navbar.php`), `views/errors/403.php`, `password_hash` Güvenliği, `010`–`011` migrasyonları ve `README.md` Auth dokümantasyonu.
+* [x] **Hafta 10:** Servis Katmanı ve Dış Servisler — `MailtrapService` (Sandbox API / SMTP / log yedeği), kayıt, başvuru, rol değişikliği ve admin test e-postaları; **Şifre Sıfırlama** (`PasswordResetService`, `password_resets` tablosu, `012_create_password_resets_table.sql`, `/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`).

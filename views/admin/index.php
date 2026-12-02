@@ -392,13 +392,13 @@
                                     <span class="text-muted">Sürücü (Driver):</span>
                                     <code><?= htmlspecialchars($mailStatus['driver'] ?? 'log-fallback') ?></code>
                                 </li>
-                                <li class="list-group-item px-0 d-flex justify-content-between">
-                                    <span class="text-muted">SMTP Host & Port:</span>
-                                    <code><?= htmlspecialchars(($mailStatus['host'] ?? '') . ':' . ($mailStatus['port'] ?? 2525)) ?></code>
+                                <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+                                    <span class="text-muted text-nowrap"><?= str_contains($mailStatus['driver'] ?? '', 'api') ? 'API Uç Noktası:' : (($mailStatus['driver'] ?? '') === 'mailtrap-smtp' ? 'SMTP Host & Port:' : 'Hedef:') ?></span>
+                                    <code class="text-end text-break"><?= htmlspecialchars($mailStatus['endpoint'] ?? '') ?></code>
                                 </li>
-                                <li class="list-group-item px-0 d-flex justify-content-between">
-                                    <span class="text-muted">Kullanıcı / Token:</span>
-                                    <code><?= htmlspecialchars($mailStatus['username'] ?? ($mailStatus['inbox_id'] ? 'Inbox #' . $mailStatus['inbox_id'] : 'Tanımsız (.env)')) ?></code>
+                                <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+                                    <span class="text-muted text-nowrap">Kimlik Bilgisi:</span>
+                                    <code class="text-end text-break"><?= htmlspecialchars($mailStatus['credential'] ?? 'Tanımsız (.env)') ?></code>
                                 </li>
                                 <li class="list-group-item px-0 d-flex justify-content-between">
                                     <span class="text-muted">Gönderici (From):</span>
@@ -411,7 +411,7 @@
                                 </div>
                             <?php else: ?>
                                 <div class="alert alert-info small mb-0">
-                                    ✅ Kayıt olma, ilana başvuru ve rol değişikliği işlemlerinde e-postalar otomatik olarak Mailtrap'e iletilir.
+                                    ✅ Kayıt olma, şifre sıfırlama, ilana başvuru ve rol değişikliği işlemlerinde e-postalar otomatik olarak Mailtrap'e iletilir.
                                 </div>
                             <?php endif; ?>
                         </div>

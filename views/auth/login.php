@@ -191,7 +191,10 @@
 
                         <!-- Parola -->
                         <div class="mb-4">
-                            <label for="password" class="form-label fw-semibold">🔒 Parola</label>
+                            <div class="d-flex justify-content-between align-items-baseline">
+                                <label for="password" class="form-label fw-semibold">🔒 Parola</label>
+                                <a href="/forgot-password" class="small fw-semibold text-decoration-none">Şifremi unuttum?</a>
+                            </div>
                             <div class="position-relative">
                                 <input type="password" name="password" id="password" class="form-control form-control-lg"
                                        placeholder="Parolanızı giriniz"
