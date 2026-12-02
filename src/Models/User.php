@@ -10,6 +10,8 @@ use PDO;
  */
 class User
 {
+    private static bool $authSchemaChecked = false;
+
     private static function getDb(): PDO
     {
         return Database::connect();
@@ -35,6 +37,7 @@ class User
      */
     public static function all(): array
     {
+        self::ensureAuthColumns();
         $db = self::getDb();
         $stmt = $db->query("SELECT id, name, email, graduationYear, department, company, role, status, created_at FROM users ORDER BY id ASC");
         $results = $stmt->fetchAll();
@@ -56,6 +59,7 @@ class User
      */
     public static function search(string $keyword): array
     {
+        self::ensureAuthColumns();
         $db = self::getDb();
         $term = '%' . trim($keyword) . '%';
         $stmt = $db->prepare("
@@ -75,6 +79,7 @@ class User
      */
     public static function find(int $id): ?array
     {
+        self::ensureAuthColumns();
         $db = self::getDb();
         $stmt = $db->prepare("SELECT id, name, email, graduationYear, department, company, role, status, created_at FROM users WHERE id = :id");
         $stmt->execute([':id' => $id]);
@@ -92,6 +97,7 @@ class User
      */
     public static function findByEmail(string $email): ?array
     {
+        self::ensureAuthColumns();
         $db = self::getDb();
         $stmt = $db->prepare("SELECT id, name, email, graduationYear, department, company, role, status, created_at FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1");
         $stmt->execute([':email' => trim($email)]);
@@ -110,35 +116,66 @@ class User
      */
     public static function ensureAuthColumns(): void
     {
+        if (self::$authSchemaChecked) {
+            return;
+        }
+        self::$authSchemaChecked = true;
+
         $db = self::getDb();
         $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $hasColumn = false;
+        $existingCols = [];
 
         if ($driver === 'sqlite') {
             $cols = $db->query("PRAGMA table_info(users)")->fetchAll();
             foreach ($cols as $col) {
-                if (($col['name'] ?? '') === 'password_hash') {
-                    $hasColumn = true;
-                    break;
+                if (!empty($col['name'])) {
+                    $existingCols[] = strtolower((string)$col['name']);
                 }
             }
         } else {
-            $stmt = $db->query("SHOW COLUMNS FROM users LIKE 'password_hash'");
-            $hasColumn = (bool)$stmt->fetch();
+            $cols = $db->query("SHOW COLUMNS FROM users")->fetchAll();
+            foreach ($cols as $col) {
+                $field = $col['Field'] ?? ($col['field'] ?? '');
+                if ($field !== '') {
+                    $existingCols[] = strtolower((string)$field);
+                }
+            }
         }
 
-        if (!$hasColumn) {
+        // Eski veritabanı şemalarında eksik olabilecek rol, durum ve parola sütunlarını ekle
+        if (!in_array('role', $existingCols, true)) {
+            $db->exec("ALTER TABLE users ADD COLUMN role VARCHAR(50) DEFAULT 'alumnus'");
+        }
+        if (!in_array('status', $existingCols, true)) {
+            $db->exec("ALTER TABLE users ADD COLUMN status VARCHAR(30) DEFAULT 'active'");
+        }
+        if (!in_array('password_hash', $existingCols, true)) {
             $db->exec("ALTER TABLE users ADD COLUMN password_hash VARCHAR(255)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_status ON users(status)");
+        }
+        if (!in_array('updated_at', $existingCols, true)) {
+            $db->exec("ALTER TABLE users ADD COLUMN updated_at DATETIME");
+        }
 
-            // Migrasyon tablosu mevcutsa 010'u kayıt altına al
-            try {
-                $stmt = $db->prepare("INSERT OR IGNORE INTO migrations (migration) VALUES (:m)");
-                $stmt->execute([':m' => '010_add_password_hash_to_users_table.sql']);
-            } catch (\Exception $e) {
-                // migrations tablosu yoksa sessizce geç
+        // İndeksleri güvenle oluştur (artık role ve status kesinlikle var)
+        try {
+            if ($driver === 'sqlite') {
+                $db->exec("CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)");
+                $db->exec("CREATE INDEX IF NOT EXISTS idx_users_status ON users(status)");
             }
+        } catch (\Exception $e) {
+            // İndeks zaten varsa sessizce geç
+        }
+
+        // Migrasyon 010 kaydını işle
+        try {
+            $chk010 = $db->prepare("SELECT COUNT(*) FROM migrations WHERE migration = :m");
+            $chk010->execute([':m' => '010_add_password_hash_to_users_table.sql']);
+            if ((int)$chk010->fetchColumn() === 0) {
+                $stmt = $db->prepare("INSERT INTO migrations (migration) VALUES (:m)");
+                $stmt->execute([':m' => '010_add_password_hash_to_users_table.sql']);
+            }
+        } catch (\Exception $e) {
+            // migrations tablosu yoksa sessizce geç
         }
 
         // Migrasyon 011: Proje sahibine admin rolü ve demo test hesaplarını 1 kez uygula
@@ -182,8 +219,12 @@ class User
                     }
                 }
 
-                $insMig = $db->prepare("INSERT OR IGNORE INTO migrations (migration) VALUES (:m)");
-                $insMig->execute([':m' => '011_assign_admin_role_to_owner.sql']);
+                $chkMig11 = $db->prepare("SELECT COUNT(*) FROM migrations WHERE migration = :m");
+                $chkMig11->execute([':m' => '011_assign_admin_role_to_owner.sql']);
+                if ((int)$chkMig11->fetchColumn() === 0) {
+                    $insMig = $db->prepare("INSERT INTO migrations (migration) VALUES (:m)");
+                    $insMig->execute([':m' => '011_assign_admin_role_to_owner.sql']);
+                }
             } catch (\Exception $e) {
                 // migrations tablosu yoksa veya kısıt hatası varsa sessizce geç
             }
@@ -360,6 +401,7 @@ class User
      */
     public static function create(array $data): array
     {
+        self::ensureAuthColumns();
         $db = self::getDb();
         $stmt = $db->prepare("
             INSERT INTO users (name, email, graduationYear, department, company) 

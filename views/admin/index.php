@@ -157,6 +157,11 @@
                     📜 Hata Günlükleri (error.logs)
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-semibold" id="mail-tab" data-bs-toggle="pill" data-bs-target="#mail-pane" type="button" role="tab">
+                    📧 Mailtrap (Out Service)
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="adminTabsContent">
@@ -365,6 +370,88 @@
                         <?php else: ?>
                             <div class="text-success">✅ Henüz kaydedilmiş 4xx/5xx hata kaydı bulunmuyor.</div>
                         <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. MAILTRAP ENTEGRASYONU & TESTİ (OUT SERVICE) -->
+            <div class="tab-pane fade" id="mail-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card card-custom p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">📧 Mailtrap Bağlantı Durumu</h5>
+                                <?php if (!empty($mailStatus['configured'])): ?>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">● Aktif</span>
+                                <?php else: ?>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ Fallback Log</span>
+                                <?php endif; ?>
+                            </div>
+                            <ul class="list-group list-group-flush small mb-3">
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Sürücü (Driver):</span>
+                                    <code><?= htmlspecialchars($mailStatus['driver'] ?? 'log-fallback') ?></code>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">SMTP Host & Port:</span>
+                                    <code><?= htmlspecialchars(($mailStatus['host'] ?? '') . ':' . ($mailStatus['port'] ?? 2525)) ?></code>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Kullanıcı / Token:</span>
+                                    <code><?= htmlspecialchars($mailStatus['username'] ?? ($mailStatus['inbox_id'] ? 'Inbox #' . $mailStatus['inbox_id'] : 'Tanımsız (.env)')) ?></code>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Gönderici (From):</span>
+                                    <code><?= htmlspecialchars($mailStatus['from_address'] ?? '') ?></code>
+                                </li>
+                            </ul>
+                            <?php if (empty($mailStatus['configured'])): ?>
+                                <div class="alert alert-warning small mb-0">
+                                    ⚠️ <code>.env</code> dosyasına Mailtrap Sandbox bilgilerinizi (<code>MAIL_USERNAME</code> & <code>MAIL_PASSWORD</code> veya <code>MAILTRAP_API_TOKEN</code>) eklediğinizde e-postalar doğrudan Mailtrap gelen kutunuza düşer.
+                                </div>
+                            <?php else: ?>
+                                <div class="alert alert-info small mb-0">
+                                    ✅ Kayıt olma, ilana başvuru ve rol değişikliği işlemlerinde e-postalar otomatik olarak Mailtrap'e iletilir.
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="card card-custom p-4 mb-4">
+                            <h5 class="fw-bold mb-1">🚀 Mailtrap Test E-Postası Gönder</h5>
+                            <p class="text-muted small mb-3"><code>MailtrapService::sendTestEmail()</code> metodunu canlı olarak tetikleyin.</p>
+                            <form action="/admin/mail/test" method="POST" class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Alıcı E-Posta *</label>
+                                    <input type="email" name="to_email" class="form-control" required value="<?= htmlspecialchars($adminUser['email'] ?? 'bugrakaratas@alumni.iu.edu.tr') ?>">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Konu</label>
+                                    <input type="text" name="subject" class="form-control" value="🧪 Mailtrap Canlı Testi · Alumni Tracking">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Mesaj İçeriği</label>
+                                    <textarea name="message" class="form-control" rows="2">İstanbul Üniversitesi YBS Alumni Tracking System MailtrapService entegrasyon testi.</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary fw-semibold px-4">📤 Test E-Postası Gönder (POST /admin/mail/test)</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card card-custom p-4">
+                            <h6 class="fw-bold mb-2">📜 E-Posta Gönderim Günlüğü (<code>logs/mail.log</code>)</h6>
+                            <div class="log-box" style="max-height: 180px;">
+                                <?php if (!empty($mailLogs)): ?>
+                                    <?php foreach ($mailLogs as $ml): ?>
+                                        <div class="mb-1 border-bottom border-secondary border-opacity-25 pb-1"><?= htmlspecialchars($ml) ?></div>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <div class="text-white-50">Henüz gönderilmiş bir e-posta kaydı yok.</div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -19,7 +19,7 @@ $extraActions = $extraActions ?? '';
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="<?= htmlspecialchars($navbarId) ?>">
-            <ul class="navbar-nav me-auto ms-lg-3 mb-2 mb-lg-0">
+            <ul class="navbar-nav me-auto ms-lg-3 mb-2 mb-lg-0 flex-wrap align-items-center" style="font-size: 0.86rem;">
                 <?php foreach ($menuItems as $item): ?>
                     <?php
                         $hrefPath = parse_url($item['href'], PHP_URL_PATH) ?: '/';
@@ -29,7 +29,7 @@ $extraActions = $extraActions ?? '';
                         );
                     ?>
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold <?= $isActive ? 'active text-primary' : 'text-dark' ?>"
+                        <a class="nav-link text-nowrap px-2 fw-semibold <?= $isActive ? 'active text-primary' : 'text-dark' ?>"
                            href="<?= htmlspecialchars($item['href']) ?>"
                            target="<?= htmlspecialchars($item['target']) ?>">
                             <?= $item['icon'] ?> <?= htmlspecialchars($item['label']) ?>

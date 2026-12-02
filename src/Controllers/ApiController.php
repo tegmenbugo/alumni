@@ -3,6 +3,8 @@ namespace App\Controllers;
 
 use App\Core\Response;
 use App\Core\View;
+use App\Middlewares\AuthMiddleware;
+use App\Services\MailtrapService;
 
 /**
  * ApiController (MVC - Controller Katmanı)
@@ -74,6 +76,32 @@ class ApiController
     public function test500(): void
     {
         throw new \RuntimeException("5xx Guardian Testi: Simüle edilmiş sunucu istisnası (Simulated Internal Server Exception).");
+    }
+
+    /**
+     * GET /api/mail/status - Mailtrap Dış Servisi yapılandırma durumu (Admin)
+     */
+    public function mailStatus(): void
+    {
+        AuthMiddleware::requireRole(['admin'], true);
+        Response::json(MailtrapService::getStatus(), 200);
+    }
+
+    /**
+     * POST /api/mail/test - Mailtrap üzerinden test e-postası gönderir (Admin)
+     */
+    public function mailTest(): void
+    {
+        $adminUser = AuthMiddleware::requireRole(['admin'], true);
+        $raw = file_get_contents('php://input');
+        $data = json_decode($raw, true) ?: [];
+
+        $toEmail = trim((string)($data['to_email'] ?? ($adminUser['email'] ?? '')));
+        $subject = trim((string)($data['subject'] ?? ''));
+        $message = trim((string)($data['message'] ?? ''));
+
+        $result = MailtrapService::sendTestEmail($toEmail, $subject, $message);
+        Response::json($result, !empty($result['success']) ? 200 : 502);
     }
 
     /**
@@ -437,6 +465,42 @@ class ApiController
                         'tags'      => ['JobApplications'],
                         'summary'   => 'Tüm başvuruları listele (Doğrudan Rota) - ApiApplicationController::index',
                         'responses' => ['200' => ['description' => 'Başvurular listesi']]
+                    ]
+                ],
+                '/api/mail/status' => [
+                    'get' => [
+                        'tags'      => ['System'],
+                        'summary'   => 'Mailtrap dış servis yapılandırma durumu (Admin) - ApiController::mailStatus',
+                        'responses' => [
+                            '200' => ['description' => 'Maskelenmiş Mailtrap sürücü durumu'],
+                            '401' => ['description' => 'Kimlik doğrulama gerekli'],
+                            '403' => ['description' => 'Yalnızca admin erişebilir']
+                        ]
+                    ]
+                ],
+                '/api/mail/test' => [
+                    'post' => [
+                        'tags'        => ['System'],
+                        'summary'     => 'Mailtrap entegrasyon test e-postası gönder (Admin) - ApiController::mailTest',
+                        'requestBody' => [
+                            'required' => false,
+                            'content'  => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type'       => 'object',
+                                        'properties' => [
+                                            'to_email' => ['type' => 'string', 'format' => 'email', 'example' => 'bugrakaratas@alumni.iu.edu.tr'],
+                                            'subject'  => ['type' => 'string', 'example' => 'Mailtrap Testi'],
+                                            'message'  => ['type' => 'string', 'example' => 'Merhaba Mailtrap Sandbox!']
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'E-posta başarıyla gönderildi'],
+                            '403' => ['description' => 'Yalnızca admin erişebilir']
+                        ]
                     ]
                 ]
             ]

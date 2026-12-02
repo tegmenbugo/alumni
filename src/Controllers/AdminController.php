@@ -7,6 +7,7 @@ use App\Middlewares\LoggerMiddleware;
 use App\Models\User;
 use App\Models\JobPosting;
 use App\Models\JobApplication;
+use App\Services\MailtrapService;
 
 /**
  * AdminController (Sistem Yönetim Paneli - Hafta 09 Görev 5)
@@ -45,6 +46,15 @@ class AdminController
             $errorLogs = array_reverse(array_slice($lines, -15));
         }
 
+        // Mailtrap durumu ve mail günlükleri
+        $mailStatus = MailtrapService::getStatus();
+        $mailLogs = [];
+        $mailLogFile = LoggerMiddleware::getLogDirectory() . '/mail.log';
+        if (file_exists($mailLogFile)) {
+            $mLines = @file($mailLogFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+            $mailLogs = array_reverse(array_slice($mLines, -12));
+        }
+
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
         }
@@ -60,6 +70,8 @@ class AdminController
             'roleStats'    => $roleStats,
             'statusStats'  => $statusStats,
             'errorLogs'    => $errorLogs,
+            'mailStatus'   => $mailStatus,
+            'mailLogs'     => $mailLogs,
             'flashSuccess' => $flashSuccess,
             'flashError'   => $flashError,
         ]);
@@ -121,10 +133,37 @@ class AdminController
         if (!$updated) {
             $_SESSION['admin_flash_error'] = "❌ Kullanıcı bulunamadı (ID: {$targetId}).";
         } else {
-            $_SESSION['admin_flash_success'] = "✅ '{$updated['name']}' güncellendi → Rol: {$updated['role']}, Durum: {$updated['status']}.";
+            MailtrapService::sendRoleStatusChangedEmail($updated);
+            $_SESSION['admin_flash_success'] = "✅ '{$updated['name']}' güncellendi → Rol: {$updated['role']}, Durum: {$updated['status']} (Bilgilendirme e-postası tetiklendi).";
         }
 
         header('Location: /admin#users-tab');
+        exit;
+    }
+
+    /**
+     * POST /admin/mail/test - Admin panelinden Mailtrap entegrasyon testi yapar
+     */
+    public function sendTestMail(): void
+    {
+        $adminUser = AuthMiddleware::requireRole(['admin'], false);
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+
+        $toEmail = trim($_POST['to_email'] ?? ($adminUser['email'] ?? ''));
+        $subject = trim($_POST['subject'] ?? '');
+        $body    = trim($_POST['message'] ?? '');
+
+        $result = MailtrapService::sendTestEmail($toEmail, $subject, $body);
+
+        if (!empty($result['success'])) {
+            $_SESSION['admin_flash_success'] = "📧 Mailtrap Testi Başarılı [{$result['driver']}]: {$result['message']}";
+        } else {
+            $_SESSION['admin_flash_error'] = "⚠️ Mailtrap Testi Başarısız [{$result['driver']}]: {$result['message']}";
+        }
+
+        header('Location: /admin#mail-tab');
         exit;
     }
 

@@ -7,6 +7,7 @@
 > ⚓ **Sözleşme Çapaları (Document Anchors):**  
 > * [🗄️ Veri Mimarisi (ddd.md)](./ddd.md)  
 > * [🔐 Kimlik Doğrulama & Yetkilendirme (Auth & RBAC)](#auth-section)  
+> * [🧱 Mimari Katmanlar & Dış Servisler (Layers & Out Services)](#layers-and-out-services)  
 > * [🎨 Marka Rehberi (brand.md)](./brand.md) ([Sayfa İçi Çapa ➔](#brand-md))  
 > * [📐 AI Tasarım Sistemi (DESIGN.md)](./DESIGN.md) ([Sayfa İçi Çapa ➔](#design-md))  
 > * [📚 Canlı Swagger UI](/api/swagger)
@@ -119,8 +120,9 @@ alumni/
 │   ├── alumni.sqlite                   # SQLite veritabanı dosyası
 │   └── users.json                      # JSON başlangıç veri deposu
 │
-├── logs/                               # [HATA & İSTEK GÜNLÜKLERİ - Hafta 07 (Görev 6)]
+├── logs/                               # [HATA, İSTEK & E-POSTA GÜNLÜKLERİ]
 │   ├── error.logs                      # 4xx ve 5xx hata detayları ve stack trace kayıtları
+│   ├── mail.log                        # Mailtrap e-posta gönderim/test denetim kayıtları
 │   └── requests.log                    # Tüm HTTP isteklerinin zaman, IP ve süre kayıtları
 │
 ├── src/                                # [UYGULAMA ÇEKİRDEĞİ & İŞ MANTIĞI]
@@ -142,6 +144,9 @@ alumni/
 │   │   ├── User.php                    # Kullanıcı modeli (İş ilanları ve başvuru ilişkileri ile)
 │   │   ├── JobPosting.php              # İş İlanı modeli (ddd.md iş kuralları ve validasyon ile)
 │   │   └── JobApplication.php          # Başvuru modeli (BelongsTo JobPosting, BelongsTo User)
+│   │
+│   ├── Services/                       # [SERVİS KATMANI (SERVICE LAYER) & DIŞ SERVİS ENTEGRASYONLARI]
+│   │   └── MailtrapService.php         # Mailtrap SMTP / Sandbox HTTP API dış e-posta servisi
 │   │
 │   └── Controllers/                    # [CONTROLLER KATMANI (C)]
 │       ├── UserController.php          # [Web Controller] HTML arayüz CRUD işlemleri (/users)
@@ -206,6 +211,7 @@ alumni/
 | **Web Controller (C)** | `src/Controllers/UserController.php` | **(Görev 3)** Tarayıcı kullanıcıları için mezun yönetimini sağlar. `GET /users`, `GET /users/{id}`, `POST /users` (Create), `POST /users/{id}/update` (Update), `POST /users/{id}/delete` (Delete) metodlarıyla HTML View üretir veya yönlendirme (redirect) yapar. |
 | **API Controller (C)** | `src/Controllers/ApiUserController.php` | **(Görev 3)** İstemciler/Swagger/Mobil uygulamalar için REST API hizmeti sunar. `GET /api/users`, `POST /api/users`, `GET /api/users/{id}`, `PUT /api/users/{id}`, `PATCH /api/users/{id}`, `DELETE /api/users/{id}` metodlarıyla JSON formatında yanıt üretir. |
 | **Core Engine** | `src/Core/*` | MVC omurgasını oluşturan `Database` (PDO Singleton), `Router`, `Response` ve `View` motorudur. Harici framework kütüphanesi olmadan RESTful rotaları ve HTTP durum kodlarını yönetir. |
+| **Service Layer** | `src/Services/*` | İş akışı orkestrasyonunu ve dış servis (`Out Services` — Mailtrap SMTP/API vb.) iletişimini Controller'lardan soyutlar. |
 
 ---
 
@@ -432,6 +438,53 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 
 ---
 
+<a id="layers-and-out-services"></a>
+## 🧱 Mimari Katmanlar ve Dış Servisler (Layers & Out Services)
+
+Alumni Tracking System, yalnızca ham MVC ile sınırlı kalmayıp sorumlulukları net biçimde ayıran **5 katmanlı mimari (Layered Architecture)** ve dış dünyaya bağlanan **Dış Servisler (Out Services)** yaklaşımıyla yapılandırılmıştır.
+
+### 1. Uygulama Katmanları (Application Layers)
+
+```mermaid
+flowchart TD
+    Client["Tarayıcı / Postman İstemcisi"] --> Router["1. Routing & Middleware Layer<br/>(index.php, Core\Router, Auth/Logger/Guardian Middlewares)"]
+    Router --> Controller["2. Controller Layer<br/>(AuthController, JobPostingController, AdminController, Api*Controllers)"]
+    Controller --> View["3. Presentation / View Layer<br/>(views/*.php, Dinamik Navbar, JSON Response)"]
+    Controller --> Service["4. Service Layer<br/>(src/Services/MailtrapService.php)"]
+    Controller --> Model["5. Domain / Model & Persistence Layer<br/>(User, JobPosting, JobApplication, Core\Database)"]
+    Service --> OutMail["Out Service: Mailtrap.io<br/>(SMTP Sandbox & HTTP API)"]
+    Model --> OutDB["Out Service / Storage: SQLite & MySQL 8.0<br/>(Kalıcı Volume Mount)"]
+```
+
+| Katman (`Layer`) | Dizin / Sınıflar | Temel Sorumluluğu |
+| :--- | :--- | :--- |
+| **1. Presentation / View Layer** | `views/**/*.php`, `Core\View`, `Core\Response` | Bootstrap 5 tabanlı HTML sayfalar, `brand.md`/`DESIGN.md` bileşenleri, rol tabanlı dinamik menü (`views/partials/navbar.php`) ve JSON HTTP yanıtları üretir. |
+| **2. Routing & Middleware Layer** | `index.php`, `Core\Router`, `src/Middlewares/*` | Gelen HTTP isteğini yakalar; `LoggerMiddleware` (izleme), `AuthMiddleware` (401/403 RBAC), `NotFoundGuardianMiddleware` (404) ve `ServerErrorGuardianMiddleware` (5xx) bekçilerini çalıştırır. |
+| **3. Controller Layer** | `src/Controllers/*` | İstek girdilerini alır, yetkilendirme ve model doğrulamalarını tetikler, ilgili servis veya modeli çağırarak uygun View/JSON çıktısını döndürür ("Thin Controllers"). |
+| **4. Service Layer** | `src/Services/*` | Birden fazla modeli ilgilendiren orkestrasyonları ve **dış servis (`Out Services`)** entegrasyonlarını (`MailtrapService` gibi) uygulama çekirdeğinden izole eder. |
+| **5. Model & Persistence Layer** | `src/Models/*`, `Core\Database`, `database/*` | PDO Prepared Statements ile CRUD, veri doğrulama kuralları (`ddd.md`), tablo ilişkileri (`HasMany`, `BelongsTo`) ve şema migrasyonlarını yönetir. |
+
+### 2. Dış Servisler (Out Services)
+
+Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu harici servisler (**Out Services**):
+
+| Dış Servis (`Out Service`) | Türü | Entegrasyon Katmanı | Görevi ve Kullanım Senaryosu |
+| :--- | :--- | :--- | :--- |
+| **Mailtrap (`mailtrap.io`)** | Giden E-Posta / SMTP Sandbox & HTTP API | [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) | Yeni kullanıcı kaydında *Hoş Geldiniz*, iş başvurusunda *Başvuru Onayı & İlan Sahibi Bildirimi*, admin rol değişikliğinde *Yetki Güncellemesi* ve `/admin` panelinden *Test E-Postası* gönderimi. |
+| **MySQL 8.0 (`db` servisi) / SQLite** | İlişkisel Veritabanı Sunucusu | [`src/Core/Database.php`](./src/Core/Database.php) & [`docker-compose.yml`](./docker-compose.yml) | Konteyner içi (`db` servisi) veya yerel disk (`data/alumni.sqlite`) üzerinde kalıcı veri depolama. |
+| **Bootstrap 5 & Swagger UI CDN** | Harici Ön Yüz & API Dokümantasyon Varlıkları | `views/**/*.php`, [`views/swagger.php`](./views/swagger.php) | Tarayıcı arayüz stilleri (`cdn.jsdelivr.net`) ve OpenAPI 3.0 görselleştirme motoru (`unpkg.com`). |
+
+### 3. Mailtrap Entegrasyon Akışı (Out Service Detail)
+* **Otomatik Sürücü Seçimi:** `MailtrapService` `.env` dosyasındaki yapılandırmaya göre üç moddan birini otomatik seçer:
+  1. **`mailtrap-sandbox-api` / `mailtrap-live-api`:** `MAILTRAP_API_TOKEN` (+ `MAILTRAP_INBOX_ID`) tanımlıysa PHP cURL ile Mailtrap REST API'ye (`sandbox.api.mailtrap.io` / `send.api.mailtrap.io`) gönderim yapar.
+  2. **`mailtrap-smtp`:** `MAIL_USERNAME` ve `MAIL_PASSWORD` tanımlıysa Native PHP TCP/STARTTLS soket istemcisiyle doğrudan `sandbox.smtp.mailtrap.io:2525` üzerinden `AUTH LOGIN` ile e-posta gönderir.
+  3. **`log-fallback`:** Kimlik bilgileri henüz `.env` içine eklenmemişse uygulamayı çökertmeden e-postaları `logs/mail.log` dosyasına arşivler.
+* **Yönetim & Test Uç Noktaları:**
+  * Web Admin Paneli: `/admin` → **📧 Mailtrap (Out Service)** sekmesi (`POST /admin/mail/test`)
+  * REST API (Admin): `GET /api/mail/status` ve `POST /api/mail/test` ([Swagger UI](/api/swagger))
+
+---
+
 ## 🗓️ Dönem Yol Haritası (Fourteen Weeks Roadmap)
 
 * [x] **Week 01:** Project inception & fundamentals, repository setup, stack selection & justification.
@@ -443,6 +496,7 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 * [x] **Week 07:** Business Rules, Validation Contract, Logger Middleware, 404 & 5xx Guardians, Persistent File Logging (`logs/error.logs`), Generic 404 Page & Invalid Request Redirect.
 * [x] **Week 08:** Feature Branching Workflow (`git checkout -b feature/homepage-design` & return to `main`), Modern Alumni Portal Homepage, Brand Identity Guidelines ([brand.md](./brand.md)) & Design System Specification ([DESIGN.md](./DESIGN.md) via VoltAgent standard).
 * [x] **Week 09:** Authorization, Registration, Login/Logout, AuthMiddleware, Admin Panel, Dynamic Navigation, User-Specific Pages & Auth README — Complete RBAC (`ddd.md` Sec 8), Bcrypt `password_hash`, `AuthController` (`/register`, `/login`, `/logout`, `/api/auth/*`), `AuthMiddleware` (session, RBAC, job/application & ownership guards), `AdminController` (`/admin` + owner `admin` assignment), `DashboardController` (`/dashboard`, `/my-jobs`, `/my-applications`), Dynamic Role-Based Navbar (`views/partials/navbar.php`), `views/errors/403.php`, migrations `010`–`011`, and `#auth-section` in `README.md`.
+* [x] **Service Layers & Out Services (Mailtrap):** Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`).
 * [ ] **Week 10:** Views & front-end integration.
 * [ ] **Week 11:** Authentication & authorization.
 * [ ] **Week 12:** Service layers.

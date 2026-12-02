@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
+use App\Services\MailtrapService;
 
 /**
  * AuthController (Kimlik Doğrulama ve Kayıt Denetleyicisi)
@@ -64,6 +65,9 @@ class AuthController
 
         $newUser = User::register($input);
 
+        // Mailtrap Dış Servisi üzerinden Hoş Geldiniz e-postası gönder
+        MailtrapService::sendWelcomeEmail($newUser);
+
         // Oturum bilgisini güvenli şekilde kaydet (password_hash asla eklenmez)
         $_SESSION['user'] = [
             'id'     => $newUser['id'],
@@ -119,9 +123,12 @@ class AuthController
         }
 
         $newUser = User::register($data);
+        $mailResult = MailtrapService::sendWelcomeEmail($newUser);
+
         Response::json([
             'message' => 'Kullanıcı kaydı başarıyla oluşturuldu.',
-            'user'    => $newUser
+            'user'    => $newUser,
+            'mail'    => $mailResult,
         ], 201);
     }
 

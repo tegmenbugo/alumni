@@ -79,6 +79,7 @@ $router->post('/admin/users/{id}/delete',        [AdminController::class, 'delet
 $router->post('/admin/jobs/{id}/status',         [AdminController::class, 'updateJobStatus']);
 $router->post('/admin/jobs/{id}/delete',         [AdminController::class, 'deleteJob']);
 $router->post('/admin/applications/{id}/status', [AdminController::class, 'updateApplicationStatus']);
+$router->post('/admin/mail/test',                [AdminController::class, 'sendTestMail']);
 
 // -------------------------------------------------------------
 // KULLANICIYA ÖZEL SAYFALAR (Hafta 09 - Görev 7: User-Specific Pages)
@@ -99,6 +100,8 @@ $router->get('/api/swagger',      [ApiController::class, 'swagger']);
 $router->get('/swagger',          [ApiController::class, 'swaggerRedirect']);
 $router->get('/api/openapi.json', [ApiController::class, 'openapi']);
 $router->get('/api/test-500',     [ApiController::class, 'test500']); // 5xx Guardian & Log Test Uç Noktası (Hafta 07)
+$router->get('/api/mail/status',  [ApiController::class, 'mailStatus']); // Mailtrap Dış Servis Durumu
+$router->post('/api/mail/test',   [ApiController::class, 'mailTest']);   // Mailtrap Test E-postası (REST)
 
 // -------------------------------------------------------------
 // WEB CONTROLLER ROTALARI: UserController (Week 04 - Görev 3 & 4 & 5 & 6)

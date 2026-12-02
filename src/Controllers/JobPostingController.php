@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
+use App\Services\MailtrapService;
 
 /**
  * JobPostingController (MVC - Web View Katmanı)
@@ -153,6 +154,10 @@ class JobPostingController
             'resume_url'        => $resumeUrl !== '' ? $resumeUrl : null,
             'portfolio_url'     => $portfolioUrl !== '' ? $portfolioUrl : null,
         ]);
+
+        // Mailtrap Dış Servisi: Adaya onay ve ilan sahibine bildirim gönder
+        $jobOwner = !empty($job['posted_by_user_id']) ? User::find((int)$job['posted_by_user_id']) : null;
+        MailtrapService::sendJobApplicationNotification($job, $authUser, $jobOwner);
 
         $applications = JobApplication::forPosting($jobId);
         $users = User::all();

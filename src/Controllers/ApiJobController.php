@@ -6,6 +6,7 @@ use App\Models\JobApplication;
 use App\Models\User;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
+use App\Services\MailtrapService;
 
 /**
  * ApiJobController (REST API Controller)
@@ -312,9 +313,13 @@ class ApiJobController
         $data['applicant_user_id'] = (int)$authUser['id'];
 
         $app = JobApplication::create($data);
+        $jobOwner = !empty($job['posted_by_user_id']) ? User::find((int)$job['posted_by_user_id']) : null;
+        $mailResult = MailtrapService::sendJobApplicationNotification($job, $authUser, $jobOwner);
+
         Response::json([
             'message'     => 'Başvurunuz başarıyla kaydedildi.',
-            'application' => $app
+            'application' => $app,
+            'mail'        => $mailResult,
         ], 201);
     }
 
