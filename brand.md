@@ -112,7 +112,7 @@ Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://gi
 
 ## 📸 Hafta 14 · Görsel Kimlik Güncellemesi (Ana Sayfa)
 
-* **Hero fotoğrafı:** Beyazıt Kapısı (`assets/img/hero-gate.jpg` 2000 px, `hero-gate-mobile.jpg` 1100 px; aşamalı JPEG, meta veri içermez). Metin solda, `#081126` tonunda soldan sağa açılan koyu geçiş üzerinde; kapı sağdaki açık alanda kalır. Mobilde fotoğraf tamamen koyu bir katmanın altında durur.
+* **Hero fotoğrafı:** Beyazıt Kapısı (`assets/img/hero-gate.jpg` orijinal 2000 px, yeniden sıkıştırılmadan ve renk profiliyle; `hero-gate-mobile.jpg` 1300 px). Fotoğraf büyütülmez: hero yüksekliğine sığar, sağa yaslanır ve sol kenarı maskeyle koyu zemine erir (`::before` + `mask-image`), böylece her ekran genişliğinde keskin ve dikişsiz görünür. Metin solda; mobilde fotoğraf koyu bir katmanın altında durur. İstatistik kartları hero'dan ayrı, 48 px boşlukla başlar.
 * **Resmî amblem kullanılmaz:** Üniversitenin resmî logosu ve mührü yerine projeye özel kapı silüeti ve kapının fotoğrafı kullanılır.
 * **Ana sayfa metinleri kullanıcıya hitap eder:** Teknik ayrıntılar (Swagger, Guardian, Docker) Hakkında sayfasında ve yalnızca admin'e görünen geliştirici panelindedir.
 * **Emoji yok:** Tüm ikonlar Bootstrap Icons'tır (her işletim sisteminde aynı görünür).

@@ -27,18 +27,39 @@
         .hero-section {
             position: relative;
             color: #ffffff;
-            min-height: 82vh;
+            min-height: min(76vh, 760px);
             display: flex;
             align-items: center;
-            padding: 110px 0 130px;
-            background:
-                linear-gradient(90deg, rgba(8, 17, 38, 0.92) 0%, rgba(8, 17, 38, 0.72) 42%, rgba(8, 17, 38, 0.18) 78%, rgba(8, 17, 38, 0.05) 100%),
-                linear-gradient(0deg, rgba(8, 17, 38, 0.55) 0%, rgba(8, 17, 38, 0) 35%),
-                url('/assets/img/hero-gate.jpg') 0% 46% / 140% auto no-repeat;
+            padding: 96px 0;
             background-color: #0b1630;
             border-radius: 0 0 30px 30px;
             overflow: hidden;
         }
+        /* Fotoğraf büyütülmez (keskin kalsın): hero yüksekliğine sığar (3:2), sağa yaslanır ve kendi
+           sol kenarı maskeyle koyu zemine erir; hangi ekran genişliğinde olursa olsun dikiş görünmez. */
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            aspect-ratio: 3 / 2;
+            background: url('/assets/img/hero-gate.jpg') center 42% / cover no-repeat;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
+                    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
+        }
+        /* Metnin okunabilirliği: soldan koyu, alttan hafif karartma */
+        .hero-section::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(11, 22, 48, 0.9) 0%, rgba(11, 22, 48, 0.55) 40%, rgba(11, 22, 48, 0) 70%),
+                linear-gradient(0deg, rgba(11, 22, 48, 0.45) 0%, rgba(11, 22, 48, 0) 30%);
+            pointer-events: none;
+        }
+        .hero-section > .container, .hero-section .hero-caption { position: relative; z-index: 1; }
+        .hero-section .hero-caption { position: absolute; }
         .hero-eyebrow {
             color: var(--brand-gold);
             display: inline-flex;
@@ -89,6 +110,13 @@
         }
         .section-eyebrow { color: #a07d2c; }
         .stat-card .h2 { font-family: var(--font-display); }
+        .stats-section { margin-top: 48px; }
+        .stats-section .stat-card { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+        @media (max-width: 575.98px) {
+            .stats-section { margin-top: 32px; }
+            .stats-section .stat-card { padding: 18px 12px; }
+            .stats-section .stat-card .h2 { font-size: 1.45rem; white-space: nowrap; }
+        }
         .hero-signature {
             font-size: 1.05rem;
             letter-spacing: 0.02em;
@@ -180,16 +208,24 @@
         @media (max-width: 991.98px) {
             .hero-section {
                 min-height: auto;
-                padding: 72px 0 104px;
-                background:
-                    linear-gradient(180deg, rgba(8, 17, 38, 0.78) 0%, rgba(8, 17, 38, 0.88) 100%),
-                    url('/assets/img/hero-gate-mobile.jpg') 60% 40% / cover no-repeat;
+                padding: 72px 0 88px;
+            }
+            .hero-section::before {
+                width: 100%;
+                aspect-ratio: auto;
+                background-image: url('/assets/img/hero-gate-mobile.jpg');
+                background-position: 60% 40%;
+                -webkit-mask-image: none;
+                        mask-image: none;
+            }
+            .hero-section::after {
+                background: linear-gradient(180deg, rgba(11, 22, 48, 0.78) 0%, rgba(11, 22, 48, 0.9) 100%);
             }
             .hero-caption { display: none; }
         }
         @media (max-width: 575.98px) {
             .hero-actions .btn { width: 100%; }
-            .hero-section { padding: 56px 0 96px; }
+            .hero-section { padding: 56px 0 72px; }
         }
     </style>
 </head>
@@ -266,7 +302,8 @@
     </section>
 
     <!-- 3. CANLI İSTATİSTİK SAYAÇLARI (STATS) -->
-    <section class="container" style="margin-top: -45px;">
+    <!-- Kartlar hero'dan ayrı, nefes alan bir boşlukla durur (önceden hero'nun altına taşıyordu) -->
+    <section class="container stats-section">
         <div class="row g-3 justify-content-center">
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
