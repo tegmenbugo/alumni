@@ -66,14 +66,14 @@
         <!-- Başlık & İkon Alanı -->
         <div class="error-header">
             <div class="error-code">403</div>
-            <h2 class="h4 fw-bold mt-2 mb-0"><?= __('🚫 Yetkisiz Erişim / Erişim Engellendi') ?></h2>
+            <h2 class="h4 fw-bold mt-2 mb-0"><i class="bi bi-slash-circle" aria-hidden="true"></i> <?= __('Yetkisiz Erişim / Erişim Engellendi') ?></h2>
             <p class="small opacity-75 mb-0 mt-1"><?= __('AuthMiddleware · RBAC Güvenlik Katmanı') ?></p>
         </div>
 
         <!-- Gövde & Açıklama Alanı -->
         <div class="error-body">
             <div class="alert alert-danger d-flex align-items-center gap-3 mb-4 rounded-3 border-danger-subtle">
-                <span style="font-size: 1.8rem;">🛡️</span>
+                <span style="font-size: 1.8rem;"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                 <div>
                     <div class="fw-bold"><?= __('Bu İşlem İçin Yetkiniz Bulunmamaktadır') ?></div>
                     <div class="small opacity-90 mt-1">
@@ -97,7 +97,7 @@
                         };
                     ?>
                     <span class="role-pill <?= $class ?>">
-                        👤 <?= htmlspecialchars(strtoupper($curr)) ?>
+                        <i class="bi bi-person" aria-hidden="true"></i> <?= htmlspecialchars(strtoupper($curr)) ?>
                     </span>
                 </div>
 
@@ -115,30 +115,30 @@
 
             <!-- Bilgilendirme Notu -->
             <div class="text-muted small mb-4">
-                💡 <strong><?= __('Örnek Yetki Kuralı (ddd.md Bölüm 8):') ?></strong> <?= __('Öğrenci (student) rolündeki kullanıcılar sistemdeki kariyer fırsatlarını inceleyip başvurabilirler; ancak kendi adlarına yeni iş veya staj ilanı yayınlayamazlar. İlan yayınlama yetkisi Mezun (alumnus), Akademisyen (faculty) ve Sistem Yöneticilerine (admin) aittir.') ?>
+                <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong><?= __('Örnek Yetki Kuralı (ddd.md Bölüm 8):') ?></strong> <?= __('Öğrenci (student) rolündeki kullanıcılar sistemdeki kariyer fırsatlarını inceleyip başvurabilirler; ancak kendi adlarına yeni iş veya staj ilanı yayınlayamazlar. İlan yayınlama yetkisi Mezun (alumnus), Akademisyen (faculty) ve Sistem Yöneticilerine (admin) aittir.') ?>
 
             </div>
 
             <!-- Navigasyon Butonları -->
             <div class="d-flex gap-2 flex-wrap justify-content-between pt-2 border-top">
                 <a href="/jobs" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
-                    <?= __('💼 İlanlar Portalı') ?>
+                    <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlanlar Portalı') ?>
 
                 </a>
                 <div class="d-flex gap-2">
                     <?php if (isset($_SESSION['user'])): ?>
                         <a href="/logout" class="btn btn-outline-secondary btn-sm px-3">
-                            <?= __('🚪 Farklı Hesapla Giriş Yap') ?>
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <?= __('Farklı Hesapla Giriş Yap') ?>
 
                         </a>
                     <?php else: ?>
                         <a href="/login" class="btn btn-primary btn-sm px-3 fw-semibold">
-                            <?= __('🔑 Giriş Yap') ?>
+                            <i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap') ?>
 
                         </a>
                     <?php endif; ?>
                     <a href="/" class="btn btn-dark btn-sm px-3 fw-semibold">
-                        <?= __('🏠 Ana Sayfa') ?>
+                        <i class="bi bi-house" aria-hidden="true"></i> <?= __('Ana Sayfa') ?>
 
                     </a>
                 </div>

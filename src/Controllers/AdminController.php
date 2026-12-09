@@ -93,19 +93,19 @@ class AdminController
         $email = trim($_POST['email'] ?? '');
 
         if ($name === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $_SESSION['admin_flash_error'] = __('⚠️ Geçerli bir Ad Soyad ve E-posta adresi girmelisiniz.');
+            $_SESSION['admin_flash_error'] = __('Geçerli bir Ad Soyad ve E-posta adresi girmelisiniz.');
             header('Location: /admin#users-tab');
             exit;
         }
 
         if (User::findByEmail($email) !== null) {
-            $_SESSION['admin_flash_error'] = __('⚠️ \'{email}\' adresi sistemde zaten kayıtlı.', ['email' => $email]);
+            $_SESSION['admin_flash_error'] = __('\'{email}\' adresi sistemde zaten kayıtlı.', ['email' => $email]);
             header('Location: /admin#users-tab');
             exit;
         }
 
         $created = User::adminCreate($_POST);
-        $_SESSION['admin_flash_success'] = __('✅ \'{name}\' kullanıcısı \'{role}\' rolüyle eklendi.', ['name' => $created['name'], 'role' => $created['role']]);
+        $_SESSION['admin_flash_success'] = __('\'{name}\' kullanıcısı \'{role}\' rolüyle eklendi.', ['name' => $created['name'], 'role' => $created['role']]);
         header('Location: /admin#users-tab');
         exit;
     }
@@ -126,17 +126,17 @@ class AdminController
 
         // Yönetici kendi kendini kilitlemesin veya admin yetkisini kazara almasın
         if ($targetId === (int)$adminUser['id'] && ($newRole !== 'admin' || $newStatus !== 'active')) {
-            $_SESSION['admin_flash_error'] = __('🚫 Güvenlik kuralı: Aktif yöneticinin kendi admin rolünü kaldırmasına veya hesabını askıya almasına izin verilmez.');
+            $_SESSION['admin_flash_error'] = __('Güvenlik kuralı: Aktif yöneticinin kendi admin rolünü kaldırmasına veya hesabını askıya almasına izin verilmez.');
             header('Location: /admin#users-tab');
             exit;
         }
 
         $updated = User::updateRoleAndStatus($targetId, $newRole, $newStatus);
         if (!$updated) {
-            $_SESSION['admin_flash_error'] = __('❌ Kullanıcı bulunamadı (ID: {targetId}).', ['targetId' => $targetId]);
+            $_SESSION['admin_flash_error'] = __('Kullanıcı bulunamadı (ID: {targetId}).', ['targetId' => $targetId]);
         } else {
             MailtrapService::sendRoleStatusChangedEmail($updated);
-            $_SESSION['admin_flash_success'] = __('✅ \'{name}\' güncellendi → Rol: {role}, Durum: {status} (Bilgilendirme e-postası tetiklendi).', ['name' => $updated['name'], 'role' => $updated['role'], 'status' => $updated['status']]);
+            $_SESSION['admin_flash_success'] = __('\'{name}\' güncellendi → Rol: {role}, Durum: {status} (Bilgilendirme e-postası tetiklendi).', ['name' => $updated['name'], 'role' => $updated['role'], 'status' => $updated['status']]);
         }
 
         header('Location: /admin#users-tab');
@@ -160,9 +160,9 @@ class AdminController
         $result = MailtrapService::sendTestEmail($toEmail, $subject, $body);
 
         if (!empty($result['success'])) {
-            $_SESSION['admin_flash_success'] = __('📧 Mailtrap Testi Başarılı [{driver}]: {message}', ['driver' => $result['driver'], 'message' => $result['message']]);
+            $_SESSION['admin_flash_success'] = __('Mailtrap Testi Başarılı [{driver}]: {message}', ['driver' => $result['driver'], 'message' => $result['message']]);
         } else {
-            $_SESSION['admin_flash_error'] = __('⚠️ Mailtrap Testi Başarısız [{driver}]: {message}', ['driver' => $result['driver'], 'message' => $result['message']]);
+            $_SESSION['admin_flash_error'] = __('Mailtrap Testi Başarısız [{driver}]: {message}', ['driver' => $result['driver'], 'message' => $result['message']]);
         }
 
         header('Location: /admin#mail-tab');
@@ -195,7 +195,7 @@ class AdminController
         $path = BackupService::pathFor($name);
         if ($path === null) {
             AuthMiddleware::startSession();
-            $_SESSION['admin_flash_error'] = __('⚠️ Yedek dosyası bulunamadı.');
+            $_SESSION['admin_flash_error'] = __('Yedek dosyası bulunamadı.');
             header('Location: /admin#backups-tab');
             exit;
         }
@@ -221,16 +221,16 @@ class AdminController
 
         $targetId = (int)$id;
         if ($targetId === (int)$adminUser['id']) {
-            $_SESSION['admin_flash_error'] = __('🚫 Kendi yönetici hesabınızı panel üzerinden silemezsiniz.');
+            $_SESSION['admin_flash_error'] = __('Kendi yönetici hesabınızı panel üzerinden silemezsiniz.');
             header('Location: /admin#users-tab');
             exit;
         }
 
         $deleted = User::delete($targetId);
         if ($deleted) {
-            $_SESSION['admin_flash_success'] = __('🗑️ \'{name}\' (#{targetId}) kullanıcısı sistemden silindi.', ['name' => $deleted['name'], 'targetId' => $targetId]);
+            $_SESSION['admin_flash_success'] = __('\'{name}\' (#{targetId}) kullanıcısı sistemden silindi.', ['name' => $deleted['name'], 'targetId' => $targetId]);
         } else {
-            $_SESSION['admin_flash_error'] = __('❌ Silinecek kullanıcı bulunamadı (ID: {targetId}).', ['targetId' => $targetId]);
+            $_SESSION['admin_flash_error'] = __('Silinecek kullanıcı bulunamadı (ID: {targetId}).', ['targetId' => $targetId]);
         }
 
         header('Location: /admin#users-tab');
@@ -252,16 +252,16 @@ class AdminController
         $allowed = ['active', 'closed', 'draft', 'archived'];
 
         if (!in_array($status, $allowed, true)) {
-            $_SESSION['admin_flash_error'] = __('⚠️ Geçersiz ilan durumu.');
+            $_SESSION['admin_flash_error'] = __('Geçersiz ilan durumu.');
             header('Location: /admin#jobs-tab');
             exit;
         }
 
         $updated = JobPosting::update($jobId, ['status' => $status]);
         if ($updated) {
-            $_SESSION['admin_flash_success'] = __('✅ \'{title}\' (#{jobId}) ilan durumu \'{status}\' olarak güncellendi.', ['title' => $updated['title'], 'jobId' => $jobId, 'status' => $status]);
+            $_SESSION['admin_flash_success'] = __('\'{title}\' (#{jobId}) ilan durumu \'{status}\' olarak güncellendi.', ['title' => $updated['title'], 'jobId' => $jobId, 'status' => $status]);
         } else {
-            $_SESSION['admin_flash_error'] = __('❌ İlan bulunamadı (ID: {jobId}).', ['jobId' => $jobId]);
+            $_SESSION['admin_flash_error'] = __('İlan bulunamadı (ID: {jobId}).', ['jobId' => $jobId]);
         }
 
         header('Location: /admin#jobs-tab');
@@ -281,9 +281,9 @@ class AdminController
         $jobId = (int)$id;
         $deleted = JobPosting::delete($jobId);
         if ($deleted) {
-            $_SESSION['admin_flash_success'] = __('🗑️ \'{title}\' (#{jobId}) ilanı moderasyon kapsamında silindi.', ['title' => $deleted['title'], 'jobId' => $jobId]);
+            $_SESSION['admin_flash_success'] = __('\'{title}\' (#{jobId}) ilanı moderasyon kapsamında silindi.', ['title' => $deleted['title'], 'jobId' => $jobId]);
         } else {
-            $_SESSION['admin_flash_error'] = __('❌ İlan bulunamadı (ID: {jobId}).', ['jobId' => $jobId]);
+            $_SESSION['admin_flash_error'] = __('İlan bulunamadı (ID: {jobId}).', ['jobId' => $jobId]);
         }
 
         header('Location: /admin#jobs-tab');
@@ -305,9 +305,9 @@ class AdminController
         $updated = JobApplication::updateStatus($appId, $status);
 
         if ($updated) {
-            $_SESSION['admin_flash_success'] = __('✅ Başvuru #{appId} durumu \'{status}\' olarak güncellendi.', ['appId' => $appId, 'status' => $updated['status']]);
+            $_SESSION['admin_flash_success'] = __('Başvuru #{appId} durumu \'{status}\' olarak güncellendi.', ['appId' => $appId, 'status' => $updated['status']]);
         } else {
-            $_SESSION['admin_flash_error'] = __('❌ Başvuru bulunamadı (ID: {appId}).', ['appId' => $appId]);
+            $_SESSION['admin_flash_error'] = __('Başvuru bulunamadı (ID: {appId}).', ['appId' => $appId]);
         }
 
         header('Location: /admin#apps-tab');

@@ -95,7 +95,7 @@
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        <?= __('🏛️ İstanbul Üniversitesi Mezun Ağı') ?>
+                        <i class="bi bi-bank" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Ağı') ?>
 
                     </span>
                     <h1 class="h3 fw-bold mb-3"><?= __('Sisteme Giriş Yapın') ?></h1>
@@ -106,32 +106,32 @@
 
                     <?php if (\App\Core\Env::get('APP_ENV', 'development') !== 'production'): ?>
                     <!-- Hafta 13 güvenlik: Demo hesap kartları yalnızca yerel geliştirmede gösterilir -->
-                    <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><?= __('🧪 Demo Hesaplar (Tek Tıkla Doldur)') ?></h6>
+                    <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><i class="bi bi-person-badge" aria-hidden="true"></i> <?= __('Demo Hesaplar (Tek Tıkla Doldur)') ?></h6>
 
                     <div class="demo-account mb-2" onclick="fillDemo('elif.kaya@alumni.iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small"><?= __('🎓 Elif Kaya') ?> <span class="badge bg-success bg-opacity-75 ms-1"><?= __('alumnus') ?></span></div>
+                        <div class="fw-bold small"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Elif Kaya') ?> <span class="badge bg-success bg-opacity-75 ms-1"><?= __('alumnus') ?></span></div>
                         <div class="small opacity-75"><?= __('elif.kaya@alumni.iu.edu.tr · İlan açabilir & başvurabilir') ?></div>
                     </div>
                     <div class="demo-account mb-2" onclick="fillDemo('ayse.yilmaz@alumni.iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small"><?= __('📚 Ayşe Yılmaz') ?> <span class="badge bg-info bg-opacity-75 ms-1"><?= __('student') ?></span></div>
+                        <div class="fw-bold small"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Ayşe Yılmaz') ?> <span class="badge bg-info bg-opacity-75 ms-1"><?= __('student') ?></span></div>
                         <div class="small opacity-75"><?= __('ayse.yilmaz@alumni.iu.edu.tr · Sadece başvuru (ilan açamaz)') ?></div>
                     </div>
                     <div class="demo-account mb-2" onclick="fillDemo('dr.aydin@iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small"><?= __('🏫 Dr. Ahmet Aydın') ?> <span class="badge bg-warning text-dark bg-opacity-75 ms-1"><?= __('faculty') ?></span></div>
+                        <div class="fw-bold small"><i class="bi bi-easel2" aria-hidden="true"></i> <?= __('Dr. Ahmet Aydın') ?> <span class="badge bg-warning text-dark bg-opacity-75 ms-1"><?= __('faculty') ?></span></div>
                         <div class="small opacity-75"><?= __('dr.aydin@iu.edu.tr · İlan açabilir, akademik referans') ?></div>
                     </div>
                     <?php else: ?>
                     <ul class="list-unstyled small opacity-90 mb-0 d-grid gap-2">
-                        <li><?= __('💼 Güncel iş ve staj ilanlarına tek tıkla başvurun') ?></li>
-                        <li><?= __('🎓 Mezun ağını keşfedin, kariyer yolculuklarından ilham alın') ?></li>
-                        <li><?= __('📢 Mezunsanız kendi şirketiniz adına ilan yayınlayın') ?></li>
-                        <li><?= __('🔐 Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın') ?></li>
+                        <li><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Güncel iş ve staj ilanlarına tek tıkla başvurun') ?></li>
+                        <li><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun ağını keşfedin, kariyer yolculuklarından ilham alın') ?></li>
+                        <li><i class="bi bi-megaphone" aria-hidden="true"></i> <?= __('Mezunsanız kendi şirketiniz adına ilan yayınlayın') ?></li>
+                        <li><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın') ?></li>
                     </ul>
                     <?php endif; ?>
 
                     <div class="mt-4 pt-3 border-top border-light border-opacity-25">
                         <div class="small opacity-75">
-                            <?= __('💡 Hesabınız yok mu?') ?> <a href="/register" class="text-white fw-bold text-decoration-underline"><?= __('Ücretsiz Kayıt Olun →') ?></a>
+                            <i class="bi bi-lightbulb" aria-hidden="true"></i> <?= __('Hesabınız yok mu?') ?> <a href="/register" class="text-white fw-bold text-decoration-underline"><?= __('Ücretsiz Kayıt Olun →') ?></a>
                         </div>
                     </div>
                 </div>
@@ -141,14 +141,14 @@
             <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
-                        <h2 class="h4 fw-bold mb-1"><?= __('🔑 Giriş Yap') ?></h2>
+                        <h2 class="h4 fw-bold mb-1"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap') ?></h2>
                         <p class="text-muted small mb-0"><?= __('E-posta adresiniz ve parolanız ile sisteme giriş yapın.') ?></p>
                     </div>
 
                     <!-- Flash Mesajı: Hata -->
                     <?php if (!empty($error)): ?>
                         <div class="alert alert-danger alert-dismissible fade show mb-4 rounded-3" role="alert">
-                            🚫 <?= htmlspecialchars($error) ?>
+                            <i class="bi bi-slash-circle" aria-hidden="true"></i> <?= htmlspecialchars($error) ?>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Close') ?>"></button>
                         </div>
                     <?php endif; ?>
@@ -156,7 +156,7 @@
                     <!-- Flash Mesajı: Başarı -->
                     <?php if (!empty($success)): ?>
                         <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3" role="alert">
-                            ✅ <?= htmlspecialchars($success) ?>
+                            <i class="bi bi-check-circle" aria-hidden="true"></i> <?= htmlspecialchars($success) ?>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Close') ?>"></button>
                         </div>
                     <?php endif; ?>
@@ -165,13 +165,13 @@
                     <?php if (!empty($currentUser)): ?>
                         <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 rounded-3">
                             <div class="small">
-                                <?= __('👤 Şu an') ?> <strong><?= htmlspecialchars($currentUser['name']) ?></strong>
+                                <i class="bi bi-person" aria-hidden="true"></i> <?= __('Şu an') ?> <strong><?= htmlspecialchars($currentUser['name']) ?></strong>
                                 (<span class="badge bg-primary"><?= htmlspecialchars($currentUser['role']) ?></span><?= __(') olarak oturumunuz açık.') ?>
 
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="/jobs" class="btn btn-sm btn-primary fw-semibold"><?= __('💼 İlanlar') ?></a>
-                                <a href="/logout" class="btn btn-sm btn-outline-danger fw-semibold"><?= __('🚪 Çıkış Yap') ?></a>
+                                <a href="/jobs" class="btn btn-sm btn-primary fw-semibold"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlanlar') ?></a>
+                                <a href="/logout" class="btn btn-sm btn-outline-danger fw-semibold"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <?= __('Çıkış Yap') ?></a>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -192,7 +192,7 @@
                     <form method="POST" action="/login" id="loginForm" data-no-submit-guard><?= \App\Core\Security::csrfField() ?>
                         <!-- E-Posta -->
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold"><?= __('📧 E-Posta Adresi') ?></label>
+                            <label for="email" class="form-label fw-semibold"><i class="bi bi-envelope" aria-hidden="true"></i> <?= __('E-Posta Adresi') ?></label>
                             <input type="email" name="email" id="email" class="form-control form-control-lg"
                                    placeholder="ornek@alumni.iu.edu.tr"
                                    value="<?= htmlspecialchars($old['email'] ?? '') ?>"
@@ -202,7 +202,7 @@
                         <!-- Parola -->
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-baseline">
-                                <label for="password" class="form-label fw-semibold"><?= __('🔒 Parola') ?></label>
+                                <label for="password" class="form-label fw-semibold"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Parola') ?></label>
                                 <a href="/forgot-password" class="small fw-semibold text-decoration-none"><?= __('Şifremi unuttum?') ?></a>
                             </div>
                             <div class="position-relative">
@@ -210,7 +210,7 @@
                                        placeholder="<?= __('Parolanızı giriniz') ?>"
                                        required minlength="6">
                                 <button type="button" class="password-toggle" onclick="togglePassword()" title="<?= __('Parolayı Göster/Gizle') ?>">
-                                    👁️
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
@@ -223,7 +223,7 @@
 
                         <!-- Giriş Butonu -->
                         <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-3" id="loginBtn">
-                            <?= __('🔑 Giriş Yap') ?>
+                            <i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap') ?>
 
                         </button>
 
@@ -236,17 +236,17 @@
 
                     <!-- Rol Yetki Bilgilendirmesi -->
                     <div class="mt-4 pt-4 border-top">
-                        <h6 class="fw-bold small text-muted mb-3"><?= __('🔐 Giriş Sonrası Rol Yetkileriniz (ddd.md Bölüm 8)') ?></h6>
+                        <h6 class="fw-bold small text-muted mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Giriş Sonrası Rol Yetkileriniz (ddd.md Bölüm 8)') ?></h6>
                         <div class="row g-2">
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">
-                                    <div class="fw-bold small mb-1"><?= __('🎓 Mezun (alumnus)') ?></div>
+                                    <div class="fw-bold small mb-1"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun (alumnus)') ?></div>
                                     <div class="small text-muted"><?= __('İş ilanı yayınlayabilir, ilanlara başvurabilir, kendi profilini düzenleyebilir.') ?></div>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">
-                                    <div class="fw-bold small mb-1"><?= __('📚 Öğrenci (student)') ?></div>
+                                    <div class="fw-bold small mb-1"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci (student)') ?></div>
                                     <div class="small text-muted"><?= __('İlanlara başvurabilir, mezun ağını inceleyebilir. İlan') ?> <strong><?= __('açamaz') ?></strong>.</div>
                                 </div>
                             </div>
@@ -279,7 +279,7 @@
         document.getElementById('loginForm').addEventListener('submit', function() {
             const btn = document.getElementById('loginBtn');
             btn.disabled = true;
-            btn.innerHTML = '<?= __js('⏳ Giriş yapılıyor...') ?>';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span><?= __js('Giriş yapılıyor...') ?>';
         });
     </script>
 </body>

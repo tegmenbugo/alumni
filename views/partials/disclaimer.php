@@ -6,6 +6,6 @@
  */
 ?>
 <div class="small text-muted mt-2" style="font-size: 0.75rem; opacity: 0.85;">
-    <?= __('ℹ️ Bu site, YBSB3001 Web Programming dersi kapsamında geliştirilmiş bir öğrenci projesidir. İstanbul Üniversitesi\'nin resmi sitesi değildir.') ?>
+    <i class="bi bi-info-circle" aria-hidden="true"></i> <?= __('Bu site, YBSB3001 Web Programming dersi kapsamında geliştirilmiş bir öğrenci projesidir. İstanbul Üniversitesi\'nin resmi sitesi değildir.') ?>
 
 </div>

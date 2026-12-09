@@ -99,7 +99,7 @@ class DashboardController
         // Sahiplik Kontrolü: Başkasına ait başvuruyu geri çekemez!
         if ((int)$app['applicant_user_id'] !== $userId) {
             AuthMiddleware::denyForbidden(
-                __('🚫 Sahiplik Kuralı: Yalnızca kendi yaptığınız başvuruları geri çekebilirsiniz.'),
+                __('Sahiplik Kuralı: Yalnızca kendi yaptığınız başvuruları geri çekebilirsiniz.'),
                 ['owner (applicant)'],
                 false,
                 'Yetkisiz Başvuru İşlemi (403 Forbidden)'
@@ -111,7 +111,7 @@ class DashboardController
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
         }
-        $_SESSION['user_flash_success'] = __('✅ #{appId} numaralı başvurunuz geri çekildi (withdrawn).', ['appId' => $appId]);
+        $_SESSION['user_flash_success'] = __('#{appId} numaralı başvurunuz geri çekildi (withdrawn).', ['appId' => $appId]);
         header('Location: /my-applications');
         exit;
     }
@@ -169,10 +169,10 @@ class DashboardController
         }
 
         if (!in_array($status, $allowed, true)) {
-            $_SESSION['user_flash_error'] = __('⚠️ Geçersiz ilan durumu seçildi.');
+            $_SESSION['user_flash_error'] = __('Geçersiz ilan durumu seçildi.');
         } else {
             JobPosting::update($jId, ['status' => $status]);
-            $_SESSION['user_flash_success'] = __('✅ \'{title}\' ilanı \'{status}\' durumuna güncellendi.', ['title' => $job['title'], 'status' => $status]);
+            $_SESSION['user_flash_success'] = __('\'{title}\' ilanı \'{status}\' durumuna güncellendi.', ['title' => $job['title'], 'status' => $status]);
         }
 
         header('Location: /my-jobs');
@@ -211,10 +211,10 @@ class DashboardController
         }
 
         if (!in_array($status, $allowed, true)) {
-            $_SESSION['user_flash_error'] = __('⚠️ Geçersiz değerlendirme durumu.');
+            $_SESSION['user_flash_error'] = __('Geçersiz değerlendirme durumu.');
         } else {
             JobApplication::updateStatus($aId, $status);
-            $_SESSION['user_flash_success'] = __('✅ Aday \'{applicant_name}\' başvurusu \'{status}\' aşamasına alındı.', ['applicant_name' => $app['applicant_name'], 'status' => $status]);
+            $_SESSION['user_flash_success'] = __('Aday \'{applicant_name}\' başvurusu \'{status}\' aşamasına alındı.', ['applicant_name' => $app['applicant_name'], 'status' => $status]);
         }
 
         header('Location: /my-jobs');

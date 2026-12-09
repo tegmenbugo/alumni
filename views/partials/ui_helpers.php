@@ -52,10 +52,10 @@ if (!function_exists('ui_initials')) {
     function ui_role_label(?string $role): string
     {
         return match ($role) {
-            'admin'   => __('👑 Admin'),
-            'faculty' => __('🏫 Akademisyen'),
-            'student' => __('📚 Öğrenci'),
-            default   => __('🎓 Mezun'),
+            'admin'   => __('Admin'),
+            'faculty' => __('Akademisyen'),
+            'student' => __('Öğrenci'),
+            default   => __('Mezun'),
         };
     }
 
@@ -63,8 +63,8 @@ if (!function_exists('ui_initials')) {
     function ui_status_badge(?string $status): array
     {
         return match ($status) {
-            'pending'   => ['bg-warning-subtle text-warning-emphasis', __('⏳ Onay Bekliyor')],
-            'suspended' => ['bg-danger-subtle text-danger', __('⛔ Askıda')],
+            'pending'   => ['bg-warning-subtle text-warning-emphasis', __('Onay Bekliyor')],
+            'suspended' => ['bg-danger-subtle text-danger', __('Askıda')],
             default     => ['bg-success-subtle text-success', __('● Aktif')],
         };
     }
@@ -73,12 +73,12 @@ if (!function_exists('ui_initials')) {
     function ui_application_status(?string $status): array
     {
         return match ($status) {
-            'reviewing' => ['bg-warning-subtle text-warning-emphasis', __('🔎 İnceleniyor')],
-            'interview' => ['bg-primary-subtle text-primary', __('🗓️ Mülakat Aşamasında')],
-            'accepted'  => ['bg-success-subtle text-success', __('🎉 Kabul Edildi')],
+            'reviewing' => ['bg-warning-subtle text-warning-emphasis', __('İnceleniyor')],
+            'interview' => ['bg-primary-subtle text-primary', __('Mülakat Aşamasında')],
+            'accepted'  => ['bg-success-subtle text-success', __('Kabul Edildi')],
             'rejected'  => ['bg-danger-subtle text-danger', __('Olumsuz Sonuçlandı')],
-            'withdrawn' => ['bg-secondary-subtle text-secondary', __('↩️ Geri Çekildi')],
-            default     => ['bg-info-subtle text-info-emphasis', __('📨 Başvuru Alındı')],
+            'withdrawn' => ['bg-secondary-subtle text-secondary', __('Geri Çekildi')],
+            default     => ['bg-info-subtle text-info-emphasis', __('Başvuru Alındı')],
         };
     }
 
@@ -97,9 +97,9 @@ if (!function_exists('ui_initials')) {
     function ui_workplace_icon(?string $type): string
     {
         return match ($type) {
-            'Uzaktan / Remote' => '🌍',
-            'Ofisten'          => '🏢',
-            default            => '🔀',
+            'Uzaktan / Remote' => '<i class="bi bi-globe2" aria-hidden="true"></i>',
+            'Ofisten'          => '<i class="bi bi-building" aria-hidden="true"></i>',
+            default            => '<i class="bi bi-shuffle" aria-hidden="true"></i>',
         };
     }
 

@@ -64,7 +64,7 @@
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        <?= __('📧 Mailtrap Out Service') ?>
+                        <i class="bi bi-envelope" aria-hidden="true"></i> <?= __('Mailtrap Out Service') ?>
 
                     </span>
                     <h1 class="h3 fw-bold mb-3"><?= __('Parolanızı mı unuttunuz?') ?></h1>
@@ -83,19 +83,19 @@
             <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
-                        <h2 class="h4 fw-bold mb-1"><?= __('🔐 Şifremi Unuttum') ?></h2>
+                        <h2 class="h4 fw-bold mb-1"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Şifremi Unuttum') ?></h2>
                         <p class="text-muted small mb-0"><?= __('Hesabınıza kayıtlı e-posta adresini giriniz.') ?></p>
                     </div>
 
                     <?php if (!empty($message)): ?>
                         <div class="alert alert-success mb-4 rounded-3" role="alert">
-                            📬 <?= htmlspecialchars($message) ?>
+                            <i class="bi bi-mailbox" aria-hidden="true"></i> <?= htmlspecialchars($message) ?>
                         </div>
                     <?php endif; ?>
 
                     <form method="POST" action="/forgot-password" id="forgotForm" data-no-submit-guard novalidate><?= \App\Core\Security::csrfField() ?>
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold"><?= __('📧 E-Posta Adresi') ?></label>
+                            <label for="email" class="form-label fw-semibold"><i class="bi bi-envelope" aria-hidden="true"></i> <?= __('E-Posta Adresi') ?></label>
                             <input type="email" name="email" id="email"
                                    class="form-control form-control-lg <?= !empty($errors['email']) ? 'is-invalid' : '' ?>"
                                    placeholder="ornek@alumni.iu.edu.tr"
@@ -107,7 +107,7 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-3" id="forgotBtn">
-                            <?= __('📨 Sıfırlama Bağlantısı Gönder') ?>
+                            <i class="bi bi-envelope-check" aria-hidden="true"></i> <?= __('Sıfırlama Bağlantısı Gönder') ?>
 
                         </button>
 
@@ -117,7 +117,7 @@
                     </form>
 
                     <div class="mt-4 pt-4 border-top small text-muted">
-                        <?= __('🛡️ Güvenlik gereği, e-posta adresi sistemde kayıtlı olsun ya da olmasın aynı mesajı gösteriyoruz.
+                        <i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Güvenlik gereği, e-posta adresi sistemde kayıtlı olsun ya da olmasın aynı mesajı gösteriyoruz.
                         Bağlantı yalnızca bir kez kullanılabilir ve aynı hesap için dakikada en fazla bir e-posta gönderilir.') ?>
 
                     </div>
@@ -133,7 +133,7 @@
         document.getElementById('forgotForm').addEventListener('submit', function () {
             const btn = document.getElementById('forgotBtn');
             btn.disabled = true;
-            btn.innerHTML = '<?= __js('⏳ Gönderiliyor...') ?>';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span><?= __js('Gönderiliyor...') ?>';
         });
     </script>
 </body>

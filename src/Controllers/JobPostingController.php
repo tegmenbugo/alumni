@@ -136,9 +136,9 @@ class JobPostingController
                 'description_en'     => $_POST['description_en'] ?? null,
                 'requirements_en'    => $_POST['requirements_en'] ?? null,
             ]);
-            $message = __('🎉 \'{title}\' ({company}) ilanı başarıyla yayınlandı!', ['title' => $title, 'company' => $company]);
+            $message = __('\'{title}\' ({company}) ilanı başarıyla yayınlandı!', ['title' => $title, 'company' => $company]);
         } else {
-            $message = __('⚠️ İlan oluşturulamadı: {errors}', ['errors' => implode(' | ', $errors)]);
+            $message = __('İlan oluşturulamadı: {errors}', ['errors' => implode(' | ', $errors)]);
         }
 
         $jobs = JobPosting::all();

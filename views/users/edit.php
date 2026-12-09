@@ -83,7 +83,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <form action="/users/<?= (int)$user['id'] ?>/update" method="POST" class="row g-3" novalidate data-loading-text="<?= __('⏳ Kaydediliyor...') ?>"><?= \App\Core\Security::csrfField() ?>
+                    <form action="/users/<?= (int)$user['id'] ?>/update" method="POST" class="row g-3" novalidate data-loading-text="<?= __('Kaydediliyor...') ?>"><?= \App\Core\Security::csrfField() ?>
                         <div class="col-12"><p class="form-section-title"><?= __('Hesap Bilgileri') ?></p></div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small" for="name"><?= __('Ad Soyad *') ?></label>
@@ -148,7 +148,7 @@
 
                         <div class="col-12 d-flex justify-content-between pt-3 border-top mt-4">
                             <a href="/users/<?= (int)$user['id'] ?>" class="btn btn-outline-secondary px-3"><?= __('İptal') ?></a>
-                            <button type="submit" class="btn btn-primary fw-semibold px-4" data-loading-text="<?= __('⏳ Kaydediliyor...') ?>">
+                            <button type="submit" class="btn btn-primary fw-semibold px-4" data-loading-text="<?= __('Kaydediliyor...') ?>">
                                 <i class="bi bi-check2" aria-hidden="true"></i> <?= __('Değişiklikleri Kaydet') ?>
 
                             </button>

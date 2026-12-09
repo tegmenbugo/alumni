@@ -67,7 +67,7 @@
         <div class="error-body">
             <!-- Gerekçe Bildirimi -->
             <div class="alert alert-warning border-warning-subtle d-flex align-items-start gap-3 mb-4" role="alert">
-                <span style="font-size: 1.8rem; line-height: 1;">🛡️</span>
+                <span style="font-size: 1.8rem; line-height: 1;"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                 <div class="flex-grow-1">
                     <h6 class="alert-heading fw-bold mb-1"><?= __('404 Guardian Gerekçesi (Reason):') ?></h6>
                     <p class="mb-1 small text-dark">
@@ -97,29 +97,29 @@
             </div>
 
             <!-- Hızlı Geçiş Butonları -->
-            <h6 class="fw-bold text-dark mb-3"><?= __('🧭 Geçerli Sayfalara Göz Atın:') ?></h6>
+            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-compass" aria-hidden="true"></i> <?= __('Geçerli Sayfalara Göz Atın:') ?></h6>
             <div class="row g-2 mb-4">
                 <div class="col-6 col-sm-3">
                     <a href="/" class="btn btn-primary w-100 py-2 small fw-semibold">
-                        <?= __('🏠 Ana Sayfa') ?>
+                        <i class="bi bi-house" aria-hidden="true"></i> <?= __('Ana Sayfa') ?>
 
                     </a>
                 </div>
                 <div class="col-6 col-sm-3">
                     <a href="/jobs" class="btn btn-outline-primary w-100 py-2 small fw-semibold">
-                        <?= __('💼 İlanlar') ?>
+                        <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlanlar') ?>
 
                     </a>
                 </div>
                 <div class="col-6 col-sm-3">
                     <a href="/users" class="btn btn-outline-primary w-100 py-2 small fw-semibold">
-                        <?= __('👥 Mezunlar') ?>
+                        <i class="bi bi-people" aria-hidden="true"></i> <?= __('Mezunlar') ?>
 
                     </a>
                 </div>
                 <div class="col-6 col-sm-3">
                     <a href="/api/swagger" class="btn btn-outline-dark w-100 py-2 small fw-semibold">
-                        <?= __('📚 Swagger') ?>
+                        <i class="bi bi-book" aria-hidden="true"></i> <?= __('Swagger') ?>
 
                     </a>
                 </div>
@@ -151,7 +151,7 @@
         function stopCountdown() {
             clearInterval(countdownInterval);
             if (stopBtn) {
-                stopBtn.textContent = 'Durduruldu';
+                stopBtn.textContent = '<?= __js('Durduruldu') ?>';
                 stopBtn.disabled = true;
                 stopBtn.classList.replace('btn-outline-secondary', 'btn-secondary');
             }

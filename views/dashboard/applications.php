@@ -45,12 +45,12 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2">
-                        👤 <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
+                        <i class="bi bi-person" aria-hidden="true"></i> <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
                     </span>
-                    <h1 class="h2 fw-bold mb-1"><?= __('📥 İş & Staj Başvurularım') ?></h1>
+                    <h1 class="h2 fw-bold mb-1"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('İş & Staj Başvurularım') ?></h1>
                     <p class="mb-0 opacity-75 small"><?= __('Yaptığınız tüm kariyer başvurularının güncel değerlendirme aşamalarını buradan takip edebilirsiniz.') ?></p>
                 </div>
-                <a href="/jobs" class="btn btn-light btn-sm fw-bold text-primary px-3"><?= __('💼 Yeni İlanları Keşfet') ?></a>
+                <a href="/jobs" class="btn btn-light btn-sm fw-bold text-primary px-3"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Yeni İlanları Keşfet') ?></a>
             </div>
         </div>
     </header>
@@ -98,13 +98,13 @@
                                     <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
                                         <?= htmlspecialchars(__field($app, 'job_title') ?: (__('İlan #') . $app['job_posting_id'])) ?>
                                     </a>
-                                    <div class="small text-muted">🏢 <?= htmlspecialchars($app['job_company'] ?? '—') ?></div>
+                                    <div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($app['job_company'] ?? '—') ?></div>
                                     <?php if (!empty($app['cover_letter'])): ?>
                                         <div class="small text-secondary fst-italic mt-1">"<?= htmlspecialchars($app['cover_letter']) ?>"</div>
                                     <?php endif; ?>
                                 </td>
                                 <td class="small">
-                                    <div>📍 <?= htmlspecialchars(__place($app['job_location'] ?? '—')) ?></div>
+                                    <div><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($app['job_location'] ?? '—')) ?></div>
                                     <div class="text-muted"><?= htmlspecialchars(__($app['job_type'] ?? '—')) ?></div>
                                 </td>
                                 <td class="small text-muted"><?= htmlspecialchars($app['applied_at'] ?? '—') ?></td>
@@ -123,7 +123,7 @@
                         <?php if (empty($applications)): ?>
                             <tr>
                                 <td colspan="5" class="text-center py-5 text-muted">
-                                    <div class="fs-2 mb-2">📭</div>
+                                    <div class="fs-2 mb-2"><i class="bi bi-inbox" aria-hidden="true"></i></div>
                                     <?= __('Henüz hiçbir iş veya staj ilanına başvurmadınız.') ?>
 
                                     <div class="mt-2"><a href="/jobs" class="btn btn-sm btn-primary"><?= __('İlanlara Göz At') ?></a></div>

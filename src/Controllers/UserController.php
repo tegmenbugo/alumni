@@ -129,7 +129,7 @@ class UserController
                 'department'     => $dept,
                 'company'        => $company,
             ]);
-            $message = __('✅ \'{name}\' isimli mezun başarıyla eklendi! (POST /users → UserController::store)', ['name' => $name]);
+            $message = __('\'{name}\' isimli mezun başarıyla eklendi! (POST /users → UserController::store)', ['name' => $name]);
         }
 
         // View Layer: redirect yerine güncel listeyi HTML olarak render et

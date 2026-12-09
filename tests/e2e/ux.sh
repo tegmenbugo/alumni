@@ -60,6 +60,11 @@ ok "student: Başvurularım in user menu" "$(echo "$SN" | grep -c 'href="/my-app
 ok "student: no İlan Yayınla" "$(echo "$SN" | grep -c 'fw-semibold nav-cta"')" 0
 ok "student: no Yönetim menu" "$(echo "$SN" | grep -c '<span>Yönetim</span>')" 0
 ok "student: no add-user button" "$(echo "$SN" | grep -c 'data-bs-target="#addUserModal"')" 0
+echo "== Icons instead of emojis"
+ok "no emoji in jobs page markup" "$(curl -s $B/jobs | python3 -c 'import re,sys; s=re.sub(r"<script.*?</script>|<style.*?</style>","",sys.stdin.read(),flags=re.S); print(len(re.findall("[\U0001F300-\U0001FAFF]",s)))')" 0
+ok "no emoji in home page markup" "$(curl -s $B/ | python3 -c 'import re,sys; s=re.sub(r"<script.*?</script>|<style.*?</style>","",sys.stdin.read(),flags=re.S); print(len(re.findall("[\U0001F300-\U0001FAFF]",s)))')" 0
+ok "loading state uses spinner" "$(curl -s $B/ | grep -c 'spinner-border spinner-border-sm')" 1
+
 echo "== English fields on jobs"
 MZ=$WORK_DIR/mz; rm -f $MZ
 curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d '{"name":"Ilan Sahibi","email":"ilan.sahibi@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2020,"department":"Isletme","role":"alumnus"}'

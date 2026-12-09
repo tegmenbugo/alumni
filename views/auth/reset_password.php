@@ -46,25 +46,25 @@
             <?php if (!empty($tokenInvalid)): ?>
                 <!-- Geçersiz / Süresi Dolmuş Bağlantı -->
                 <div class="text-center">
-                    <div class="display-6 mb-3">⌛</div>
+                    <div class="display-6 mb-3"><i class="bi bi-hourglass" aria-hidden="true"></i></div>
                     <h2 class="h4 fw-bold mb-2"><?= __('Bağlantı geçersiz veya süresi dolmuş') ?></h2>
                     <p class="text-muted small mb-4">
                         <?= htmlspecialchars($message ?? __('Şifre sıfırlama bağlantıları 60 dakika geçerlidir ve yalnızca bir kez kullanılabilir.')) ?>
                     </p>
-                    <a href="/forgot-password" class="btn btn-primary fw-bold px-4"><?= __('📨 Yeni Bağlantı Talep Et') ?></a>
+                    <a href="/forgot-password" class="btn btn-primary fw-bold px-4"><i class="bi bi-envelope-check" aria-hidden="true"></i> <?= __('Yeni Bağlantı Talep Et') ?></a>
                     <div class="mt-3">
                         <a href="/login" class="small text-decoration-none fw-semibold"><?= __('← Giriş sayfasına dön') ?></a>
                     </div>
                 </div>
             <?php else: ?>
                 <div class="mb-4">
-                    <h2 class="h4 fw-bold mb-1"><?= __('🔑 Yeni Parola Belirle') ?></h2>
+                    <h2 class="h4 fw-bold mb-1"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Yeni Parola Belirle') ?></h2>
                     <p class="text-muted small mb-0"><?= __('En az 6 karakter, en az 1 harf ve 1 rakam içermelidir.') ?></p>
                 </div>
 
                 <?php if (!empty($message) && !empty($errors)): ?>
                     <div class="alert alert-danger mb-4 rounded-3" role="alert">
-                        ⚠️ <?= htmlspecialchars($message) ?>
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <?= htmlspecialchars($message) ?>
                     </div>
                 <?php endif; ?>
 
@@ -72,7 +72,7 @@
                     <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
 
                     <div class="mb-3">
-                        <label for="password" class="form-label fw-semibold"><?= __('🔒 Yeni Parola') ?></label>
+                        <label for="password" class="form-label fw-semibold"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Yeni Parola') ?></label>
                         <input type="password" name="password" id="password"
                                class="form-control form-control-lg <?= !empty($errors['password']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required minlength="6" autofocus>
@@ -82,7 +82,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="password_confirm" class="form-label fw-semibold"><?= __('🔒 Yeni Parola (Tekrar)') ?></label>
+                        <label for="password_confirm" class="form-label fw-semibold"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Yeni Parola (Tekrar)') ?></label>
                         <input type="password" name="password_confirm" id="password_confirm"
                                class="form-control form-control-lg <?= !empty($errors['password_confirm']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required minlength="6">
@@ -92,7 +92,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold" id="resetBtn">
-                        <?= __('✅ Parolamı Güncelle') ?>
+                        <i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('Parolamı Güncelle') ?>
 
                     </button>
                 </form>
@@ -109,7 +109,7 @@
             resetForm.addEventListener('submit', function () {
                 const btn = document.getElementById('resetBtn');
                 btn.disabled = true;
-                btn.innerHTML = '<?= __js('⏳ Güncelleniyor...') ?>';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span><?= __js('Güncelleniyor...') ?>';
             });
         }
     </script>

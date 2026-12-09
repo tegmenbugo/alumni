@@ -66,10 +66,10 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-danger px-3 py-1 rounded-pill mb-2">
-                        <?= __('👑 Sistem Yöneticisi Kontrol Merkezi (RBAC: admin)') ?>
+                        <i class="bi bi-person-gear" aria-hidden="true"></i> <?= __('Sistem Yöneticisi Kontrol Merkezi (RBAC: admin)') ?>
 
                     </span>
-                    <h1 class="h2 fw-bold mb-1"><?= __('🛡️ Alumni Tracking Admin Paneli') ?></h1>
+                    <h1 class="h2 fw-bold mb-1"><i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Alumni Tracking Admin Paneli') ?></h1>
                     <p class="mb-0 opacity-75 small">
                         <?= __('Hoş geldiniz') ?> <strong><?= htmlspecialchars($adminUser['name']) ?></strong> <?= __('· Kullanıcı rolleri, iş ilanları, başvurular ve sistem loglarını buradan yönetebilirsiniz.') ?>
 
@@ -77,11 +77,11 @@
                 </div>
                 <div class="d-flex gap-2">
                     <button class="btn btn-light fw-bold text-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#adminAddUserModal">
-                        <?= __('➕ Rol Atamalı Kullanıcı Ekle') ?>
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Rol Atamalı Kullanıcı Ekle') ?>
 
                     </button>
                     <a href="/api/migrations" target="_blank" class="btn btn-outline-light btn-sm px-3">
-                        <?= __('⚙️ Migrasyon Durumu') ?>
+                        <i class="bi bi-gear" aria-hidden="true"></i> <?= __('Migrasyon Durumu') ?>
 
                     </a>
                 </div>
@@ -108,34 +108,34 @@
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><?= __('👥 Toplam Kullanıcı') ?></div>
+                    <div class="text-muted small fw-semibold"><i class="bi bi-people" aria-hidden="true"></i> <?= __('Toplam Kullanıcı') ?></div>
                     <div class="display-6 fw-bold text-primary mt-1"><?= count($users) ?></div>
                     <div class="small text-muted mt-1">
-                        👑 <?= $roleStats['admin'] ?? 0 ?> <?= __('Admin · 🎓') ?> <?= $roleStats['alumnus'] ?? 0 ?> <?= __('Mezun · 📚') ?> <?= $roleStats['student'] ?? 0 ?> <?= \App\Core\Lang::isEnglish() ? 'Students' : 'Öğrenci' ?>
+                        <i class="bi bi-person-gear" aria-hidden="true"></i> <?= $roleStats['admin'] ?? 0 ?> <?= __('Admin') ?> · <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= $roleStats['alumnus'] ?? 0 ?> <?= __('Mezun') ?> · <i class="bi bi-book" aria-hidden="true"></i> <?= $roleStats['student'] ?? 0 ?> <?= \App\Core\Lang::isEnglish() ? 'Students' : 'Öğrenci' ?>
 
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><?= __('💼 İş & Staj İlanları') ?></div>
+                    <div class="text-muted small fw-semibold"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İş & Staj İlanları') ?></div>
                     <div class="display-6 fw-bold text-success mt-1"><?= count($jobs) ?></div>
                     <div class="small text-muted mt-1"><?= __('Aktif, taslak ve kapalı tüm ilanlar') ?></div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><?= __('📥 Gelen Başvurular') ?></div>
+                    <div class="text-muted small fw-semibold"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Gelen Başvurular') ?></div>
                     <div class="display-6 fw-bold text-info mt-1"><?= count($applications) ?></div>
                     <div class="small text-muted mt-1"><?= __('Tüm aday değerlendirme kayıtları') ?></div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><?= __('🔐 Hesap Durumları') ?></div>
+                    <div class="text-muted small fw-semibold"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap Durumları') ?></div>
                     <div class="display-6 fw-bold text-warning mt-1"><?= $statusStats['active'] ?? 0 ?></div>
                     <div class="small text-muted mt-1">
-                        <?= __('Aktif · ⏳') ?> <?= $statusStats['pending'] ?? 0 ?> <?= __('Bekleyen · 🚫') ?> <?= $statusStats['suspended'] ?? 0 ?> <?= __('Askıda') ?>
+                        <?= __('Aktif') ?> · <i class="bi bi-hourglass-split" aria-hidden="true"></i> <?= $statusStats['pending'] ?? 0 ?> <?= __('Bekleyen') ?> · <i class="bi bi-slash-circle" aria-hidden="true"></i> <?= $statusStats['suspended'] ?? 0 ?> <?= __('Askıda') ?>
 
                     </div>
                 </div>
@@ -146,34 +146,34 @@
         <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active fw-semibold" id="users-tab" data-bs-toggle="pill" data-bs-target="#users-pane" type="button" role="tab">
-                    <?= __('👥 Kullanıcı & Rol Yönetimi (') ?><?= count($users) ?>)
+                    <i class="bi bi-people" aria-hidden="true"></i> <?= __('Kullanıcı & Rol Yönetimi (') ?><?= count($users) ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="jobs-tab" data-bs-toggle="pill" data-bs-target="#jobs-pane" type="button" role="tab">
-                    <?= __('💼 İlan Moderasyonu (') ?><?= count($jobs) ?>)
+                    <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlan Moderasyonu (') ?><?= count($jobs) ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="apps-tab" data-bs-toggle="pill" data-bs-target="#apps-pane" type="button" role="tab">
-                    <?= __('📥 Başvuru Yönetimi (') ?><?= count($applications) ?>)
+                    <i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvuru Yönetimi (') ?><?= count($applications) ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs-pane" type="button" role="tab">
-                    <?= __('📜 Hata Günlükleri (error.logs)') ?>
+                    <i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('Hata Günlükleri (error.logs)') ?>
 
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="mail-tab" data-bs-toggle="pill" data-bs-target="#mail-pane" type="button" role="tab">
-                    <?= __('📧 Mailtrap (Out Service)') ?>
+                    <i class="bi bi-envelope" aria-hidden="true"></i> <?= __('Mailtrap (Out Service)') ?>
 
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="backups-tab" data-bs-toggle="pill" data-bs-target="#backups-pane" type="button" role="tab">
-                    <?= __('💾 Yedekler (') ?><?= count($backups ?? []) ?>)
+                    <i class="bi bi-floppy" aria-hidden="true"></i> <?= __('Yedekler (') ?><?= count($backups ?? []) ?>)
                 </button>
             </li>
         </ul>
@@ -188,7 +188,7 @@
                             <small class="text-muted"><?= __('Buradan herhangi bir kullanıcıya') ?> <code>admin</code>, <code>faculty</code>, <code>alumnus</code> <?= __('veya') ?> <code>student</code> <?= __('rolü atayabilir, hesabı askıya alabilirsiniz.') ?></small>
                         </div>
                         <button class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#adminAddUserModal">
-                            <?= __('➕ Yeni Kullanıcı Ekle') ?>
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Yeni Kullanıcı Ekle') ?>
 
                         </button>
                     </div>
@@ -224,25 +224,25 @@
                                         <td>
                                             <form action="/admin/users/<?= (int)$u['id'] ?>/role" method="POST" class="d-flex gap-2 align-items-center flex-wrap"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="role" class="form-select form-select-sm" style="width: 130px;">
-                                                    <option value="student" <?= ($u['role'] === 'student') ? 'selected' : '' ?>><?= __('📚 student') ?></option>
-                                                    <option value="alumnus" <?= ($u['role'] === 'alumnus') ? 'selected' : '' ?>><?= __('🎓 alumnus') ?></option>
-                                                    <option value="faculty" <?= ($u['role'] === 'faculty') ? 'selected' : '' ?>><?= __('🏫 faculty') ?></option>
-                                                    <option value="admin" <?= ($u['role'] === 'admin') ? 'selected' : '' ?>><?= __('👑 admin') ?></option>
+                                                    <option value="student" <?= ($u['role'] === 'student') ? 'selected' : '' ?>><?= __('student') ?></option>
+                                                    <option value="alumnus" <?= ($u['role'] === 'alumnus') ? 'selected' : '' ?>><?= __('alumnus') ?></option>
+                                                    <option value="faculty" <?= ($u['role'] === 'faculty') ? 'selected' : '' ?>><?= __('faculty') ?></option>
+                                                    <option value="admin" <?= ($u['role'] === 'admin') ? 'selected' : '' ?>><?= __('admin') ?></option>
                                                 </select>
                                                 <select name="status" class="form-select form-select-sm" style="width: 125px;">
-                                                    <option value="active" <?= ($u['status'] === 'active') ? 'selected' : '' ?>><?= __('🟢 active') ?></option>
-                                                    <option value="pending" <?= ($u['status'] === 'pending') ? 'selected' : '' ?>><?= __('⏳ pending') ?></option>
-                                                    <option value="suspended" <?= ($u['status'] === 'suspended') ? 'selected' : '' ?>><?= __('🚫 suspended') ?></option>
+                                                    <option value="active" <?= ($u['status'] === 'active') ? 'selected' : '' ?>><?= __('active') ?></option>
+                                                    <option value="pending" <?= ($u['status'] === 'pending') ? 'selected' : '' ?>><?= __('pending') ?></option>
+                                                    <option value="suspended" <?= ($u['status'] === 'suspended') ? 'selected' : '' ?>><?= __('suspended') ?></option>
                                                 </select>
                                                 <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Kaydet') ?></button>
                                             </form>
                                         </td>
                                         <td class="text-end pe-3">
                                             <div class="d-inline-flex gap-1">
-                                                <a href="/users/<?= (int)$u['id'] ?>/edit" class="btn btn-sm btn-outline-secondary" title="<?= __('Detaylı Düzenle') ?>">✏️</a>
+                                                <a href="/users/<?= (int)$u['id'] ?>/edit" class="btn btn-sm btn-outline-secondary" title="<?= __('Detaylı Düzenle') ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                                 <?php if (!$isSelf): ?>
                                                     <form action="/admin/users/<?= (int)$u['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu kullanıcıyı kalıcı olarak silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __('Sil') ?>">🗑️</button>
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __('Sil') ?>"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                                     </form>
                                                 <?php endif; ?>
                                             </div>
@@ -284,26 +284,26 @@
                                             <a href="/jobs/<?= (int)$j['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                                 <?= htmlspecialchars(__field($j, 'title')) ?>
                                             </a>
-                                            <div class="small text-muted">🏢 <?= htmlspecialchars($j['company_name']) ?> <?= __('· Sahip ID: #') ?><?= (int)$j['posted_by_user_id'] ?></div>
+                                            <div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($j['company_name']) ?> <?= __('· Sahip ID: #') ?><?= (int)$j['posted_by_user_id'] ?></div>
                                         </td>
                                         <td class="small">
-                                            <div>📍 <?= htmlspecialchars(__place($j['location'] ?? '—')) ?></div>
+                                            <div><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($j['location'] ?? '—')) ?></div>
                                             <div class="text-muted"><?= htmlspecialchars(__($j['employment_type'] ?? '—')) ?> · <?= htmlspecialchars(__($j['workplace_type'] ?? '—')) ?></div>
                                         </td>
                                         <td>
                                             <form action="/admin/jobs/<?= (int)$j['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="status" class="form-select form-select-sm" style="width: 135px;">
-                                                    <option value="active" <?= (($j['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('🟢 active') ?></option>
-                                                    <option value="closed" <?= (($j['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('🔴 closed') ?></option>
-                                                    <option value="draft" <?= (($j['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('📝 draft') ?></option>
-                                                    <option value="archived" <?= (($j['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('📦 archived') ?></option>
+                                                    <option value="active" <?= (($j['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('active') ?></option>
+                                                    <option value="closed" <?= (($j['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('closed') ?></option>
+                                                    <option value="draft" <?= (($j['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('draft') ?></option>
+                                                    <option value="archived" <?= (($j['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('archived') ?></option>
                                                 </select>
                                                 <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Güncelle') ?></button>
                                             </form>
                                         </td>
                                         <td class="text-end pe-3">
                                             <form action="/admin/jobs/<?= (int)$j['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"><?= __('🗑️ Sil') ?></button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> <?= __('Sil') ?></button>
                                             </form>
                                         </td>
                                     </tr>
@@ -372,10 +372,10 @@
                 <div class="card card-custom p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h5 class="fw-bold mb-0"><?= __('📜 Son Sistem Hata Günlükleri (') ?><code>logs/error.logs</code>)</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('Son Sistem Hata Günlükleri (') ?><code>logs/error.logs</code>)</h5>
                             <small class="text-muted"><?= __('4xx ve 5xx Guardian katmanlarının kaydettiği son 15 olay.') ?></small>
                         </div>
-                        <a href="/api/health" target="_blank" class="btn btn-outline-success btn-sm"><?= __('🟢 Sağlık Kontrolü') ?></a>
+                        <a href="/api/health" target="_blank" class="btn btn-outline-success btn-sm"><i class="bi bi-circle-fill" aria-hidden="true"></i> <?= __('Sağlık Kontrolü') ?></a>
                     </div>
                     <div class="log-box">
                         <?php if (!empty($errorLogs)): ?>
@@ -383,7 +383,7 @@
                                 <div class="mb-1 border-bottom border-secondary border-opacity-25 pb-1"><?= htmlspecialchars($line) ?></div>
                             <?php endforeach; ?>
                         <?php else: ?>
-                            <div class="text-success"><?= __('✅ Henüz kaydedilmiş 4xx/5xx hata kaydı bulunmuyor.') ?></div>
+                            <div class="text-success"><i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('Henüz kaydedilmiş 4xx/5xx hata kaydı bulunmuyor.') ?></div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -394,16 +394,16 @@
                 <div class="card card-custom p-4">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
                         <div>
-                            <h5 class="fw-bold mb-1"><?= __('💾 Veritabanı Yedekleri (') ?><code>data/backups</code>)</h5>
+                            <h5 class="fw-bold mb-1"><i class="bi bi-floppy" aria-hidden="true"></i> <?= __('Veritabanı Yedekleri (') ?><code>data/backups</code>)</h5>
                             <small class="text-muted d-block">
                                 <?= __('Her deploy\'da migrasyonlardan önce otomatik (') ?><strong><?= __('pre-deploy') ?></strong><?= __('), Coolify zamanlanmış göreviyle günlük (') ?><strong><?= __('daily') ?></strong><?= __(') veya buradan elle (') ?><strong><?= __('manual') ?></strong><?= __(') alınır.
                                 Saklama: günlük 14 · deploy öncesi 7 · elle 10.') ?>
 
                             </small>
-                            <small class="text-danger d-block mt-1"><?= __('🔒 Yedekler e-postalar ve parola özetleri içerir; indirdiğiniz dosyayı güvenli bir yerde saklayın.') ?></small>
+                            <small class="text-danger d-block mt-1"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Yedekler e-postalar ve parola özetleri içerir; indirdiğiniz dosyayı güvenli bir yerde saklayın.') ?></small>
                         </div>
                         <form action="/admin/backups" method="POST"><?= \App\Core\Security::csrfField() ?>
-                            <button type="submit" class="btn btn-primary btn-sm fw-semibold" data-loading-text="<?= __('⏳ Yedek alınıyor...') ?>"><?= __('💾 Şimdi Yedek Al') ?></button>
+                            <button type="submit" class="btn btn-primary btn-sm fw-semibold" data-loading-text="<?= __('Yedek alınıyor...') ?>"><i class="bi bi-floppy" aria-hidden="true"></i> <?= __('Şimdi Yedek Al') ?></button>
                         </form>
                     </div>
                     <?php if (!empty($backups)): ?>
@@ -420,7 +420,7 @@
                                             <td><span class="badge <?= $bClass ?>"><?= htmlspecialchars($b['label']) ?></span></td>
                                             <td class="small text-muted text-nowrap"><?= htmlspecialchars(date('d.m.Y H:i', strtotime($b['created_at']))) ?></td>
                                             <td class="small text-end text-nowrap"><?= number_format($b['size'] / 1024, 1, ',', '.') ?> <?= __('KB') ?></td>
-                                            <td class="text-end"><a href="/admin/backups/<?= rawurlencode($b['name']) ?>" class="btn btn-outline-secondary btn-sm"><?= __('⬇️ İndir') ?></a></td>
+                                            <td class="text-end"><a href="/admin/backups/<?= rawurlencode($b['name']) ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download" aria-hidden="true"></i> <?= __('İndir') ?></a></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -438,11 +438,11 @@
                     <div class="col-lg-5">
                         <div class="card card-custom p-4 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h5 class="fw-bold mb-0"><?= __('📧 Mailtrap Bağlantı Durumu') ?></h5>
+                                <h5 class="fw-bold mb-0"><i class="bi bi-envelope" aria-hidden="true"></i> <?= __('Mailtrap Bağlantı Durumu') ?></h5>
                                 <?php if (!empty($mailStatus['configured'])): ?>
                                     <span class="badge bg-success-subtle text-success border border-success-subtle"><?= __('● Aktif') ?></span>
                                 <?php else: ?>
-                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><?= __('⏳ Fallback Log') ?></span>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-hourglass-split" aria-hidden="true"></i> <?= __('Fallback Log') ?></span>
                                 <?php endif; ?>
                             </div>
                             <ul class="list-group list-group-flush small mb-3">
@@ -465,12 +465,12 @@
                             </ul>
                             <?php if (empty($mailStatus['configured'])): ?>
                                 <div class="alert alert-warning small mb-0">
-                                    ⚠️ <code>.env</code> <?= __('dosyasına Mailtrap Sandbox bilgilerinizi (') ?><code>MAIL_USERNAME</code> & <code>MAIL_PASSWORD</code> <?= __('veya') ?> <code>MAILTRAP_API_TOKEN</code><?= __(') eklediğinizde e-postalar doğrudan Mailtrap gelen kutunuza düşer.') ?>
+                                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <code>.env</code> <?= __('dosyasına Mailtrap Sandbox bilgilerinizi (') ?><code>MAIL_USERNAME</code> & <code>MAIL_PASSWORD</code> <?= __('veya') ?> <code>MAILTRAP_API_TOKEN</code><?= __(') eklediğinizde e-postalar doğrudan Mailtrap gelen kutunuza düşer.') ?>
 
                                 </div>
                             <?php else: ?>
                                 <div class="alert alert-info small mb-0">
-                                    <?= __('✅ Kayıt olma, şifre sıfırlama, ilana başvuru ve rol değişikliği işlemlerinde e-postalar otomatik olarak Mailtrap\'e iletilir.') ?>
+                                    <i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('Kayıt olma, şifre sıfırlama, ilana başvuru ve rol değişikliği işlemlerinde e-postalar otomatik olarak Mailtrap\'e iletilir.') ?>
 
                                 </div>
                             <?php endif; ?>
@@ -479,7 +479,7 @@
 
                     <div class="col-lg-7">
                         <div class="card card-custom p-4 mb-4">
-                            <h5 class="fw-bold mb-1"><?= __('🚀 Mailtrap Test E-Postası Gönder') ?></h5>
+                            <h5 class="fw-bold mb-1"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Mailtrap Test E-Postası Gönder') ?></h5>
                             <p class="text-muted small mb-3"><code>MailtrapService::sendTestEmail()</code> <?= __('metodunu canlı olarak tetikleyin.') ?></p>
                             <form action="/admin/mail/test" method="POST" class="row g-3"><?= \App\Core\Security::csrfField() ?>
                                 <div class="col-md-6">
@@ -488,20 +488,20 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold"><?= __('Konu') ?></label>
-                                    <input type="text" name="subject" class="form-control" value="🧪 Mailtrap Canlı Testi · Alumni Tracking">
+                                    <input type="text" name="subject" class="form-control" value="Mailtrap Canlı Testi · Alumni Tracking">
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label small fw-semibold"><?= __('Mesaj İçeriği') ?></label>
                                     <textarea name="message" class="form-control" rows="2">İstanbul Üniversitesi Alumni Tracking System MailtrapService entegrasyon testi.</textarea>
                                 </div>
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-primary fw-semibold px-4"><?= __('📤 Test E-Postası Gönder (POST /admin/mail/test)') ?></button>
+                                    <button type="submit" class="btn btn-primary fw-semibold px-4"><i class="bi bi-send" aria-hidden="true"></i> <?= __('Test E-Postası Gönder (POST /admin/mail/test)') ?></button>
                                 </div>
                             </form>
                         </div>
 
                         <div class="card card-custom p-4">
-                            <h6 class="fw-bold mb-2"><?= __('📜 E-Posta Gönderim Günlüğü (') ?><code>logs/mail.log</code>)</h6>
+                            <h6 class="fw-bold mb-2"><i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('E-Posta Gönderim Günlüğü (') ?><code>logs/mail.log</code>)</h6>
                             <div class="log-box" style="max-height: 180px;">
                                 <?php if (!empty($mailLogs)): ?>
                                     <?php foreach ($mailLogs as $ml): ?>
@@ -524,7 +524,7 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/admin/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold"><?= __('➕ Rol Atamalı Yeni Kullanıcı Ekle') ?></h5>
+                        <h5 class="modal-title fw-bold"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Rol Atamalı Yeni Kullanıcı Ekle') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">
@@ -539,18 +539,18 @@
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold"><?= __('Sistem Rolü') ?></label>
                             <select name="role" class="form-select">
-                                <option value="alumnus"><?= __('🎓 alumnus') ?></option>
-                                <option value="student"><?= __('📚 student') ?></option>
-                                <option value="faculty"><?= __('🏫 faculty') ?></option>
-                                <option value="admin"><?= __('👑 admin') ?></option>
+                                <option value="alumnus"><?= __('alumnus') ?></option>
+                                <option value="student"><?= __('student') ?></option>
+                                <option value="faculty"><?= __('faculty') ?></option>
+                                <option value="admin"><?= __('admin') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold"><?= __('Hesap Durumu') ?></label>
                             <select name="status" class="form-select">
-                                <option value="active"><?= __('🟢 active') ?></option>
-                                <option value="pending"><?= __('⏳ pending') ?></option>
-                                <option value="suspended"><?= __('🚫 suspended') ?></option>
+                                <option value="active"><?= __('active') ?></option>
+                                <option value="pending"><?= __('pending') ?></option>
+                                <option value="suspended"><?= __('suspended') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">

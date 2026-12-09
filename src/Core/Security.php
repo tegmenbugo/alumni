@@ -147,7 +147,7 @@ class Security
             // 403: Apache tanımadığı 419 (Page Expired) kodunu 500'e çevirdiği için standart kod kullanılır
             http_response_code(403);
             View::render('errors/403', [
-                'reason'       => __('⏱️ Güvenlik doğrulaması (CSRF) başarısız oldu. Sayfa çok uzun süre açık kalmış veya form başka bir siteden gönderilmiş olabilir. Lütfen sayfayı yenileyip işlemi tekrar deneyiniz.'),
+                'reason'       => __('Güvenlik doğrulaması (CSRF) başarısız oldu. Sayfa çok uzun süre açık kalmış veya form başka bir siteden gönderilmiş olabilir. Lütfen sayfayı yenileyip işlemi tekrar deneyiniz.'),
                 'currentRole'  => AuthMiddleware::role(),
                 'allowedRoles' => [],
             ]);

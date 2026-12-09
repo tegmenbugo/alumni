@@ -112,7 +112,7 @@ if ($navUser) {
             <!-- Sağ taraf: sayfa butonu, İlan Yayınla, kullanıcı menüsü / giriş -->
             <div class="d-flex flex-column flex-lg-row gap-2 align-items-lg-center pb-3 pb-lg-0">
                 <?php if ($extraActions !== ''): ?>
-                    <div class="d-none d-xl-flex"><?= $extraActions ?></div>
+                    <div class="d-none d-xxl-flex text-nowrap"><?= $extraActions ?></div>
                 <?php endif; ?>
 
                 <!-- lang-switch -->

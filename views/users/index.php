@@ -91,7 +91,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        <?= __('🏛️ İstanbul Üniversitesi Mezun Veritabanı') ?>
+                        <i class="bi bi-bank" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Veritabanı') ?>
 
                     </span>
                     <h1 class="h2 fw-bold mb-1"><?= __('Mezunlar Portföyü & Ağ Rehberi') ?></h1>
@@ -114,7 +114,7 @@
         <!-- Bildirim Alanı -->
         <?php if (!empty($message)): ?>
             <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
-                <span class="fs-4 me-2">🎉</span>
+                <span class="fs-4 me-2"><i class="bi bi-stars" aria-hidden="true"></i></span>
                 <div class="flex-grow-1">
                     <strong><?= __('İşlem Başarılı!') ?></strong> <?= htmlspecialchars($message) ?>
                 </div>
@@ -219,7 +219,7 @@
                                                     <?= htmlspecialchars($user['name']) ?>
                                                 </a>
                                                 <div class="small text-muted">
-                                                    <?= \App\Middlewares\AuthMiddleware::isAuthenticated() ? htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') : __('🔒 E-posta yalnızca üyelere görünür') ?>
+                                                    <?= \App\Middlewares\AuthMiddleware::isAuthenticated() ? htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') : '<i class="bi bi-lock" aria-hidden="true"></i> ' . __('E-posta yalnızca üyelere görünür') ?>
                                                 </div>
                                                 <?php if (\App\Middlewares\AuthMiddleware::isAuthenticated() && (!empty($user['city']) || !empty($user['linkedin_url']) || !empty($user['github_url']))): ?>
                                                     <div class="small text-muted d-flex align-items-center gap-2 mt-1">
@@ -239,7 +239,7 @@
                                     <td data-label="Şirket / Kurum">
                                         <?php if (!empty($user['company'])): ?>
                                             <span class="badge bg-light text-dark border">
-                                                🏢 <?= htmlspecialchars($user['company']) ?>
+                                                <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company']) ?>
                                             </span>
                                         <?php else: ?>
                                             <span class="text-muted small">—</span>
@@ -247,7 +247,7 @@
                                     </td>
                                     <td data-label="Mezuniyet Yılı">
                                         <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1">
-                                            🎓 <?= htmlspecialchars((string)($user['graduationYear'] ?? '-')) ?>
+                                            <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= htmlspecialchars((string)($user['graduationYear'] ?? '-')) ?>
                                         </span>
                                     </td>
                                     <td data-label="Rol & Durum">
@@ -262,12 +262,12 @@
                                     <td class="text-end pe-4 users-actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="/users/<?= $user['id'] ?>" class="btn btn-outline-primary" title="<?= __('Profili Gör') ?>">
-                                                <?= __('👁️ Profil') ?>
+                                                <i class="bi bi-eye" aria-hidden="true"></i> <?= __('Profil') ?>
 
                                             </a>
                                             <?php if (\App\Middlewares\AuthMiddleware::canEditUser((int)$user['id'])): ?>
                                                 <a href="/users/<?= $user['id'] ?>/edit" class="btn btn-outline-warning" title="<?= __('Düzenle') ?>">
-                                                    ✏️
+                                                    <i class="bi bi-pencil" aria-hidden="true"></i>
                                                 </a>
                                             <?php endif; ?>
                                         </div>
@@ -277,7 +277,7 @@
                         <?php else: ?>
                             <tr>
                                 <td colspan="6" class="text-center py-5 text-muted users-empty">
-                                    <div class="fs-1 mb-2">🔍</div>
+                                    <div class="fs-1 mb-2"><i class="bi bi-search" aria-hidden="true"></i></div>
                                     <h6><?= __('Kriterlere uygun mezun bulunamadı.') ?></h6>
                                     <p class="small mb-3"><?= __('Farklı bir arama deneyebilir veya filtreleri temizleyebilirsiniz.') ?></p>
                                     <a href="/users" class="btn btn-sm btn-outline-secondary"><?= __('Filtreleri Sıfırla') ?></a>
@@ -296,7 +296,7 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="addUserModalLabel"><?= __('➕ Yeni Mezun Kaydı Ekle') ?></h5>
+                        <h5 class="modal-title fw-bold" id="addUserModalLabel"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Yeni Mezun Kaydı Ekle') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">

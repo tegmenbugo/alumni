@@ -46,7 +46,7 @@
             <div class="col-lg-9">
                 <div class="about-card">
                     <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                        <span style="font-size: 2.5rem;">🏛️</span>
+                        <span style="font-size: 2.5rem;"><i class="bi bi-bank" aria-hidden="true"></i></span>
                         <div>
                             <span class="badge bg-primary-subtle text-primary border px-3 py-1 rounded-pill mb-1">
                                 <?= __('YBSB3001 Web Programming') ?>
@@ -90,25 +90,25 @@
                     </div>
 
                     <!-- Canlı Sözleşmeler -->
-                    <h5 class="fw-bold text-dark mb-3"><?= __('📜 Proje Yaşayan Sözleşmeleri (Living Contracts):') ?></h5>
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('Proje Yaşayan Sözleşmeleri (Living Contracts):') ?></h5>
                     <div class="list-group mb-4">
                         <a href="https://github.com/tegmenbugo/alumni/blob/main/ddd.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
                             <div>
-                                <h6 class="mb-1 fw-bold text-primary"><?= __('🗄️ ddd.md — Data Design Documentation') ?></h6>
+                                <h6 class="mb-1 fw-bold text-primary"><i class="bi bi-database" aria-hidden="true"></i> <?= __('ddd.md — Data Design Documentation') ?></h6>
                                 <small class="text-muted"><?= __('ERD diyagramı, DDL tabloları ve 1-N / N-M veri ilişkileri sözleşmesi.') ?></small>
                             </div>
                             <span>↗</span>
                         </a>
                         <a href="https://github.com/tegmenbugo/alumni/blob/main/brand.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
                             <div>
-                                <h6 class="mb-1 fw-bold text-primary"><?= __('🎨 brand.md — Marka Kimliği & Renk Paleti') ?></h6>
+                                <h6 class="mb-1 fw-bold text-primary"><i class="bi bi-palette" aria-hidden="true"></i> <?= __('brand.md — Marka Kimliği & Renk Paleti') ?></h6>
                                 <small class="text-muted"><?= __('İstanbul Üniversitesi kurumsal kimliği ve görsel dil standartları.') ?></small>
                             </div>
                             <span>↗</span>
                         </a>
                         <a href="https://github.com/tegmenbugo/alumni/blob/main/DESIGN.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
                             <div>
-                                <h6 class="mb-1 fw-bold text-primary"><?= __('📐 DESIGN.md — VoltAgent Standardında AI Tasarım Sistemi') ?></h6>
+                                <h6 class="mb-1 fw-bold text-primary"><i class="bi bi-rulers" aria-hidden="true"></i> <?= __('DESIGN.md — VoltAgent Standardında AI Tasarım Sistemi') ?></h6>
                                 <small class="text-muted"><?= __('Agent-readable CSS değişkenleri, tipografi ve bileşen spesifikasyonu.') ?></small>
                             </div>
                             <span>↗</span>
@@ -116,7 +116,7 @@
                     </div>
 
                     <div class="text-center pt-3 border-top">
-                        <a href="/" class="btn btn-primary px-4 fw-semibold"><?= __('🏠 Ana Sayfaya Dön') ?></a>
+                        <a href="/" class="btn btn-primary px-4 fw-semibold"><i class="bi bi-house" aria-hidden="true"></i> <?= __('Ana Sayfaya Dön') ?></a>
                     </div>
                 </div>
             </div>

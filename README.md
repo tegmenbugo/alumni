@@ -625,7 +625,7 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 
 #### CI (GitHub Actions) · Healthcheck · Yedekleme
 ```text
-git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  181 uçtan uca test
+git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  184 uçtan uca test
           └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
 ```
 * **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
@@ -675,7 +675,7 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * İlanlarda tek tıkla **hızlı filtre etiketleri** var (Staj, Tam Zamanlı, Uzaktan...).
   * Tüm sayfalarda **ortak footer** kullanılıyor (`views/partials/footer.php`).
   * **Navbar sadeleştirildi:** Admin hesabında 11 öğe iki satıra taşıyordu. Artık tek satırda ana sayfalar (Ana Sayfa, Mezunlar, Kariyer & İlanlar, Hakkında), admin için **⚙ Yönetim** açılır menüsü (Admin Paneli, Migrasyonlar, Swagger), **İlan Yayınla** butonu ve **kullanıcı menüsü** (Panelim, Profilim, İlanlarım, Başvurularım, Çıkış) var. 992–1199 px arasında yalnızca simgeler gösteriliyor; mobilde menüler satır olarak açılıyor.
-  * Navbar ve footer'da emojiler yerine **Bootstrap Icons** kullanılıyor; her işletim sisteminde aynı görünüyor.
+  * Sitenin tamamında emojiler yerine **Bootstrap Icons** kullanılıyor: navbar, footer, sayfa başlıkları, kartlar, butonlar ve formlar. İkon konulamayan yerlerden (`<option>`, placeholder) emojiler kaldırıldı, "⏳ Kaydediliyor..." gibi yükleniyor metinleri dönen simgeye (spinner) çevrildi. Rol ve başvuru durumu rozetleri sade metin. Her işletim sisteminde aynı görünüyor.
   * "Yeni Mezun Kaydı" butonu yalnızca admin'e gösteriliyor (önceden herkese görünüyordu, form ise yalnızca admin için çalışıyordu).
 * **Türkçe / İngilizce arayüz (dış geri bildirim 7):**
   * Navbar'daki **🇹🇷 / 🇬🇧 bayrak seçicisi** (SVG; her cihazda aynı görünür) ile tüm arayüz İngilizceye geçiyor: 18 sayfa, navbar ve footer, rozetler, filtreler, bildirimler, form doğrulama hataları ve 403/404 sayfaları. Seçim bir yıl boyunca çerezde hatırlanıyor; hiçbir sayfa adresi değişmedi (`?lang=en` yalnızca geçiş için kullanılıyor, ardından adres temizleniyor).

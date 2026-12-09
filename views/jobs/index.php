@@ -107,7 +107,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        <?= __('💼 İstanbul Üniversitesi Mezun Kariyer Merkezi') ?>
+                        <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Kariyer Merkezi') ?>
 
                     </span>
                     <h1 class="h2 fw-bold mb-1"><?= __('İş & Staj İlanları Portalı') ?></h1>
@@ -141,15 +141,15 @@
         <?php if (!$jobsAuthUser): ?>
             <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 shadow-sm rounded-3">
                 <div class="small">
-                    🔓 <strong><?= __('Ziyaretçi (Guest)') ?></strong> <?= __('modundasınız. İş ilanlarına başvurmak veya yeni ilan açmak için giriş yapmalısınız.') ?>
+                    <i class="bi bi-unlock" aria-hidden="true"></i> <strong><?= __('Ziyaretçi (Guest)') ?></strong> <?= __('modundasınız. İş ilanlarına başvurmak veya yeni ilan açmak için giriş yapmalısınız.') ?>
 
                 </div>
-                <a href="/login?from=/jobs" class="btn btn-sm btn-primary fw-semibold"><?= __('🔑 Giriş Yap') ?></a>
+                <a href="/login?from=/jobs" class="btn btn-sm btn-primary fw-semibold"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap') ?></a>
             </div>
         <?php elseif (($jobsAuthUser['role'] ?? '') === 'student'): ?>
             <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 shadow-sm rounded-3">
                 <div class="small">
-                    📚 <strong><?= htmlspecialchars($jobsAuthUser['name']) ?> <?= __('(student)') ?></strong> <?= __('hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak') ?> <strong><?= __('yeni iş ilanı yayınlayamazlar') ?></strong> (<code>AuthMiddleware: 403 Forbidden</code>).
+                    <i class="bi bi-book" aria-hidden="true"></i> <strong><?= htmlspecialchars($jobsAuthUser['name']) ?> <?= __('(student)') ?></strong> <?= __('hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak') ?> <strong><?= __('yeni iş ilanı yayınlayamazlar') ?></strong> (<code>AuthMiddleware: 403 Forbidden</code>).
                 </div>
                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning"><?= __('Salt Başvuru Yetkisi') ?></span>
             </div>
@@ -158,7 +158,7 @@
         <!-- Bildirim Mesajı -->
         <?php if (!empty($message)): ?>
             <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
-                <span class="fs-4 me-2">🎉</span>
+                <span class="fs-4 me-2"><i class="bi bi-stars" aria-hidden="true"></i></span>
                 <div class="flex-grow-1">
                     <?= htmlspecialchars($message) ?>
                 </div>
@@ -171,7 +171,7 @@
             <form action="/jobs" method="GET" class="row g-2 align-items-center">
                 <div class="col-md-5">
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0">🔍</span>
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
                         <input type="text" name="q" class="form-control border-start-0" 
                                placeholder="<?= __('Pozisyon, şirket veya anahtar kelime...') ?>" 
                                value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
@@ -207,12 +207,12 @@
                     'workplace' => $_GET['workplace'] ?? '',
                 ], static fn ($v) => $v !== '');
                 $quickChips = [
-                    ['type', 'Staj', __('🎓 Staj')],
-                    ['type', 'Tam Zamanlı', __('💼 Tam Zamanlı')],
-                    ['type', 'Yarı Zamanlı', __('⏱️ Yarı Zamanlı')],
-                    ['workplace', 'Uzaktan / Remote', __('🌍 Uzaktan')],
-                    ['workplace', 'Hibrit', __('🔀 Hibrit')],
-                    ['workplace', 'Ofisten', __('🏢 Ofisten')],
+                    ['type', 'Staj', '<i class="bi bi-mortarboard" aria-hidden="true"></i> ' . __('Staj')],
+                    ['type', 'Tam Zamanlı', '<i class="bi bi-briefcase" aria-hidden="true"></i> ' . __('Tam Zamanlı')],
+                    ['type', 'Yarı Zamanlı', '<i class="bi bi-stopwatch" aria-hidden="true"></i> ' . __('Yarı Zamanlı')],
+                    ['workplace', 'Uzaktan / Remote', '<i class="bi bi-globe2" aria-hidden="true"></i> ' . __('Uzaktan')],
+                    ['workplace', 'Hibrit', '<i class="bi bi-shuffle" aria-hidden="true"></i> ' . __('Hibrit')],
+                    ['workplace', 'Ofisten', '<i class="bi bi-building" aria-hidden="true"></i> ' . __('Ofisten')],
                 ];
                 $chipUrl = static function (array $params): string {
                     return '/jobs' . ($params ? '?' . http_build_query($params) : '');
@@ -261,7 +261,7 @@
                                             <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?>
                                         </span>
                                         <?php if (ui_is_new($job['created_at'] ?? null)): ?>
-                                            <span class="badge bg-warning text-dark"><?= __('✨ Yeni') ?></span>
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Yeni') ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -271,7 +271,7 @@
                                     </a>
                                 </h5>
                                 <p class="text-muted small mb-2">
-                                    📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul, Türkiye')) ?>
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul, Türkiye')) ?>
                                     · <?= ui_workplace_icon($job['workplace_type'] ?? 'Hibrit') ?> <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                                 </p>
                                 <p class="text-secondary small mb-3 line-clamp-2">
@@ -282,7 +282,7 @@
                             <div class="pt-3 border-top mt-auto">
                                 <?php if (!empty($job['salary_min'])): ?>
                                     <div class="small mb-2">
-                                        <span class="text-muted"><?= __('💰 Maaş:') ?></span>
+                                        <span class="text-muted"><i class="bi bi-cash-coin" aria-hidden="true"></i> <?= __('Maaş:') ?></span>
                                         <strong class="text-success">
                                             <?= ui_money($job['salary_min'], $job['salary_currency'] ?? 'TRY') ?>
                                             <?php if (!empty($job['salary_max']) && $job['salary_max'] != $job['salary_min']): ?>
@@ -298,14 +298,14 @@
                                                 }
                                             ?>
                                             <div class="text-muted" style="font-size: 0.75rem;" title="<?= htmlspecialchars(__('ECB kurları ({date}) · Frankfurter API', ['date' => $job['salary_converted']['rate_date'] ?? ''])) ?>">
-                                                💱 ≈ <?= htmlspecialchars(implode(' · ', $fxParts)) ?>
+                                                <i class="bi bi-currency-exchange" aria-hidden="true"></i> ≈ <?= htmlspecialchars(implode(' · ', $fxParts)) ?>
                                             </div>
                                         <?php endif; ?>
                                     </div>
                                 <?php endif; ?>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <?php if ($jobDeadline): ?>
-                                        <small class="<?= $jobDeadline['urgent'] ? 'text-danger fw-semibold' : 'text-muted' ?>">⏳ <?= htmlspecialchars($jobDeadline['label']) ?></small>
+                                        <small class="<?= $jobDeadline['urgent'] ? 'text-danger fw-semibold' : 'text-muted' ?>"><i class="bi bi-hourglass-split" aria-hidden="true"></i> <?= htmlspecialchars($jobDeadline['label']) ?></small>
                                     <?php else: ?>
                                         <small class="text-muted">#<?= htmlspecialchars((string)$job['id']) ?></small>
                                     <?php endif; ?>
@@ -321,7 +321,7 @@
             <?php else: ?>
                 <div class="col-12">
                     <div class="card card-custom p-5 text-center text-muted">
-                        <div class="fs-1 mb-2">💼</div>
+                        <div class="fs-1 mb-2"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
                         <h5><?= __('Henüz bu kriterlere uygun ilan bulunmuyor.') ?></h5>
                         <p class="small mb-3"><?= __('Filtreleri temizleyebilir veya yeni bir iş ilanı yayınlayabilirsiniz.') ?></p>
                         <a href="/jobs" class="btn btn-sm btn-outline-secondary"><?= __('Tüm İlanları Göster') ?></a>
@@ -337,21 +337,21 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/jobs" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="newJobModalLabel"><?= __('💼 Yeni Kariyer / Staj İlanı Yayınla') ?></h5>
+                        <h5 class="modal-title fw-bold" id="newJobModalLabel"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Yeni Kariyer / Staj İlanı Yayınla') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">
                         <?php if (!$jobsAuthUser): ?>
                             <div class="col-12">
                                 <div class="alert alert-warning mb-0 small">
-                                    <?= __('🔑 Şu an oturum açmadınız. Formu gönderirseniz') ?> <code>AuthMiddleware</code> <?= __('sizi giriş ekranına (') ?><code>/login</code><?= __(') yönlendirecektir.') ?>
+                                    <i class="bi bi-key" aria-hidden="true"></i> <?= __('Şu an oturum açmadınız. Formu gönderirseniz') ?> <code>AuthMiddleware</code> <?= __('sizi giriş ekranına (') ?><code>/login</code><?= __(') yönlendirecektir.') ?>
 
                                 </div>
                             </div>
                         <?php elseif (!$canPostJob): ?>
                             <div class="col-12">
                                 <div class="alert alert-danger mb-0 small">
-                                    <?= __('🚫 Mevcut rolünüz:') ?> <strong><?= htmlspecialchars($jobsAuthUser['role']) ?></strong><?= __('. Öğrenci rolü ilan açamaz — gönderdiğinizde') ?> <code>AuthMiddleware</code> <?= __('tarafından') ?> <strong><?= __('403 Forbidden') ?></strong> <?= __('ile engellenirsiniz.') ?>
+                                    <i class="bi bi-slash-circle" aria-hidden="true"></i> <?= __('Mevcut rolünüz:') ?> <strong><?= htmlspecialchars($jobsAuthUser['role']) ?></strong><?= __('. Öğrenci rolü ilan açamaz — gönderdiğinizde') ?> <code>AuthMiddleware</code> <?= __('tarafından') ?> <strong><?= __('403 Forbidden') ?></strong> <?= __('ile engellenirsiniz.') ?>
 
                                 </div>
                             </div>
@@ -407,7 +407,7 @@
                             </select>
                         </div>
                         <div class="col-12">
-                            <div class="form-text mt-0"><?= __('💱 Maaş girildiğinde ilan kartlarında diğer para birimlerindeki karşılığı ECB güncel kurlarıyla otomatik gösterilir.') ?></div>
+                            <div class="form-text mt-0"><i class="bi bi-currency-exchange" aria-hidden="true"></i> <?= __('Maaş girildiğinde ilan kartlarında diğer para birimlerindeki karşılığı ECB güncel kurlarıyla otomatik gösterilir.') ?></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold small"><?= __('İş Tanımı & Sorumluluklar (Opsiyonel)') ?></label>

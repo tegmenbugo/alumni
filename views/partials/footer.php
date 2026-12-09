@@ -109,7 +109,7 @@
                 btn.disabled = true;
                 if (btn.tagName === 'BUTTON' && (btn === event.submitter || buttons.length === 1)) {
                     btn.dataset.originalHtml = btn.innerHTML;
-                    btn.innerHTML = btn.dataset.loadingText || '<?= __js('⏳ İşleniyor...') ?>';
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>' + (btn.dataset.loadingText || '<?= __js('İşleniyor...') ?>');
                 }
             });
         }, 0);

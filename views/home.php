@@ -157,9 +157,9 @@
                 <div class="col-lg-9">
                     <div class="hero-badge mb-3">
                         <?php if ($homeUser): ?>
-                            <?= __('👋 Tekrar hoş geldin,') ?> <?= htmlspecialchars($homeFirstName) ?>!
+                            <i class="bi bi-emoji-smile" aria-hidden="true"></i> <?= __('Tekrar hoş geldin,') ?> <?= htmlspecialchars($homeFirstName) ?>!
                         <?php else: ?>
-                            <?= __('🏛️ 26-27 Web Programming Dönem Projesi · Doç. Dr. Emre Akadal') ?>
+                            <i class="bi bi-bank" aria-hidden="true"></i> <?= __('26-27 Web Programming Dönem Projesi · Doç. Dr. Emre Akadal') ?>
 
                         <?php endif; ?>
                     </div>
@@ -176,36 +176,36 @@
                         <?php if ($homeUser): ?>
                             <!-- Feedback 1a: Giriş yapmış kullanıcıya rolüne uygun eylemler -->
                             <a href="/dashboard" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
-                                <?= __('📊 Panelime Git') ?>
+                                <i class="bi bi-speedometer2" aria-hidden="true"></i> <?= __('Panelime Git') ?>
 
                             </a>
                             <?php if ($homeCanPost): ?>
                                 <a href="/jobs?new=1" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                                    <?= __('➕ Yeni İlan Yayınla') ?>
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Yeni İlan Yayınla') ?>
 
                                 </a>
                             <?php endif; ?>
                             <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                                <?= __('💼 İlanlara Göz At') ?>
+                                <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlanlara Göz At') ?>
 
                             </a>
                         <?php else: ?>
                             <a href="/register" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
-                                <?= __('📝 Hemen Kayıt Ol') ?>
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Hemen Kayıt Ol') ?>
 
                             </a>
                             <a href="/users" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                                <?= __('👥 Mezunları Keşfet') ?>
+                                <i class="bi bi-people" aria-hidden="true"></i> <?= __('Mezunları Keşfet') ?>
 
                             </a>
                             <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                                <?= __('💼 Kariyer Fırsatları ➔') ?>
+                                <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Kariyer Fırsatları ➔') ?>
 
                             </a>
                         <?php endif; ?>
                     </div>
                     <div class="hero-signature mt-4">
-                        <?= __('✨ Designed &amp; Developed by') ?>
+                        <i class="bi bi-stars" aria-hidden="true"></i> <?= __('Designed &amp; Developed by') ?>
 
                         <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener" class="fw-bold"><?= __('Battal Buğra Karataş') ?></a>
                     </div>
@@ -275,7 +275,7 @@
                             <?php endif; ?>
                         </div>
                         <div class="d-flex justify-content-between align-items-center small">
-                            <span class="text-muted">📍 <?= htmlspecialchars(__place($lj['location'] ?? 'İstanbul')) ?></span>
+                            <span class="text-muted"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($lj['location'] ?? 'İstanbul')) ?></span>
                             <?php if (!empty($lj['salary_min'])): ?>
                                 <span class="fw-semibold text-success"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?>+</span>
                             <?php endif; ?>
@@ -300,7 +300,7 @@
             <div class="col-md-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-primary-subtle text-primary">
-                        👥
+                        <i class="bi bi-people" aria-hidden="true"></i>
                     </div>
                     <h5 class="fw-bold mb-2"><?= __('Mezun Portföyü & Ağ') ?></h5>
                     <p class="text-muted small mb-4">
@@ -315,7 +315,7 @@
             <div class="col-md-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-success-subtle text-success">
-                        💼
+                        <i class="bi bi-briefcase" aria-hidden="true"></i>
                     </div>
                     <h5 class="fw-bold mb-2"><?= __('İş & Staj İlanları') ?></h5>
                     <p class="text-muted small mb-4">
@@ -330,7 +330,7 @@
             <div class="col-md-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-info-subtle text-info">
-                        🛡️
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
                     </div>
                     <h5 class="fw-bold mb-2"><?= __('Hata Bekçileri & API') ?></h5>
                     <p class="text-muted small mb-4">
@@ -350,7 +350,7 @@
         <div class="dev-console shadow-sm">
             <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                 <div>
-                    <h5 class="fw-bold mb-1"><?= __('🛠️ Geliştirici & Mimari Kontrol Paneli') ?></h5>
+                    <h5 class="fw-bold mb-1"><i class="bi bi-tools" aria-hidden="true"></i> <?= __('Geliştirici & Mimari Kontrol Paneli') ?></h5>
                     <small class="text-muted"><?= __('Saf PHP 8.3 Nesne Yönelimli MVC Omurgası ve Canlı Uç Noktalar') ?></small>
                 </div>
                 <div class="d-flex gap-2">

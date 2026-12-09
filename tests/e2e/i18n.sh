@@ -24,7 +24,7 @@ ok "English hero text" "$(echo "$EN" | grep -c 'Together Under One Roof')" 1
 ok "English navbar" "$(echo "$EN" | grep -c '<span>Alumni Directory</span>\|<span>Careers &amp; Jobs</span>')" 1
 ok "EN is the active language (mobile + desktop switch)" "$(echo "$EN" | grep -c 'class="active" hreflang="en"')" 2
 ok "og:locale en_US" "$(echo "$EN" | grep -c 'og:locale" content="en_US"')" 1
-ok "English jobs page + chips" "$(curl -s -b $E "$B/jobs" | grep -c '🎓 Internship')" 1
+ok "English jobs page + chips (icon + text)" "$(curl -s -b $E "$B/jobs" | grep -c 'bi-mortarboard" aria-hidden="true"></i> Internship')" 1
 ok "English enum display (Full-time)" "$(curl -s -b $E "$B/jobs?type=Tam%20Zaman%C4%B1" | grep -q 'Full-time' && echo yes)" yes
 ok "Turkish filter value still works in English" "$(curl -s -b $E "$B/jobs?type=Staj" | grep -c 'class="quick-chip active"')" 1
 ok "English directory filters" "$(curl -s -b $E $B/users | grep -c 'All Departments')" 1

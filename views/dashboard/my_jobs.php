@@ -45,9 +45,9 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2">
-                        👤 <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
+                        <i class="bi bi-person" aria-hidden="true"></i> <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
                     </span>
-                    <h1 class="h2 fw-bold mb-1"><?= __('📋 Yayınladığım İlanlar & Aday Değerlendirme') ?></h1>
+                    <h1 class="h2 fw-bold mb-1"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Yayınladığım İlanlar & Aday Değerlendirme') ?></h1>
                     <p class="mb-0 opacity-75 small"><?= __('Kendi açtığınız ilanların yayın durumunu yönetin ve aday başvurularını değerlendirin.') ?></p>
                 </div>
                 <a href="/jobs?new=1" class="btn btn-light btn-sm fw-bold text-primary px-3"><?= __('+ Yeni İlan Yayınla') ?></a>
@@ -84,17 +84,17 @@
                                     <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                 </div>
                                 <div class="small text-muted">
-                                    🏢 <?= htmlspecialchars($job['company_name']) ?> · 📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> ·
-                                    📥 <strong><?= count($job['applications']) ?></strong> <?= __('Başvuru') ?>
+                                    <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($job['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> ·
+                                    <i class="bi bi-inbox" aria-hidden="true"></i> <strong><?= count($job['applications']) ?></strong> <?= __('Başvuru') ?>
 
                                 </div>
                             </div>
                             <form action="/my-jobs/<?= (int)$job['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                 <select name="status" class="form-select form-select-sm" style="width: 130px;">
-                                    <option value="active" <?= (($job['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('🟢 active') ?></option>
-                                    <option value="closed" <?= (($job['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('🔴 closed') ?></option>
-                                    <option value="draft" <?= (($job['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('📝 draft') ?></option>
-                                    <option value="archived" <?= (($job['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('📦 archived') ?></option>
+                                    <option value="active" <?= (($job['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('active') ?></option>
+                                    <option value="closed" <?= (($job['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('closed') ?></option>
+                                    <option value="draft" <?= (($job['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('draft') ?></option>
+                                    <option value="archived" <?= (($job['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('archived') ?></option>
                                 </select>
                                 <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Durumu Kaydet') ?></button>
                             </form>
@@ -145,7 +145,7 @@
             </div>
         <?php else: ?>
             <div class="card card-custom p-5 text-center text-muted">
-                <div class="fs-1 mb-2">💼</div>
+                <div class="fs-1 mb-2"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
                 <h5><?= __('Henüz yayınladığınız bir iş ilanı bulunmuyor.') ?></h5>
                 <p class="small mb-3"><?= __('Mezun ve akademisyen hesabınızla kariyer fırsatları oluşturabilirsiniz.') ?></p>
                 <div><a href="/jobs?new=1" class="btn btn-primary btn-sm px-4"><?= __('+ İlk İlanımı Yayınla') ?></a></div>

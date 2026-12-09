@@ -53,9 +53,9 @@
             default  => ['bg-warning text-dark', __('● Taslak')],
         };
         $mobileCta = match (true) {
-            $hasLiveApplication => __('📨 Başvuru Durumum'),
-            $canManage          => __('📥 Başvuruları Gör'),
-            default             => __('🚀 Başvuruya Git'),
+            $hasLiveApplication => '<i class="bi bi-envelope-check" aria-hidden="true"></i> ' . __('Başvuru Durumum'),
+            $canManage          => '<i class="bi bi-inbox" aria-hidden="true"></i> ' . __('Başvuruları Gör'),
+            default             => '<i class="bi bi-rocket-takeoff" aria-hidden="true"></i> ' . __('Başvuruya Git'),
         };
     ?>
 
@@ -73,7 +73,7 @@
                 <div class="flex-grow-1">
                     <div class="d-flex flex-wrap gap-2 mb-2">
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
-                            🏢 <?= htmlspecialchars($job['company_name']) ?>
+                            <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($job['company_name']) ?>
                         </span>
                         <span class="badge <?= $statusLabel[0] ?> px-3 py-1 rounded-pill">
                             <?= $statusLabel[1] ?>
@@ -81,9 +81,9 @@
                     </div>
                     <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars(__field($job, 'title')) ?></h1>
                     <p class="mb-0 opacity-75 small">
-                        📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> · 
-                        💼 <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?> · 
-                        🏢 <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> · 
+                        <i class="bi bi-briefcase" aria-hidden="true"></i> <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?> · 
+                        <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                     </p>
                     <!-- Feedback 3d: Mobilde başvuru kartı sayfanın en altına düştüğü için kısayol -->
                     <a href="<?= $canManage ? '#applications-card' : '#apply-card' ?>" class="btn btn-light fw-semibold mt-3 w-100 d-lg-none">
@@ -96,7 +96,7 @@
 
     <main class="container mb-5" style="margin-top: -35px; position: relative; z-index: 2;">
         <?php if (!empty($flash)): ?>
-            <?php $flashIcon = ['success' => '✅', 'info' => 'ℹ️', 'warning' => '⚠️', 'danger' => '⛔'][$flash['type']] ?? 'ℹ️'; ?>
+            <?php $flashIcon = '<i class="bi bi-' . (['success' => 'check-circle', 'info' => 'info-circle', 'warning' => 'exclamation-triangle', 'danger' => 'x-octagon'][$flash['type']] ?? 'info-circle') . '" aria-hidden="true"></i>'; ?>
             <div class="alert alert-<?= htmlspecialchars($flash['type']) ?> alert-dismissible fade show mb-4 shadow-sm" role="alert">
                 <?= $flashIcon ?> <?= htmlspecialchars($flash['text']) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
@@ -107,11 +107,11 @@
             <!-- Sol Kolon: İlan Detayları -->
             <div class="col-lg-7">
                 <div class="card card-custom p-4 mb-4">
-                    <h5 class="fw-bold mb-3 text-secondary"><?= __('📋 Pozisyon Tanımı ve Sorumluluklar') ?></h5>
+                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Pozisyon Tanımı ve Sorumluluklar') ?></h5>
                     <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($job, 'description')) ?: __('Detaylı bir iş tanımı girilmedi.')) ?></p>
 
                     <?php if (trim(__field($job, 'requirements')) !== ''): ?>
-                        <h5 class="fw-bold mb-3 text-secondary"><?= __('🎯 Aranan Nitelikler & Yetkinlikler') ?></h5>
+                        <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-bullseye" aria-hidden="true"></i> <?= __('Aranan Nitelikler & Yetkinlikler') ?></h5>
                         <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($job, 'requirements'))) ?></p>
                     <?php endif; ?>
 
@@ -131,7 +131,7 @@
                                 <div class="mt-2 small">
                                     <?php foreach ($fx['conversions'] as $fxCode => $fxRange): ?>
                                         <div class="text-secondary">
-                                            💱 ≈ <?= htmlspecialchars(\App\Services\ExchangeRateService::format($fxRange['min'] ?? $fxRange['max'], $fxCode)) ?>
+                                            <i class="bi bi-currency-exchange" aria-hidden="true"></i> ≈ <?= htmlspecialchars(\App\Services\ExchangeRateService::format($fxRange['min'] ?? $fxRange['max'], $fxCode)) ?>
                                             <?php if ($fxRange['max'] !== null && $fxRange['max'] != $fxRange['min']): ?>
                                                 – <?= htmlspecialchars(\App\Services\ExchangeRateService::format($fxRange['max'], $fxCode)) ?>
                                             <?php endif; ?>
@@ -140,7 +140,7 @@
                                     <div class="text-muted mt-1" style="font-size: 0.72rem;">
                                         <?= __('ECB referans kurları') ?><?= !empty($fx['rate_date']) ? ' · ' . htmlspecialchars(date('d.m.Y', strtotime($fx['rate_date']))) : '' ?>
                                         · <a href="https://frankfurter.dev" target="_blank" rel="noopener" class="text-muted"><?= __('Frankfurter API') ?></a>
-                                        <?= $fx['source'] === 'stale-cache' ? __(' · ⚠️ servis geçici olarak erişilemiyor, son bilinen kur') : '' ?>
+                                        <?= $fx['source'] === 'stale-cache' ? ' · <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' . __('servis geçici olarak erişilemiyor, son bilinen kur') : '' ?>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -157,11 +157,11 @@
                 <div class="card card-custom p-4" id="applications-card">
                     <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
                         <h5 class="fw-bold mb-0 text-secondary">
-                            <?= __('📥 Gelen Başvurular (') ?><?= count($applications) ?>)
+                            <i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Gelen Başvurular (') ?><?= count($applications) ?>)
                         </h5>
                         <a href="/my-jobs" class="btn btn-outline-primary btn-sm"><?= __('Başvuruları Yönet →') ?></a>
                     </div>
-                    <p class="small text-muted mb-3"><?= __('🔒 Bu listeyi yalnızca siz (ilan sahibi) ve sistem yöneticisi görebilir.') ?></p>
+                    <p class="small text-muted mb-3"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Bu listeyi yalnızca siz (ilan sahibi) ve sistem yöneticisi görebilir.') ?></p>
 
                     <?php if (!empty($applications)): ?>
                         <div class="list-group list-group-flush">
@@ -183,8 +183,8 @@
                                         <?php endif; ?>
                                         <?php if (!empty($app['resume_url']) || !empty($app['portfolio_url'])): ?>
                                             <div class="small mt-1 d-flex gap-3">
-                                                <?php if (!empty($app['resume_url'])): ?><a href="<?= htmlspecialchars($app['resume_url']) ?>" target="_blank" rel="noopener noreferrer"><?= __('📄 CV') ?></a><?php endif; ?>
-                                                <?php if (!empty($app['portfolio_url'])): ?><a href="<?= htmlspecialchars($app['portfolio_url']) ?>" target="_blank" rel="noopener noreferrer"><?= __('💻 Portfolyo') ?></a><?php endif; ?>
+                                                <?php if (!empty($app['resume_url'])): ?><a href="<?= htmlspecialchars($app['resume_url']) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> <?= __('CV') ?></a><?php endif; ?>
+                                                <?php if (!empty($app['portfolio_url'])): ?><a href="<?= htmlspecialchars($app['portfolio_url']) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-laptop" aria-hidden="true"></i> <?= __('Portfolyo') ?></a><?php endif; ?>
                                             </div>
                                         <?php endif; ?>
                                     </div>
@@ -207,18 +207,18 @@
                 <div class="card card-custom p-4 sticky-lg-top" style="top: 85px;" id="apply-card">
 
                     <?php if ($canManage && $isOwnJob): ?>
-                        <h5 class="fw-bold mb-2"><?= __('📌 Bu sizin ilanınız') ?></h5>
+                        <h5 class="fw-bold mb-2"><i class="bi bi-pin-angle" aria-hidden="true"></i> <?= __('Bu sizin ilanınız') ?></h5>
                         <p class="text-muted small mb-3">
                             <?= __('Kendi ilanınıza başvuru yapamazsınız. Bu ilana şu ana kadar') ?>
 
                             <strong><?= (int)$applicationCount ?></strong> <?= __('başvuru geldi.') ?>
 
                         </p>
-                        <a href="/my-jobs" class="btn btn-primary w-100 fw-semibold"><?= __('📥 Başvuruları Yönet') ?></a>
+                        <a href="/my-jobs" class="btn btn-primary w-100 fw-semibold"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvuruları Yönet') ?></a>
 
                     <?php elseif ($hasLiveApplication): ?>
                         <?php [$myBadge, $myLabel] = ui_application_status($myApplication['status'] ?? 'applied'); ?>
-                        <h5 class="fw-bold mb-2"><?= __('✅ Bu ilana başvurdunuz') ?></h5>
+                        <h5 class="fw-bold mb-2"><i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('Bu ilana başvurdunuz') ?></h5>
                         <p class="text-muted small mb-3">
                             <?= __('{date} tarihinde başvurdunuz.', ['date' => date('d.m.Y H:i', strtotime($myApplication['applied_at'] ?? 'now'))]) ?>
 
@@ -227,18 +227,18 @@
                             <span class="small text-muted"><?= __('Başvuru Durumu') ?></span>
                             <span class="badge <?= $myBadge ?> fs-6"><?= $myLabel ?></span>
                         </div>
-                        <a href="/my-applications" class="btn btn-outline-primary w-100 fw-semibold"><?= __('📨 Başvurularım') ?></a>
+                        <a href="/my-applications" class="btn btn-outline-primary w-100 fw-semibold"><i class="bi bi-envelope-check" aria-hidden="true"></i> <?= __('Başvurularım') ?></a>
 
                     <?php elseif (!$showAuthUser): ?>
-                        <h5 class="fw-bold mb-2"><?= __('🚀 Hemen Başvuru Yap') ?></h5>
+                        <h5 class="fw-bold mb-2"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Hemen Başvuru Yap') ?></h5>
                         <?php if ($isActiveJob): ?>
                             <p class="text-muted small mb-3"><?= __('İlana başvurmak için hesabınızla giriş yapın.') ?></p>
                             <a href="/login?from=/jobs/<?= (int)$job['id'] ?>" class="btn btn-primary w-100 fw-semibold py-2 mb-2">
-                                <?= __('🔑 Giriş Yap ve Başvur') ?>
+                                <i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap ve Başvur') ?>
 
                             </a>
                             <a href="/register" class="btn btn-outline-primary w-100 btn-sm fw-semibold">
-                                <?= __('📝 Hesabınız yoksa kayıt olun') ?>
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Hesabınız yoksa kayıt olun') ?>
 
                             </a>
                         <?php else: ?>
@@ -246,7 +246,7 @@
                         <?php endif; ?>
 
                     <?php elseif (!$roleCanApply): ?>
-                        <h5 class="fw-bold mb-2"><?= __('ℹ️ Başvuru') ?></h5>
+                        <h5 class="fw-bold mb-2"><i class="bi bi-info-circle" aria-hidden="true"></i> <?= __('Başvuru Bilgisi') ?></h5>
                         <p class="text-muted small mb-0">
                             <?= __('İlanlara başvuru yalnızca öğrenci ve mezun hesaplarına açıktır.') ?>
 
@@ -254,15 +254,15 @@
 
                         </p>
                         <?php if ($canManage): ?>
-                            <a href="#applications-card" class="btn btn-outline-primary w-100 fw-semibold mt-3"><?= __('📥 Gelen başvuruları gör') ?></a>
+                            <a href="#applications-card" class="btn btn-outline-primary w-100 fw-semibold mt-3"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Gelen başvuruları gör') ?></a>
                         <?php endif; ?>
 
                     <?php elseif (!$isActiveJob): ?>
-                        <h5 class="fw-bold mb-2"><?= __('⏸️ Başvurular kapandı') ?></h5>
+                        <h5 class="fw-bold mb-2"><i class="bi bi-pause-circle" aria-hidden="true"></i> <?= __('Başvurular kapandı') ?></h5>
                         <p class="text-muted small mb-0"><?= __('Bu ilan artık başvuruya açık değil.') ?></p>
 
                     <?php else: ?>
-                        <h5 class="fw-bold mb-2"><?= __('🚀 Hemen Başvuru Yap') ?></h5>
+                        <h5 class="fw-bold mb-2"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Hemen Başvuru Yap') ?></h5>
                         <p class="text-muted small mb-3">
                             <?= $myApplication ? __('Daha önce geri çektiğiniz başvurunuzu yeniden gönderebilirsiniz.') : __('Mezun profilinizle bu ilana başvurun.') ?>
                         </p>
@@ -284,8 +284,8 @@
                                 <label class="form-label fw-semibold small" for="portfolio_url"><?= __('Portfolyo / GitHub Linki') ?></label>
                                 <input type="url" name="portfolio_url" id="portfolio_url" class="form-control" placeholder="<?= __('https://github.com/...') ?>">
                             </div>
-                            <button type="submit" class="btn btn-primary fw-semibold py-2 mt-1" data-loading-text="<?= __('⏳ Başvurunuz gönderiliyor...') ?>">
-                                <?= __('📥 Başvurumu Gönder') ?>
+                            <button type="submit" class="btn btn-primary fw-semibold py-2 mt-1" data-loading-text="<?= __('Başvurunuz gönderiliyor...') ?>">
+                                <i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvurumu Gönder') ?>
 
                             </button>
                         </form>

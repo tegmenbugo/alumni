@@ -97,7 +97,7 @@ class AuthMiddleware
             }
 
             self::startSession();
-            $_SESSION['flash_error'] = __('⚠️ Bu sayfaya erişmek veya işlem yapmak için lütfen önce giriş yapınız.');
+            $_SESSION['flash_error'] = __('Bu sayfaya erişmek veya işlem yapmak için lütfen önce giriş yapınız.');
             $target = $_SERVER['REQUEST_URI'] ?? '/';
             header('Location: /login?from=' . urlencode($target));
             exit;
@@ -190,8 +190,8 @@ class AuthMiddleware
         if (!self::canPostJob($user)) {
             $role = $user['role'];
             $msg = ($role === 'student')
-                ? __('🚫 Öğrenci (student) rolündeki kullanıcılar iş veya staj ilanı yayınlayamaz. İlan açma yetkisi ddd.md Bölüm 8 gereği yalnızca Mezun (alumnus), Akademisyen (faculty) ve Sistem Yöneticilerine (admin) aittir.')
-                : __('🚫 Hesabınız iş ilanı yayınlamak için yetkili değil veya askıya alınmış.');
+                ? __('Öğrenci (student) rolündeki kullanıcılar iş veya staj ilanı yayınlayamaz. İlan açma yetkisi ddd.md Bölüm 8 gereği yalnızca Mezun (alumnus), Akademisyen (faculty) ve Sistem Yöneticilerine (admin) aittir.')
+                : __('Hesabınız iş ilanı yayınlamak için yetkili değil veya askıya alınmış.');
 
             self::denyForbidden(
                 $msg,
@@ -231,7 +231,7 @@ class AuthMiddleware
 
         if (!self::canManageJob($job, $user)) {
             self::denyForbidden(
-                __('🚫 Bu ilan üzerinde işlem yapma (güncelleme, silme veya başvuruları görme) yetkiniz yok. Yalnızca ilanı yayınlayan kullanıcı veya Sistem Yöneticisi (admin) yetkilidir.'),
+                __('Bu ilan üzerinde işlem yapma (güncelleme, silme veya başvuruları görme) yetkiniz yok. Yalnızca ilanı yayınlayan kullanıcı veya Sistem Yöneticisi (admin) yetkilidir.'),
                 ['owner (alumnus/faculty)', 'admin'],
                 $isApi,
                 'Yetkisiz Kaynak Sahipliği (403 Forbidden - Ownership Required)'
@@ -278,8 +278,8 @@ class AuthMiddleware
             $role = $user['role'];
             $isOwnJob = ((int)($job['posted_by_user_id'] ?? 0) === (int)$user['id']);
             $reason = $isOwnJob
-                ? __('🚫 Kendi yayınladığınız iş ilanına başvuru yapamazsınız (Conflict of Interest - ddd.md Bölüm 8.4).')
-                : __('🚫 \'{role}\' rolündeki kullanıcılar iş ilanlarına başvuru yapamaz. Başvuru yetkisi yalnızca Öğrenci (student) ve Mezun (alumnus) rollerine aittir.', ['role' => $role]);
+                ? __('Kendi yayınladığınız iş ilanına başvuru yapamazsınız (Conflict of Interest - ddd.md Bölüm 8.4).')
+                : __('\'{role}\' rolündeki kullanıcılar iş ilanlarına başvuru yapamaz. Başvuru yetkisi yalnızca Öğrenci (student) ve Mezun (alumnus) rollerine aittir.', ['role' => $role]);
 
             self::denyForbidden(
                 $reason,
@@ -318,7 +318,7 @@ class AuthMiddleware
 
         if (!self::canEditUser($targetUserId, $user)) {
             self::denyForbidden(
-                __('🚫 Sahiplik Kuralı (Ownership): Yalnızca kendi profilinizi düzenleyebilirsiniz. Başka kullanıcıların profilini yalnızca Sistem Yöneticisi (admin) düzenleyebilir.'),
+                __('Sahiplik Kuralı (Ownership): Yalnızca kendi profilinizi düzenleyebilirsiniz. Başka kullanıcıların profilini yalnızca Sistem Yöneticisi (admin) düzenleyebilir.'),
                 ['owner', 'admin'],
                 $isApi,
                 'Yetkisiz Profil Düzenleme (403 Forbidden - Ownership Required)'
