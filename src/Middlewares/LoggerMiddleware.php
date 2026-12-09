@@ -57,6 +57,13 @@ class LoggerMiddleware
         }
         $logged = true;
 
+        // Konteyner içi healthcheck (her 30 sn, 127.0.0.1) log dosyalarını doldurmasın
+        $remote = $_SERVER['REMOTE_ADDR'] ?? '';
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        if ($path === '/api/health' && in_array($remote, ['127.0.0.1', '::1'], true)) {
+            return;
+        }
+
         $durationMs = self::$startTime !== null 
             ? round((microtime(true) - self::$startTime) * 1000, 2)
             : 0.0;

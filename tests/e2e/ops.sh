@@ -1,0 +1,38 @@
+#!/bin/bash
+# Canlı ortam sağlamlığı testleri: healthcheck ve veritabanı yedekleri (Hafta 13 - D grubu)
+source "$(dirname "$0")/lib.sh"
+A=$WORK_DIR/admin; rm -f $A
+
+echo "== 1. Healthcheck"
+ok "GET /api/health -> 200" "$(code $B/api/health)" 200
+ok "health reports database ok" "$(curl -s $B/api/health | grep -c '"database": *"ok"')" 1
+ok "health reports storage ok" "$(curl -s $B/api/health | grep -c '"storage": *"ok"')" 1
+ok "health sets no session cookie" "$(curl -s -D - -o /dev/null $B/api/health | grep -ci '^set-cookie')" 0
+ok "docker HEALTHCHECK status healthy" "$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER")" healthy
+
+echo "== 2. Backup CLI"
+OUT=$(docker exec "$CONTAINER" php bin/backup-db.php daily)
+ok "CLI backup succeeds" "$(echo "$OUT" | grep -c 'Yedek oluşturuldu')" 1
+FILE=$(echo "$OUT" | grep -o 'alumni-[0-9]*-[0-9]*-daily\.sqlite' | head -1)
+ok "backup is a valid SQLite DB with users" "$(docker exec "$CONTAINER" php -r '$db=new PDO("sqlite:/var/www/html/data/backups/".$argv[1]); echo $db->query("SELECT COUNT(*) FROM users")->fetchColumn() > 0 ? "yes" : "no";' "$FILE")" yes
+ok "pre-deploy backup taken at container start" "$(docker exec "$CONTAINER" sh -c 'ls data/backups | grep -c pre-deploy')" 1
+ok "CLI script blocked from web" "$(code $B/bin/backup-db.php | grep -c '^200$')" 0
+
+echo "== 3. Backups are private"
+ok "backup file not served from web" "$(curl -s $B/data/backups/$FILE | head -c 15 | grep -c 'SQLite format')" 0
+ok "guest cannot download via admin route" "$(curl -s $B/admin/backups/$FILE | head -c 15 | grep -c 'SQLite format')" 0
+ok "guest cannot trigger backup" "$(code -X POST $B/admin/backups)" 403
+
+echo "== 4. Admin backup flow"
+curl -s -o /dev/null -X POST $B/api/auth/register -H 'Content-Type: application/json' -d '{"name":"Yedek Admin","email":"yedek.admin@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2020,"department":"Isletme","role":"alumnus"}'
+db_exec "UPDATE users SET role='admin' WHERE email='yedek.admin@example.com'"
+T=$(tok $A /login)
+curl -s -o /dev/null -c $A -b $A -X POST $B/login --data-urlencode "_csrf=$T" --data-urlencode email=yedek.admin@example.com --data-urlencode password=Guvenli2026!x
+ok "admin sees backups tab" "$(curl -s -b $A $B/admin | grep -c 'id="backups-tab"')" 1
+T=$(tok $A /admin)
+ok "admin manual backup -> redirect" "$(code -b $A -c $A -X POST $B/admin/backups --data-urlencode "_csrf=$T")" 302
+ok "manual backup listed" "$(curl -s -b $A $B/admin | grep -c -- '-manual.sqlite</code>')" 1
+ok "admin download returns SQLite file" "$(curl -s -b $A $B/admin/backups/$FILE | head -c 15 | grep -c 'SQLite format')" 1
+ok "path traversal rejected" "$(curl -s -b $A "$B/admin/backups/..%2Falumni.sqlite" | head -c 15 | grep -c 'SQLite format')" 0
+
+summary

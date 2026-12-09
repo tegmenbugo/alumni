@@ -1,0 +1,45 @@
+# Alumni Tracking System - Sürekli Entegrasyon (CI) · Hafta 13 (Deployment & CI/CD)
+#
+# Her push ve pull request'te:
+#   1. lint : Tüm PHP dosyalarında sözdizimi kontrolü (php -l)
+#   2. e2e  : Docker imajını canlıyla aynı ayarlarla (APP_ENV=production, boş veritabanı) başlatıp
+#             100 uçtan uca testi koşar: güvenlik, iş kuralları/kullanıcı deneyimi, healthcheck ve yedekler.
+#
+# CD tarafı: Coolify, GitHub'a her push'ta otomatik deploy eder. Yeni sürüm, Dockerfile'daki
+# HEALTHCHECK "healthy" olmadan trafiğe alınmaz; bu yüzden bozuk bir sürüm canlıya çıkmaz.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: PHP sözdizimi (php -l)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: php -l (PHP 8.3)
+        run: |
+          docker run --rm -v "$PWD":/app -w /app php:8.3-cli sh -c \
+            'find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l > /tmp/lint.txt 2>&1; status=$?; grep -v "^No syntax errors" /tmp/lint.txt; exit $status'
+
+  e2e:
+    name: Uçtan uca testler (Docker, production modu)
+    runs-on: ubuntu-latest
+    needs: lint
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testleri çalıştır
+        run: bash tests/e2e/run.sh

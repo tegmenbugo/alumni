@@ -19,12 +19,30 @@ class ApiController
      */
     public function health(): void
     {
+        // Hafta 13 (Coolify Healthcheck): Gerçek sağlık kontrolü. Veritabanına ulaşılamıyorsa veya
+        // data/ klasörü yazılamıyorsa 503 döner; Coolify bu durumda yeni sürümü trafiğe almaz.
+        $checks = ['database' => 'ok', 'storage' => 'ok'];
+
+        try {
+            \App\Core\Database::connect()->query('SELECT 1')->fetchColumn();
+        } catch (\Throwable $e) {
+            $checks['database'] = 'error';
+        }
+
+        $dataDir = dirname(__DIR__, 2) . '/data';
+        if (!is_dir($dataDir) || !is_writable($dataDir)) {
+            $checks['storage'] = 'error';
+        }
+
+        $healthy = !in_array('error', $checks, true);
+
         Response::json([
-            'status'    => 'healthy',
+            'status'    => $healthy ? 'healthy' : 'unhealthy',
             'service'   => 'Alumni Tracking System API',
+            'checks'    => $checks,
             'timestamp' => date('c'),
             'version'   => '1.0.0'
-        ], 200);
+        ], $healthy ? 200 : 503);
     }
 
     /**

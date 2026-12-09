@@ -1,5 +1,7 @@
 # 🎓 Alumni Tracking System (Mezun Takip Sistemi)
 
+[![CI](https://github.com/tegmenbugo/alumni/actions/workflows/ci.yml/badge.svg)](https://github.com/tegmenbugo/alumni/actions/workflows/ci.yml)
+
 > **26-27 Web Programming Dersi Dönem Projesi**  
 > **Ders:** YBSB3001 · Web Programming · Doç. Dr. Emre Akadal · İstanbul Üniversitesi İktisat Fakültesi YBS  
 > **Repo:** [github.com/tegmenbugo/alumni](https://github.com/tegmenbugo/alumni)  
@@ -621,6 +623,24 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 ```
 * **Doğrulama:** Ana sayfa alt bilgisine eklenen "🚀 Canlı sürüm · DigitalOcean + Coolify · GitHub'a her push'ta otomatik deploy" satırı (`2d1bd64`) yalnızca `git push` ile, Coolify'a dokunulmadan canlıya çıktı (push 11:05:01 → canlıda 11:05:57, yaklaşık **1 dakika**; Docker katman önbelleği sayesinde ilk deploy'dan hızlı).
 * Coolify **rolling update** yapar: yeni konteyner ayağa kalkmadan eskisi kapatılmaz; veritabanı volume'da olduğu için deploy'lar veriyi silmez.
+
+#### CI (GitHub Actions) · Healthcheck · Yedekleme
+```text
+git push ─┬─▶ GitHub Actions (CI): php -l  →  Docker imajı (APP_ENV=production, boş DB)  →  100 uçtan uca test
+          └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
+```
+* **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
+  * `security.sh` (49): yetki kontrolleri, demo parolaları, brute-force kilidi, CSRF, çerez ve başlıklar
+  * `ux.sh` (34): başvuru kuralları (mükerrer `409`, geri çekip yeniden gönderme), aday listesi gizliliği, taslak ilanlar, ana sayfa, filtreler
+  * `ops.sh` (17): healthcheck, yedek alma/indirme ve yedeklerin web'den erişilemezliği
+
+  Aynı komut yerelde de çalışır: `bash tests/e2e/run.sh`.
+* **Healthcheck:** `GET /api/health` artık yalnızca "çalışıyorum" demiyor; veritabanına `SELECT 1` gönderir ve `data/` klasörünün yazılabilir olduğunu kontrol eder, sorun varsa `503` döner. Dockerfile'daki `HEALTHCHECK` her 30 saniyede bir bunu çağırır. Coolify yeni sürümü ancak *healthy* olduğunda trafiğe alır: deploy sırasındaki kısa `502`'ler biter ve bozuk bir sürüm canlıya çıkmaz.
+* **Yedekleme** ([`BackupService`](./src/Services/BackupService.php)): Bütün veri tek bir SQLite dosyasında olduğu için `VACUUM INTO` ile çalışan sistemden tutarlı kopyalar alınır (`data/backups/`):
+  * **pre-deploy:** Her deploy'da migrasyonlardan önce otomatik alınır (son 7 saklanır).
+  * **daily:** Coolify *Scheduled Task* ile her gün `php bin/backup-db.php daily` çalışır (son 14 saklanır).
+  * **manual:** Admin paneli → **💾 Yedekler** sekmesinden alınır (son 10 saklanır). Yedek buradan indirilip sunucu dışında saklanabilir.
+  * Yedekler web'den erişilemez; indirme yalnızca admin oturumuyla yapılır.
 
 ### 5. Canlıya Hazırlık İçin Yapılan Düzeltmeler (`e4ac804`)
 Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzeltilen sorunlar:

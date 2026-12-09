@@ -1,0 +1,51 @@
+#!/bin/bash
+# Kullanıcı deneyimi ve iş kuralı testleri (dış geri bildirim A grubu, ddd.md 9.3)
+source "$(dirname "$0")/lib.sh"
+D=$WORK_DIR; rm -f $D/u1 $D/u2
+J='Content-Type: application/json'
+curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d '{"name":"Ogrenci Test","email":"ogr.test@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2026,"department":"Iktisat","role":"student"}'
+curl -s -o /dev/null -c $D/u1 -X POST $B/api/auth/login -H "$J" -d '{"email":"ogr.test@example.com","password":"Guvenli2026!x"}'
+echo "== apply / duplicate / resubmit"
+ok "apply with bad CV url -> 422" "$(code -b $D/u1 -X POST $B/api/jobs/2/applications -H "$J" -d '{"cover_letter":"x","resume_url":"javascript:alert(1)"}')" 422
+R=$(curl -s -b $D/u1 -X POST $B/api/jobs/2/applications -H "$J" -d '{"cover_letter":"Merhaba, ilgileniyorum","resume_url":"https://example.com/cv.pdf","portfolio_url":"https://github.com/x"}')
+ok "first apply -> stores resume_url" "$(echo "$R" | grep -c 'example.com\\\?/cv.pdf')" 1
+ok "duplicate apply -> 409 (was 500)" "$(code -b $D/u1 -X POST $B/api/jobs/2/applications -H "$J" -d '{"cover_letter":"tekrar"}')" 409
+APPID=$(echo "$R" | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*$')
+echo "== job detail privacy"
+ok "guest page hides applicant email" "$(curl -s $B/jobs/2 | grep -c 'ogr.test@example.com')" 0
+ok "guest page hides cover letter" "$(curl -s $B/jobs/2 | grep -c 'ilgileniyorum')" 0
+P=$(curl -s -b $D/u1 $B/jobs/2)
+ok "applicant sees 'Bu ilana başvurdunuz'" "$(echo "$P" | grep -c 'Bu ilana başvurdunuz')" 1
+ok "applicant sees no apply form" "$(echo "$P" | grep -c 'action="/jobs/2/apply"')" 0
+ok "applicant does not see other applicants list" "$(echo "$P" | grep -c 'applications-card"')" 0
+echo "== web duplicate apply -> redirect with info (no 500)"
+T=$(tok $D/u1 /my-applications)
+H=$(curl -s -D - -o /dev/null -b $D/u1 -c $D/u1 -X POST $B/jobs/2/apply --data-urlencode "_csrf=$T" -d cover_letter=tekrar)
+ok "web duplicate -> 302" "$(echo "$H" | head -1 | grep -o '30[0-9]')" 302
+ok "flash shown after redirect" "$(curl -s -b $D/u1 -c $D/u1 $B/jobs/2 | grep -c 'zaten başvurdunuz')" 1
+ok "flash shown only once" "$(curl -s -b $D/u1 $B/jobs/2 | grep -c 'zaten başvurdunuz')" 0
+echo "== withdraw then resubmit"
+T=$(curl -s -b $D/u1 $B/my-applications | grep -o 'name="_csrf" value="[a-f0-9]*"' | head -1 | sed 's/.*value="//;s/"//')
+curl -s -o /dev/null -b $D/u1 -X POST $B/my-applications/$APPID/withdraw --data-urlencode "_csrf=$T"
+ok "after withdraw: form offered again" "$(curl -s -b $D/u1 $B/jobs/2 | grep -c 'yeniden gönderebilirsiniz')" 1
+ok "resubmit after withdraw -> 201" "$(code -b $D/u1 -X POST $B/api/jobs/2/applications -H "$J" -d '{"cover_letter":"yeniden"}')" 201
+echo "== drafts hidden"
+db_exec "UPDATE job_postings SET status='draft' WHERE id=5"
+ok "guest /jobs?status=draft shows no draft" "$(curl -s "$B/jobs?status=draft" | grep -c 'href="/jobs/5"')" 0
+ok "guest API list excludes draft" "$(curl -s "$B/api/jobs?status=draft" | grep -c '"status": *"draft"')" 0
+ok "guest draft detail -> 404" "$(code $B/jobs/5)" 404
+ok "guest API draft detail -> 404" "$(code $B/api/jobs/5)" 404
+ok "missing job -> 404 page" "$(code $B/jobs/99999)" 404
+echo "== home"
+ok "guest hero has Kayıt Ol" "$(curl -s $B/ | grep -c 'Hemen Kayıt Ol')" 1
+HM=$(curl -s -b $D/u1 $B/)
+ok "member hero has Panelime Git" "$(echo "$HM" | grep -c 'Panelime Git')" 1
+ok "member hero no Kayıt Ol" "$(echo "$HM" | grep -c 'Hemen Kayıt Ol')" 0
+ok "student has no 'Yeni İlan Yayınla'" "$(echo "$HM" | grep -c 'Yeni İlan Yayınla')" 0
+ok "latest jobs showcase (3 cards)" "$(curl -s $B/ | grep -c 'class="latest-job-card"')" 3
+ok "draft not in showcase" "$(curl -s $B/ | grep -c 'href="/jobs/5" class="latest-job-card"')" 0
+echo "== chips + footer"
+ok "chips rendered" "$(curl -s $B/jobs | grep -c 'class="quick-chip')" 7
+ok "Staj chip active when filtered" "$(curl -s "$B/jobs?type=Staj" | grep -c 'quick-chip active')" 1
+for p in / /jobs /users /about /login /register /forgot-password /jobs/2; do ok "shared footer on $p" "$(curl -s $B$p | grep -c 'class="site-footer"')" 1; done
+summary

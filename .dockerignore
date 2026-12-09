@@ -12,8 +12,10 @@ data/cache/
 logs/*
 !logs/.gitkeep
 
-# Geliştirme dosyaları
+# Geliştirme dosyaları (testler ve CI imaja girmez)
 .git
+.github/
+tests/
 .gitignore
 .DS_Store
 .vscode/

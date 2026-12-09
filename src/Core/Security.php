@@ -48,6 +48,11 @@ class Security
             return;
         }
 
+        // Healthcheck her 30 saniyede bir çağrılır; gereksiz oturum dosyası oluşturmasın
+        if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/api/health') {
+            return;
+        }
+
         ini_set('session.use_strict_mode', '1');   // Uydurma oturum kimliklerini reddet
         ini_set('session.use_only_cookies', '1');  // Oturum kimliği URL'de taşınmaz
         ini_set('session.cookie_httponly', '1');   // JavaScript çereze erişemez (XSS ile çalınamaz)

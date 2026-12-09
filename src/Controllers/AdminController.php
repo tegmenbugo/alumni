@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\JobPosting;
 use App\Models\JobApplication;
 use App\Services\MailtrapService;
+use App\Services\BackupService;
 
 /**
  * AdminController (Sistem Yönetim Paneli - Hafta 09 Görev 5)
@@ -72,6 +73,7 @@ class AdminController
             'errorLogs'    => $errorLogs,
             'mailStatus'   => $mailStatus,
             'mailLogs'     => $mailLogs,
+            'backups'      => BackupService::list(),
             'flashSuccess' => $flashSuccess,
             'flashError'   => $flashError,
         ]);
@@ -164,6 +166,46 @@ class AdminController
         }
 
         header('Location: /admin#mail-tab');
+        exit;
+    }
+
+    /**
+     * POST /admin/backups - Elle veritabanı yedeği al (Hafta 13)
+     */
+    public function createBackup(): void
+    {
+        AuthMiddleware::requireRole(['admin'], false);
+        AuthMiddleware::startSession();
+
+        $result = BackupService::create('manual');
+        $_SESSION[$result['success'] ? 'admin_flash_success' : 'admin_flash_error'] = '💾 ' . $result['message'];
+
+        header('Location: /admin#backups-tab');
+        exit;
+    }
+
+    /**
+     * GET /admin/backups/{name} - Yedeği indir (sunucu dışında saklamak için)
+     * Dosya adı BackupService deseniyle doğrulanır; data/ klasörüne başka yoldan erişilemez.
+     */
+    public function downloadBackup(string $name): void
+    {
+        AuthMiddleware::requireRole(['admin'], false);
+
+        $path = BackupService::pathFor($name);
+        if ($path === null) {
+            AuthMiddleware::startSession();
+            $_SESSION['admin_flash_error'] = '⚠️ Yedek dosyası bulunamadı.';
+            header('Location: /admin#backups-tab');
+            exit;
+        }
+
+        header('Content-Type: application/vnd.sqlite3');
+        header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+        header('Content-Length: ' . filesize($path));
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
         exit;
     }
 

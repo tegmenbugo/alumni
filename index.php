@@ -102,6 +102,8 @@ $router->post('/admin/jobs/{id}/status',         [AdminController::class, 'updat
 $router->post('/admin/jobs/{id}/delete',         [AdminController::class, 'deleteJob']);
 $router->post('/admin/applications/{id}/status', [AdminController::class, 'updateApplicationStatus']);
 $router->post('/admin/mail/test',                [AdminController::class, 'sendTestMail']);
+$router->post('/admin/backups',                  [AdminController::class, 'createBackup']);
+$router->get('/admin/backups/{name}',            [AdminController::class, 'downloadBackup']);
 
 // -------------------------------------------------------------
 // KULLANICIYA ÖZEL SAYFALAR (Hafta 09 - Görev 7: User-Specific Pages)

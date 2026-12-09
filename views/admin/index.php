@@ -163,6 +163,11 @@
                     📧 Mailtrap (Out Service)
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-semibold" id="backups-tab" data-bs-toggle="pill" data-bs-target="#backups-pane" type="button" role="tab">
+                    💾 Yedekler (<?= count($backups ?? []) ?>)
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="adminTabsContent">
@@ -372,6 +377,48 @@
                             <div class="text-success">✅ Henüz kaydedilmiş 4xx/5xx hata kaydı bulunmuyor.</div>
                         <?php endif; ?>
                     </div>
+                </div>
+            </div>
+
+            <!-- 6. VERİTABANI YEDEKLERİ (Hafta 13 - Canlı Ortam Sağlamlığı) -->
+            <div class="tab-pane fade" id="backups-pane" role="tabpanel">
+                <div class="card card-custom p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">💾 Veritabanı Yedekleri (<code>data/backups</code>)</h5>
+                            <small class="text-muted d-block">
+                                Her deploy'da migrasyonlardan önce otomatik (<strong>pre-deploy</strong>), Coolify zamanlanmış göreviyle günlük (<strong>daily</strong>) veya buradan elle (<strong>manual</strong>) alınır.
+                                Saklama: günlük 14 · deploy öncesi 7 · elle 10.
+                            </small>
+                            <small class="text-danger d-block mt-1">🔒 Yedekler e-postalar ve parola özetleri içerir; indirdiğiniz dosyayı güvenli bir yerde saklayın.</small>
+                        </div>
+                        <form action="/admin/backups" method="POST"><?= \App\Core\Security::csrfField() ?>
+                            <button type="submit" class="btn btn-primary btn-sm fw-semibold" data-loading-text="⏳ Yedek alınıyor...">💾 Şimdi Yedek Al</button>
+                        </form>
+                    </div>
+                    <?php if (!empty($backups)): ?>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light small text-muted">
+                                    <tr><th>Dosya</th><th>Tür</th><th>Tarih</th><th class="text-end">Boyut</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($backups as $b): ?>
+                                        <?php $bClass = ['daily' => 'bg-success-subtle text-success', 'pre-deploy' => 'bg-primary-subtle text-primary'][$b['label']] ?? 'bg-secondary-subtle text-secondary'; ?>
+                                        <tr>
+                                            <td><code class="small"><?= htmlspecialchars($b['name']) ?></code></td>
+                                            <td><span class="badge <?= $bClass ?>"><?= htmlspecialchars($b['label']) ?></span></td>
+                                            <td class="small text-muted text-nowrap"><?= htmlspecialchars(date('d.m.Y H:i', strtotime($b['created_at']))) ?></td>
+                                            <td class="small text-end text-nowrap"><?= number_format($b['size'] / 1024, 1, ',', '.') ?> KB</td>
+                                            <td class="text-end"><a href="/admin/backups/<?= rawurlencode($b['name']) ?>" class="btn btn-outline-secondary btn-sm">⬇️ İndir</a></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted small mb-0">Henüz yedek yok. İlk yedeği "Şimdi Yedek Al" ile oluşturabilirsiniz.</p>
+                    <?php endif; ?>
                 </div>
             </div>
 
