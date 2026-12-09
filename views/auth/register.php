@@ -86,7 +86,7 @@
     <main class="container auth-wrapper">
         <div class="row g-4 align-items-stretch">
             <!-- Sol Panel: Marka & Rol Yetkilendirme Bilgilendirmesi (ddd.md Bölüm 8) -->
-            <div class="col-lg-5">
+            <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel d-flex flex-column justify-content-between">
                     <div>
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3">
@@ -127,7 +127,7 @@
             </div>
 
             <!-- Sağ Panel: Kayıt Formu / Başarı Ekranı -->
-            <div class="col-lg-7">
+            <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel h-100">
                     <?php if (!empty($registeredUser)): ?>
                         <!-- Kayıt Başarılı Durumu -->

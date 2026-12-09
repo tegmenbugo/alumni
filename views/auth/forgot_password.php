@@ -61,7 +61,7 @@
     <main class="container auth-wrapper">
         <div class="row g-4 align-items-stretch">
             <!-- Sol Panel: Akış Bilgisi -->
-            <div class="col-lg-5">
+            <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
                         📧 Mailtrap Out Service
@@ -78,7 +78,7 @@
             </div>
 
             <!-- Sağ Panel: Form -->
-            <div class="col-lg-7">
+            <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
                         <h2 class="h4 fw-bold mb-1">🔐 Şifremi Unuttum</h2>

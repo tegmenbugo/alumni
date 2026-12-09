@@ -55,6 +55,20 @@
             font-size: 1.1rem;
             border: 2px solid #bfdbfe;
         }
+        /* Hafta 13 - Mobil: tablo telefonda kart listesine dönüşür */
+        @media (max-width: 767.98px) {
+            .users-table thead { display: none; }
+            .users-table, .users-table tbody, .users-table tr, .users-table td { display: block; width: 100%; }
+            .users-table tr { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; }
+            .users-table td { border: 0; padding: 4px 0 !important; text-align: left !important; }
+            .users-table td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+            .users-table td[data-label]::before { content: attr(data-label); font-size: 0.75rem; font-weight: 600; color: #64748b; white-space: nowrap; }
+            .users-table td.users-identity { padding-bottom: 8px !important; }
+            .users-table td.users-actions { padding-top: 10px !important; }
+            .users-table td.users-actions .btn-group { width: 100%; }
+            .users-table td.users-actions .btn-group .btn:first-child { flex: 1; }
+            .users-table td.users-empty { text-align: center !important; }
+        }
     </style>
 </head>
 <body>
@@ -132,7 +146,7 @@
         <!-- Mezunlar Tablo / Kart Listesi -->
         <div class="card card-custom overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 users-table">
                     <thead class="table-light">
                         <tr class="small text-secondary text-uppercase tracking-wider">
                             <th class="ps-4">Mezun</th>
@@ -147,7 +161,7 @@
                         <?php if (!empty($users)): ?>
                             <?php foreach ($users as $user): ?>
                                 <tr>
-                                    <td class="ps-4">
+                                    <td class="ps-4 users-identity">
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="avatar-circle">
                                                 <?= mb_strtoupper(mb_substr($user['name'], 0, 1)) ?>
@@ -162,12 +176,12 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Bölüm">
                                         <span class="small fw-semibold text-secondary">
                                             <?= htmlspecialchars($user['department'] ?? 'YBS') ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Şirket / Kurum">
                                         <?php if (!empty($user['company'])): ?>
                                             <span class="badge bg-light text-dark border">
                                                 🏢 <?= htmlspecialchars($user['company']) ?>
@@ -176,12 +190,12 @@
                                             <span class="text-muted small">—</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Mezuniyet Yılı">
                                         <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1">
                                             🎓 <?= htmlspecialchars((string)($user['graduationYear'] ?? '-')) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Rol & Durum">
                                         <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">
                                             <?= htmlspecialchars($user['role'] ?? 'alumnus') ?>
                                         </span>
@@ -189,7 +203,7 @@
                                             ● <?= htmlspecialchars($user['status'] ?? 'active') ?>
                                         </span>
                                     </td>
-                                    <td class="text-end pe-4">
+                                    <td class="text-end pe-4 users-actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="/users/<?= $user['id'] ?>" class="btn btn-outline-primary" title="Profili Gör">
                                                 👁️ Profil
@@ -203,7 +217,7 @@
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
+                                <td colspan="6" class="text-center py-5 text-muted users-empty">
                                     <div class="fs-1 mb-2">🔍</div>
                                     <h6>Kriterlere uygun mezun bulunamadı.</h6>
                                     <p class="small mb-3">Arama filtrenizi temizleyebilir veya yeni mezun ekleyebilirsiniz.</p>

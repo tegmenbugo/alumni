@@ -106,6 +106,10 @@
             padding: 40px 0;
             color: #64748b;
         }
+        @media (max-width: 575.98px) {
+            .hero-actions .btn { width: 100%; }
+            .hero-section { padding: 56px 0 80px; }
+        }
     </style>
 </head>
 <body>
@@ -132,7 +136,7 @@
                         Kariyer yolculuğunu paylaş, mezunlar ağına katıl, staj ve iş fırsatlarını keşfet. 
                         Öğrenciler ile sektör profesyonelleri arasındaki en güçlü köprü.
                     </p>
-                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <div class="d-flex justify-content-center gap-3 flex-wrap hero-actions">
                         <a href="/register" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
                             📝 Hemen Kayıt Ol
                         </a>
