@@ -446,7 +446,14 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 | `ayse.yilmaz@alumni.iu.edu.tr` | `student` | İlanlara başvurma (`/my-applications`), ilan açmada `403 Forbidden` |
 | `dr.aydin@iu.edu.tr` | `faculty` | Akademik ilan açma (`/my-jobs`) ve aday yönetimi |
 
-> 🔒 **Canlı sistemde demo girişi kapalıdır (Hafta 13 güvenlik denetimi):** Bu hesapların veritabanında parolası yoktur ve demo parolası yalnızca yerelde kabul edilir. Canlıda demo kartları gösterilmez; bu hesaplar ancak "Şifremi unuttum" akışıyla parola belirlenerek kullanılabilir ([ddd.md Bölüm 9.7](./ddd.md#login-throttle-rules)).
+> 🔒 **Canlı sistemde herkese açık demo parolası yoktur (Hafta 13 güvenlik denetimi):** Yukarıdaki parola yalnızca yerelde geçerlidir ve canlıda demo kartları gösterilmez. Canlıdaki demo hesapların parolaları sunucuda rastgele üretilir ve **değerlendirme için ders yürütücüsüne özel olarak iletilir**:
+>
+> ```bash
+> # Coolify → Alumni uygulaması → Terminal (uygulama konteyneri içinde)
+> php bin/set-demo-passwords.php
+> ```
+>
+> Komut parolaları yalnızca bir kez ekrana yazar, hiçbir dosyaya kaydetmez ve admin hesabına dokunmaz ([ddd.md Bölüm 9.8](./ddd.md#login-throttle-rules)).
 >
 > 🔒 **Admin hesabı (`bugrakaratas@alumni.iu.edu.tr`) demo listesinde değildir (Hafta 13):** Canlı sistem herkese açık olduğundan admin parolası şifre sıfırlama akışıyla değiştirilmiştir; demo parolası admin için geçersizdir ve giriş sayfasındaki admin kartı kaldırılmıştır.
 
@@ -636,6 +643,7 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * **Brute-force koruması:** Bir e-posta için 15 dakikada 5 hatalı denemeden sonra giriş 15 dakika kilitlenir (`429`).
   * **CSRF koruması:** Tüm formlar (20 adet) gizli token taşır; API'ye başka sitelerden yapılan tarayıcı istekleri reddedilir.
   * Oturum çerezi `HttpOnly`, `SameSite=Lax` ve HTTPS'te `Secure`; `nosniff`, `X-Frame-Options` ve HSTS güvenlik başlıkları eklendi.
+  * **Dosya erişimi beyaz listeye alındı:** Önceden canlı veritabanı dosyası (`/data/alumni.sqlite`), loglar ve `.example.env` indirilebiliyor, `migrate.php` ve `seed.php` web'den çalıştırılabiliyordu. Artık yalnızca `/assets` ve favicon doğrudan sunuluyor; betikler yalnızca komut satırından çalışıyor.
   * Docker'da `APP_ENV=production` ve boş veritabanıyla 49 adımlık uçtan uca güvenlik testiyle doğrulandı.
 * **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
 * **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.

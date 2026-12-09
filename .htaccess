@@ -6,10 +6,22 @@
     # (Docker / Coolify / canlı sunucu: http://alan-adi/) hem de alt klasörde (http://localhost/Alumni/)
     # çalışır. Eski "RewriteBase /Alumni/" ayarı Docker'da sonsuz yönlendirme döngüsüne yol açıyordu.
 
-    # Eğer istek var olan gerçek bir dosya veya dizin değilse
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
+    # Hafta 13 güvenlik (beyaz liste): Yalnızca herkese açık statik dosyalar doğrudan sunulur.
+    # Eskiden "var olan her dosya" doğrudan sunuluyordu; bu yüzden data/alumni.sqlite (tüm veritabanı),
+    # logs/*, .example.env, migrate.php ve seed.php web'den indirilebiliyor veya çalıştırılabiliyordu.
+    RewriteRule ^assets/ - [L]
+    RewriteRule ^favicon\.ico$ - [L]
+    RewriteRule ^index\.php$ - [L]
 
-    # Tüm istekleri index.php'ye yönlendir
-    RewriteRule ^(.*)$ index.php [QSA,L]
+    # Geri kalan HER istek (var olan dosyalar dahil) front controller'a gider;
+    # tanımlı rota yoksa uygulamanın 404 sayfası gösterilir.
+    RewriteRule ^ index.php [QSA,L]
 </IfModule>
+
+# İkinci savunma hattı: mod_rewrite çalışmasa bile hassas dosyalar asla sunulmaz.
+<FilesMatch "(\.(sqlite|sqlite3|db|log|logs|env|sql|sh|md|json|yml|yaml|lock|dist)|^Dockerfile|^migrate\.php|^seed\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Dizin içeriklerini listeleme
+Options -Indexes

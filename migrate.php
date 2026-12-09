@@ -8,6 +8,13 @@
  *   php migrate.php --status  -> Migrasyon durumunu listeler
  */
 
+// Hafta 13 güvenlik: Bu betik yalnızca komut satırından çalışır (web'den erişilirse 404).
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+
 // Autoloader
 spl_autoload_register(function ($class) {
     $prefix = 'App\\';

@@ -7,6 +7,13 @@
  *   php seed.php
  */
 
+// Hafta 13 güvenlik: Bu betik yalnızca komut satırından çalışır (web'den erişilirse 404).
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+
 spl_autoload_register(function ($class) {
     // App\...
     if (str_starts_with($class, 'App\\')) {

@@ -864,6 +864,8 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 2. **CSRF (Web Formları):** Durum değiştiren her form (`POST`) oturuma özel, 64 karakterlik gizli `_csrf` alanı taşır ve `hash_equals` ile doğrulanır. Token yoksa veya eşleşmiyorsa istek işlenmez, `403` sayfası gösterilir. (`419 Page Expired` kullanılmaz; Apache bu kodu `500`'e çevirir.)
 3. **CSRF (API):** JSON uç noktalarında (`/api/*`) tarayıcının gönderdiği `Origin` başlığı sitenin kendi adresi değilse istek `403` ile reddedilir. Postman ve curl `Origin` göndermediği için etkilenmez.
 4. **Güvenlik Başlıkları:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` (clickjacking koruması), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (kamera, mikrofon, konum kapalı), HTTPS'te `Strict-Transport-Security`; `X-Powered-By` kaldırılır.
+5. **Dosya Erişimi (Beyaz Liste):** `.htaccess` yalnızca `/assets/*` ve `/favicon.ico` dosyalarını doğrudan sunar; diğer her istek `index.php`'ye gider. Ek olarak `.sqlite`, `.log(s)`, `.env`, `.sql`, `.sh`, `.md`, `.json`, `.yml`, `Dockerfile`, `migrate.php` ve `seed.php` dosyaları `FilesMatch` ile her durumda reddedilir (`403`). `migrate.php`, `seed.php` ve `bin/*.php` ayrıca yalnızca komut satırından çalışır. (Önceden "var olan her dosya" sunulduğundan canlı veritabanı dosyası `data/alumni.sqlite` indirilebiliyordu.)
+6. **Demo Hesap Parolaları:** Canlıdaki demo hesapların (alumnus / student / faculty) parolaları sunucuda `php bin/set-demo-passwords.php` ile rastgele üretilir (16 karakter, ~92 bit), yalnızca bir kez terminale yazdırılır ve ders yürütücüsüne özel iletilir. Komut admin hesabına dokunmaz; tekrar çalıştırmak eski parolaları geçersiz kılar.
 
 ---
 
