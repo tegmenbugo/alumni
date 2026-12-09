@@ -208,7 +208,7 @@
                                             <div class="text-muted"><?= htmlspecialchars($u['company'] ?? '—') ?> (<?= htmlspecialchars((string)($u['graduationYear'] ?? '—')) ?>)</div>
                                         </td>
                                         <td>
-                                            <form action="/admin/users/<?= (int)$u['id'] ?>/role" method="POST" class="d-flex gap-2 align-items-center flex-wrap">
+                                            <form action="/admin/users/<?= (int)$u['id'] ?>/role" method="POST" class="d-flex gap-2 align-items-center flex-wrap"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="role" class="form-select form-select-sm" style="width: 130px;">
                                                     <option value="student" <?= ($u['role'] === 'student') ? 'selected' : '' ?>>📚 student</option>
                                                     <option value="alumnus" <?= ($u['role'] === 'alumnus') ? 'selected' : '' ?>>🎓 alumnus</option>
@@ -227,7 +227,7 @@
                                             <div class="d-inline-flex gap-1">
                                                 <a href="/users/<?= (int)$u['id'] ?>/edit" class="btn btn-sm btn-outline-secondary" title="Detaylı Düzenle">✏️</a>
                                                 <?php if (!$isSelf): ?>
-                                                    <form action="/admin/users/<?= (int)$u['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu kullanıcıyı kalıcı olarak silmek istediğinize emin misiniz?');">
+                                                    <form action="/admin/users/<?= (int)$u['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu kullanıcıyı kalıcı olarak silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
                                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">🗑️</button>
                                                     </form>
                                                 <?php endif; ?>
@@ -277,7 +277,7 @@
                                             <div class="text-muted"><?= htmlspecialchars($j['employment_type'] ?? '—') ?> · <?= htmlspecialchars($j['workplace_type'] ?? '—') ?></div>
                                         </td>
                                         <td>
-                                            <form action="/admin/jobs/<?= (int)$j['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center">
+                                            <form action="/admin/jobs/<?= (int)$j['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="status" class="form-select form-select-sm" style="width: 135px;">
                                                     <option value="active" <?= (($j['status'] ?? '') === 'active') ? 'selected' : '' ?>>🟢 active</option>
                                                     <option value="closed" <?= (($j['status'] ?? '') === 'closed') ? 'selected' : '' ?>>🔴 closed</option>
@@ -288,7 +288,7 @@
                                             </form>
                                         </td>
                                         <td class="text-end pe-3">
-                                            <form action="/admin/jobs/<?= (int)$j['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?');">
+                                            <form action="/admin/jobs/<?= (int)$j['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Sil</button>
                                             </form>
                                         </td>
@@ -333,7 +333,7 @@
                                         </td>
                                         <td class="small text-muted"><?= htmlspecialchars($app['applied_at'] ?? '—') ?></td>
                                         <td>
-                                            <form action="/admin/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center">
+                                            <form action="/admin/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="status" class="form-select form-select-sm" style="width: 150px;">
                                                     <?php foreach (['applied', 'reviewing', 'interview', 'accepted', 'rejected', 'withdrawn'] as $st): ?>
                                                         <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= $st ?></option>
@@ -422,7 +422,7 @@
                         <div class="card card-custom p-4 mb-4">
                             <h5 class="fw-bold mb-1">🚀 Mailtrap Test E-Postası Gönder</h5>
                             <p class="text-muted small mb-3"><code>MailtrapService::sendTestEmail()</code> metodunu canlı olarak tetikleyin.</p>
-                            <form action="/admin/mail/test" method="POST" class="row g-3">
+                            <form action="/admin/mail/test" method="POST" class="row g-3"><?= \App\Core\Security::csrfField() ?>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Alıcı E-Posta *</label>
                                     <input type="email" name="to_email" class="form-control" required value="<?= htmlspecialchars($adminUser['email'] ?? 'bugrakaratas@alumni.iu.edu.tr') ?>">
@@ -463,7 +463,7 @@
     <div class="modal fade" id="adminAddUserModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg rounded-4">
-                <form action="/admin/users" method="POST">
+                <form action="/admin/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
                         <h5 class="modal-title fw-bold">➕ Rol Atamalı Yeni Kullanıcı Ekle</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>

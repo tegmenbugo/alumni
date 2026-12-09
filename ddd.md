@@ -309,6 +309,16 @@ Mezunların, partner şirketlerin veya kurum temsilcilerinin açtığı iş/staj
 | `requested_ip` | `VARCHAR(45)` | NULL | `NULL` | Talebin geldiği IP (IPv4/IPv6, denetim amaçlı) |
 | `created_at` | `DATETIME` | NOT NULL | `CURRENT_TIMESTAMP` | Talep zamanı (istek sınırlama hesabında kullanılır) |
 
+### 4.9. `login_attempts` Tablosu (Başarısız Giriş Denemeleri - Hafta 13)
+Parola tahmini (brute-force) saldırılarına karşı başarısız giriş denemelerini tutar. `users` tablosuyla yabancı anahtar ilişkisi yoktur; kayıtlı olmayan e-postalar için de deneme sayılır (böylece bir e-postanın kayıtlı olup olmadığı anlaşılamaz). Migrasyon: `014_create_login_attempts_table.sql`. Kurallar: [Bölüm 9.7](#login-throttle-rules).
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Deneme ID |
+| `email` | `VARCHAR(255)` | NOT NULL, INDEX (`email`, `attempted_at`) | - | Denenen e-posta (küçük harfe çevrilmiş). **Parola asla saklanmaz.** |
+| `ip_address` | `VARCHAR(45)` | NOT NULL, INDEX (`ip_address`, `attempted_at`) | - | İstemci IP'si (Traefik arkasında `X-Forwarded-For` başlığının vekilin eklediği son değeri) |
+| `attempted_at` | `DATETIME` | NOT NULL | - | Deneme zamanı. 1 günden eski kayıtlar otomatik temizlenir. |
+
 ---
 
 ## 💻 5. Veri Tanımlama Dili (DDL - Data Definition Language)
@@ -660,7 +670,8 @@ Sistemdeki hangi kullanıcının/rolün hangi özelliğe erişebileceğini tanı
 | **Giriş Yapma & Çıkış Yapma** (`GET/POST /login`, `GET/POST /logout`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`) | ✅ *(Login)* | ✅ | ✅ | ✅ | ✅ | Bcrypt (`password_verify`) ile kimlik doğrulama ve session yenileme (`session_regenerate_id`); `suspended`/`pending` hesaplar engellenir (`403`). |
 | **Şifremi Unuttum & Şifre Sıfırlama** (`GET/POST /forgot-password`, `GET/POST /reset-password`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`) | ✅ | ✅ | ✅ | ✅ | ✅ | Herkese açık; yetki, e-postaya gönderilen tek kullanımlık token'ın sahipliğiyle kanıtlanır. `suspended` hesaplara e-posta gönderilmez ve parolaları değiştirilemez (`403`). Kurallar: [Bölüm 9.6](#password-reset-rules). |
 | **Swagger API Dokümantasyonu** (`GET /api/swagger`, `/api/openapi.json`) | ✅ | ✅ | ✅ | ✅ | ✅ | Geliştirici ve akademik denetim için herkese açık. |
-| **Mezun Rehberini Görüntüleme** (`GET /users`, `GET /api/users`) | ⚠️ Kısıtlı | ✅ | ✅ | ✅ | ✅ | `guest` yalnızca temel liste özetini görür (kişisel e-posta/iletişim gizli); giriş yapan tüm roller tam rehberi görür. |
+| **Mezun Rehberini Görüntüleme** (`GET /users`, `GET /api/users`) | ⚠️ Kısıtlı | ✅ | ✅ | ✅ | ✅ | `guest` yalnızca temel liste özetini görür: e-posta adresleri hem HTML'de hem JSON yanıtında gizlenir ve `?q=` araması e-posta alanında yapılmaz (bir adresin kayıtlı olup olmadığı öğrenilemez). Giriş yapan tüm roller tam rehberi görür. |
+| **API'den Kullanıcı Oluşturma** (`POST /api/users`) | ❌ `401` | ❌ `403` | ❌ `403` | ❌ `403` | ✅ | Ziyaretçiler `POST /api/auth/register` ile kayıt olur; doğrudan kullanıcı oluşturma yalnızca `admin`. (Hafta 13 güvenlik denetimiyle zorunlu hale getirildi.) |
 | **Mezun Profili Görüntüleme** (`GET /users/{id}`, `GET /api/users/{id}`) | ❌ `401` | ✅ | ✅ | ✅ | ✅ | Detaylı mezun profili görmek için oturum açmak zorunludur. |
 | **Kendi Profilini Düzenleme** (`GET/POST /users/{id}/edit`, `PUT/PATCH /api/users/{id}`) | ❌ `401` | ✅ *(Kendi)* | ✅ *(Kendi)* | ✅ *(Kendi)* | ✅ *(Tümü)* | **Sahiplik Kuralı (Ownership):** Normal roller yalnızca `auth.id === target.id` kaydını düzenleyebilir; aksi halde `403 Forbidden`. |
 | **Kullanıcı Silme & Rol/Statü Değiştirme** (`POST /users/{id}/delete`, `DELETE /api/users/{id}`) | ❌ `401` | ❌ `403` | ❌ `403` | ❌ `403` | ✅ *(Tümü)* | Başka bir kullanıcıyı silmek veya rolünü `admin`/`faculty` yapmak yalnızca `admin` yetkisindedir. |
@@ -671,6 +682,8 @@ Sistemdeki hangi kullanıcının/rolün hangi özelliğe erişebileceğini tanı
 | **Kullanıcıya Özel Çalışma Alanı (`/dashboard`)** (`GET /dashboard`) | ❌ `401` | ✅ | ✅ | ✅ | ✅ | Giriş yapmış kullanıcının rolüne göre kendi profili, kendi ilanları ve kendi başvuruları için kişisel kontrol paneli. |
 | **Kendi Başvurularını Takip / Geri Çekme** (`GET /my-applications`, `POST /my-applications/{id}/withdraw`, `GET /api/users/{id}/applications`) | ❌ `401` | ✅ *(Kendi)* | ✅ *(Kendi)* | ❌ `403` | ✅ *(Tümü / API)* | Kullanıcı yalnızca kendi başvurularını (`applicant_user_id === auth.id`) görebilir ve `withdrawn` durumuna çekebilir. |
 | **İlanlarım & Gelen Başvuruları İnceleme** (`GET /my-jobs`, `POST /my-jobs/{id}/*`, `GET /api/jobs/{id}/applications`, `PATCH /api/applications/{id}`) | ❌ `401` | ❌ `403` | ✅ *(Kendi İlanı)* | ✅ *(Kendi İlanı)* | ✅ *(Tümü)* | İlan durumu yönetimi ve `reviewing`/`interview`/`accepted`/`rejected` güncellemesi yalnızca ilanın sahibine (`posted_by_user_id === auth.id`) veya `admin`'e aittir. |
+| **Tüm Başvuruları Listeleme** (`GET /api/applications`) | ❌ `401` | ❌ `403` | ❌ `403` | ❌ `403` | ✅ | Ön yazılar ve aday iletişim bilgileri içerdiğinden yalnızca `admin`. |
+| **Tek Başvuruyu Görüntüleme** (`GET /api/applications/{id}`) | ❌ `401` | ✅ *(Kendi)* | ✅ *(Kendi / Kendi İlanı)* | ✅ *(Kendi İlanı)* | ✅ *(Tümü)* | Yalnızca başvuran kişi, ilanın sahibi veya `admin`. |
 | **Sistem Yönetimi, Admin Paneli, Migrasyonlar & Loglar** (`GET /admin`, `POST /admin/*`, `GET /api/migrations`, `logs/error.logs`) | ❌ `401` | ❌ `403` | ❌ `403` | ❌ `403` | ✅ | Yalnızca `admin` rolü Yönetici Paneli'ne erişebilir; kullanıcı rolü/durumu değiştirebilir, ilan ve başvuruları modere edebilir, sistem loglarını görür. **Hafta 13:** `GET /api/migrations` ve `GET /api/test-500` canlıda (`APP_ENV=production`) yalnızca `admin`'e açıktır (ziyaretçiye `401`), yerel geliştirmede açık kalır. |
 
 ---
@@ -830,6 +843,27 @@ sequenceDiagram
 9. **Bağlantı Güvenliği (Host Header Injection Koruması):** Sıfırlama bağlantısı istek başlığındaki `Host` değerinden değil, `.env` içindeki `APP_URL` değerinden üretilir.
 10. **Bildirim:** Parola değiştiğinde kullanıcıya *"Parolanız Değiştirildi"* güvenlik e-postası gönderilir.
 
+<a id="login-throttle-rules"></a>
+### 9.7. Giriş Güvenliği (Brute-Force Koruması ve Demo Hesaplar) (Hafta 13)
+
+Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`App\Models\LoginAttempt`, `App\Models\User::authenticate`):
+
+1. **E-posta Kilidi:** Aynı e-posta için 15 dakika içinde **5** başarısız denemeden sonra o e-postayla giriş 15 dakika kilitlenir. Kilit süresince doğru parola da reddedilir.
+2. **IP Kilidi:** Aynı IP adresinden 15 dakika içinde **20** başarısız denemeden sonra o IP'den giriş 15 dakika kilitlenir (farklı e-postaların sırayla denenmesini engeller).
+3. **Hata Kodu:** Kilitliyken web formu ve `POST /api/auth/login` **`429 Too Many Requests`** döner; `Retry-After` başlığı kalan süreyi saniye olarak verir.
+4. **Sıfırlama:** Başarılı girişte o e-postanın deneme geçmişi silinir.
+5. **Parolasız Hesaplar:** Tohum veriden gelen ve `password_hash` değeri boş olan hesaplar yerel geliştirmede demo parolalarıyla (`Alumni2026!`, `Secret123`) açılabilir. **Canlıda (`APP_ENV=production`) bu kolaylık tamamen kapalıdır**; bu hesaplar yalnızca "Şifremi unuttum" akışıyla parola belirleyerek kullanılabilir.
+6. **Demo Kartları:** `/login` sayfasındaki tek tıkla doldurulan demo hesap kartları yalnızca yerel geliştirmede gösterilir.
+
+### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
+
+`App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
+
+1. **Güvenli Oturum Çerezi:** `HttpOnly` (JavaScript okuyamaz), `SameSite=Lax` (başka sitelerden gelen POST isteklerinde gönderilmez), HTTPS'te `Secure`; `session.use_strict_mode` ve `use_only_cookies` açıktır. HTTPS, Traefik'in eklediği `X-Forwarded-Proto` başlığından (yalnızca iç ağdaki vekilden geliyorsa) anlaşılır.
+2. **CSRF (Web Formları):** Durum değiştiren her form (`POST`) oturuma özel, 64 karakterlik gizli `_csrf` alanı taşır ve `hash_equals` ile doğrulanır. Token yoksa veya eşleşmiyorsa istek işlenmez, `403` sayfası gösterilir. (`419 Page Expired` kullanılmaz; Apache bu kodu `500`'e çevirir.)
+3. **CSRF (API):** JSON uç noktalarında (`/api/*`) tarayıcının gönderdiği `Origin` başlığı sitenin kendi adresi değilse istek `403` ile reddedilir. Postman ve curl `Origin` göndermediği için etkilenmez.
+4. **Güvenlik Başlıkları:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` (clickjacking koruması), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (kamera, mikrofon, konum kapalı), HTTPS'te `Strict-Transport-Security`; `X-Powered-By` kaldırılır.
+
 ---
 
 ## ⚙️ 10. Otomatik Migrasyon Motoru ve CLI Koşucu (Migration Engine)
@@ -851,6 +885,7 @@ sequenceDiagram
 | `011_assign_admin_role_to_owner.sql` | (Hafta 09) Proje sahibine (`bugrakaratas@alumni.iu.edu.tr`) `admin` rolü atama ve test rol hesapları | `users` |
 | `012_create_password_resets_table.sql` | (Hafta 12) Şifre sıfırlama token tablosu (SHA-256 `token_hash`, `expires_at`, `used_at`). `PasswordReset::ensureTable()` ile ilk kullanımda otomatik uygulanır; bekleyen `007` tohum veri migrasyonunu tetiklemez. | `password_resets` |
 | `013_seed_demo_job_postings.sql` | (Hafta 13) Canlı tanıtım için 4 örnek aktif ilan (kurgusal şirketler, TRY / USD / EUR maaşlı). İlan sahibi kullanıcı yoksa veya aynı başlıklı ilan varsa eklenmez. | `job_postings` |
+| `014_create_login_attempts_table.sql` | (Hafta 13) Başarısız giriş denemeleri tablosu (brute-force koruması, [Bölüm 9.7](#login-throttle-rules)). `LoginAttempt::ensureTable()` ile ilk kullanımda da otomatik oluşturulur. | `login_attempts` |
 
 ### CLI ve API Üzerinden Çalıştırma:
 ```bash
@@ -900,4 +935,4 @@ Sistemin ilk açılışta zengin ve dinamik mezun verileriyle dolup taşması i�
 * [x] **Hafta 10:** Görünümler ve ön yüz entegrasyonu — Hafta 08 (portal ana sayfası, `brand.md` & `DESIGN.md` ile tüm sayfaların yeniden tasarımı) ve Hafta 09'da (rol tabanlı dinamik menü, kullanıcıya özel sayfalar) işlendi; şema değişikliği yok.
 * [x] **Hafta 11:** Kimlik doğrulama ve yetkilendirme — Hafta 09'da işlendi (kayıt, giriş/çıkış, `AuthMiddleware`, RBAC matrisi Bölüm 8, `010`–`011` migrasyonları).
 * [x] **Hafta 12:** Servis Katmanı ve Dış Servisler — `MailtrapService` (Sandbox API / SMTP / log yedeği), kayıt, başvuru, rol değişikliği ve admin test e-postaları; **Şifre Sıfırlama** (`PasswordResetService`, `password_resets` tablosu, `012_create_password_resets_table.sql`, `/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`); ikinci dış servis olarak **Frankfurter (ECB) döviz kurları** ile maaş çevirisi (`ExchangeRateService`, `/api/exchange-rates`, önbellek ve servis kesintisi yedeği — şema değişikliği yok); Hafta 06'dan bekleyen `008` ve `009` migrasyonları uygulandı (eksik sütunlar nedeniyle ilan yayınlama ve başvuru `500` hatası giderildi).
-* [x] **Hafta 13:** Canlıya alma (DigitalOcean + Coolify). Canlı veritabanı Docker volume'daki SQLite dosyasıdır (`/var/www/html/data/alumni.sqlite`) ve konteyner açılışında `RUN_MIGRATIONS=true` ile tüm migrasyonlar sırayla uygulanır. Sıfırdan kurulum için `008`/`009`'daki `updated_at` sütunları `DEFAULT CURRENT_TIMESTAMP` olmadan eklenir (SQLite kısıtı); değer model tarafından yazılır. Migrasyon motoru `--` yorum satırlarını SQL'i bölmeden önce temizler. `013_seed_demo_job_postings.sql` ile canlıya örnek ilanlar eklendi.
+* [x] **Hafta 13:** Canlıya alma (DigitalOcean + Coolify). Canlı veritabanı Docker volume'daki SQLite dosyasıdır (`/var/www/html/data/alumni.sqlite`) ve konteyner açılışında `RUN_MIGRATIONS=true` ile tüm migrasyonlar sırayla uygulanır. Sıfırdan kurulum için `008`/`009`'daki `updated_at` sütunları `DEFAULT CURRENT_TIMESTAMP` olmadan eklenir (SQLite kısıtı); değer model tarafından yazılır. Migrasyon motoru `--` yorum satırlarını SQL'i bölmeden önce temizler. `013_seed_demo_job_postings.sql` ile canlıya örnek ilanlar eklendi. Canlı ortam güvenlik denetimi: `/api/users` ve `/api/applications` uçlarına yetki kontrolleri, parolasız tohum hesaplara canlıda girişin kapatılması, `014_create_login_attempts_table.sql` ile brute-force koruması, CSRF token'ları ve güvenli oturum çerezi ([Bölüm 9.7](#login-throttle-rules), 9.8).

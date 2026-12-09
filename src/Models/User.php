@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use App\Core\Database;
+use App\Core\Env;
 use PDO;
 
 /**
@@ -73,15 +74,17 @@ class User
     /**
      * İsim, şirket veya bölüme göre arama yapar.
      */
-    public static function search(string $keyword): array
+    public static function search(string $keyword, bool $includeEmail = true): array
     {
         self::ensureAuthColumns();
         $db = self::getDb();
         $term = '%' . trim($keyword) . '%';
+        // Hafta 13 güvenlik: Ziyaretçiler e-posta ile arama yapamaz (bir adresin kayıtlı olup olmadığı öğrenilemez)
+        $emailClause = $includeEmail ? ' OR email LIKE :t' : '';
         $stmt = $db->prepare("
             SELECT id, name, email, graduationYear, department, company, role, status, created_at 
             FROM users 
-            WHERE name LIKE :t OR company LIKE :t OR department LIKE :t OR email LIKE :t
+            WHERE name LIKE :t OR company LIKE :t OR department LIKE :t{$emailClause}
             ORDER BY id ASC
         ");
         $stmt->execute([':t' => $term]);
@@ -433,7 +436,10 @@ class User
         }
 
         // 2. Tohum / Demo Hesaplar İçin Kolaylaştırıcı Geri Dönüş (Alumni2026! veya Secret123)
-        if ($storedHash === '' && ($password === 'Alumni2026!' || $password === 'Secret123')) {
+        // Hafta 13 güvenlik: YALNIZCA yerel geliştirmede çalışır. Canlıda (APP_ENV=production) parolası
+        // olmayan hiçbir hesaba giriş yapılamaz; bu hesaplar "Şifremi unuttum" ile parola belirlemelidir.
+        $isProduction = Env::get('APP_ENV', 'development') === 'production';
+        if (!$isProduction && $storedHash === '' && ($password === 'Alumni2026!' || $password === 'Secret123')) {
             $newHash = password_hash($password, PASSWORD_BCRYPT);
             $upStmt = $db->prepare("UPDATE users SET password_hash = :hash WHERE id = :id");
             $upStmt->execute([':hash' => $newHash, ':id' => (int)$user['id']]);

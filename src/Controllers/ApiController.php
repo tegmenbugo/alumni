@@ -307,6 +307,7 @@ class ApiController
                         'responses' => [
                             '200' => ['description' => 'Giriş başarılı, oturum başlatıldı ve kullanıcı bilgileri döner'],
                             '401' => ['description' => 'Geçersiz e-posta veya parola'],
+                            '429' => ['description' => 'Çok fazla hatalı deneme: e-posta 15 dakika kilitli (Retry-After başlığı)'],
                             '403' => ['description' => 'Hesap askıya alınmış (suspended) veya onay bekliyor (pending)'],
                             '422' => ['description' => 'Eksik kimlik bilgisi']
                         ]
@@ -388,14 +389,14 @@ class ApiController
                 '/api/users' => [
                     'get' => [
                         'tags'      => ['ApiUserController'],
-                        'summary'   => 'Tüm mezunları listele (Read All) - ApiUserController::index',
+                        'summary'   => 'Tüm mezunları listele (Read All) - ApiUserController::index · Ziyaretçiye e-posta adresleri gösterilmez',
                         'responses' => [
                             '200' => ['description' => 'Mezun kullanıcı listesi (JSON)']
                         ]
                     ],
                     'post' => [
                         'tags'        => ['ApiUserController'],
-                        'summary'     => 'Yeni mezun oluştur (Create) - ApiUserController::store',
+                        'summary'     => 'Yeni mezun oluştur (Create) - ApiUserController::store · 🔒 Yalnızca admin (herkes /api/auth/register kullanır)',
                         'requestBody' => [
                             'required' => true,
                             'content'  => [
@@ -416,14 +417,16 @@ class ApiController
                         ],
                         'responses' => [
                             '201' => ['description' => 'Mezun başarıyla oluşturuldu'],
-                            '400' => ['description' => 'Geçersiz istek (name zorunludur)']
+                            '400' => ['description' => 'Geçersiz istek (name zorunludur)'],
+                            '401' => ['description' => 'Oturum gerekli'],
+                            '403' => ['description' => 'Yalnızca admin']
                         ]
                     ]
                 ],
                 '/api/users/{id}' => [
                     'get' => [
                         'tags'       => ['ApiUserController'],
-                        'summary'    => 'ID ile tek mezun getir (Read One) - ApiUserController::show',
+                        'summary'    => 'ID ile tek mezun getir (Read One) - ApiUserController::show · 🔒 Oturum gerekli',
                         'parameters' => [
                             ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]
                         ],
@@ -434,7 +437,7 @@ class ApiController
                     ],
                     'put' => [
                         'tags'       => ['ApiUserController'],
-                        'summary'    => 'Mezunu tamamen güncelle (Full Update) - ApiUserController::update',
+                        'summary'    => 'Mezunu tamamen güncelle (Full Update) - ApiUserController::update · 🔒 Kendi kaydı veya admin',
                         'parameters' => [
                             ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]
                         ],
@@ -463,7 +466,7 @@ class ApiController
                     ],
                     'patch' => [
                         'tags'       => ['ApiUserController'],
-                        'summary'    => 'Mezun alanını kısmen güncelle (Partial Update) - ApiUserController::patch',
+                        'summary'    => 'Mezun alanını kısmen güncelle (Partial Update) - ApiUserController::patch · 🔒 Kendi kaydı veya admin',
                         'parameters' => [
                             ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]
                         ],
@@ -489,7 +492,7 @@ class ApiController
                     ],
                     'delete' => [
                         'tags'       => ['ApiUserController'],
-                        'summary'    => 'Mezunu sil (Delete) - ApiUserController::destroy',
+                        'summary'    => 'Mezunu sil (Delete) - ApiUserController::destroy · 🔒 Yalnızca admin',
                         'parameters' => [
                             ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]
                         ],
@@ -592,7 +595,7 @@ class ApiController
                 '/api/applications' => [
                     'get' => [
                         'tags'      => ['JobApplications'],
-                        'summary'   => 'Tüm başvuruları listele (Doğrudan Rota) - ApiApplicationController::index',
+                        'summary'   => 'Tüm başvuruları listele (Doğrudan Rota) - ApiApplicationController::index · 🔒 Yalnızca admin',
                         'responses' => ['200' => ['description' => 'Başvurular listesi']]
                     ]
                 ],

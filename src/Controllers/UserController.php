@@ -30,7 +30,7 @@ class UserController
     public function index(): void
     {
         $search = trim($_GET['q'] ?? '');
-        $users = !empty($search) ? User::search($search) : User::all();
+        $users = !empty($search) ? User::search($search, \App\Middlewares\AuthMiddleware::isAuthenticated()) : User::all();
         $totalCount = User::count();
 
         View::render('users/index', [

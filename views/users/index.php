@@ -177,7 +177,7 @@
                                                     <?= htmlspecialchars($user['name']) ?>
                                                 </a>
                                                 <div class="small text-muted">
-                                                    <?= htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') ?>
+                                                    <?= \App\Middlewares\AuthMiddleware::isAuthenticated() ? htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') : '🔒 E-posta yalnızca üyelere görünür' ?>
                                                 </div>
                                             </div>
                                         </div>
@@ -242,7 +242,7 @@
     <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg rounded-4">
-                <form action="/users" method="POST">
+                <form action="/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
                         <h5 class="modal-title fw-bold" id="addUserModalLabel">➕ Yeni Mezun Kaydı Ekle</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>

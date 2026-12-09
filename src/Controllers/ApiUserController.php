@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Core\Response;
+use App\Middlewares\AuthMiddleware;
 
 /**
  * ApiUserController (MVC - API Controller Katmanı)
@@ -25,7 +26,16 @@ class ApiUserController
     public function index(): void
     {
         $search = trim($_GET['q'] ?? '');
-        $users = !empty($search) ? User::search($search) : User::all();
+        $users = !empty($search) ? User::search($search, \App\Middlewares\AuthMiddleware::isAuthenticated()) : User::all();
+
+        // ddd.md 8.3 (Hafta 13 güvenlik): Ziyaretçi yalnızca temel listeyi görür, e-posta adresleri gizlenir
+        if (!AuthMiddleware::isAuthenticated()) {
+            $users = array_map(static function (array $u): array {
+                unset($u['email']);
+                return $u;
+            }, $users);
+        }
+
         Response::json($users, 200);
     }
 
@@ -34,6 +44,9 @@ class ApiUserController
      */
     public function show(string $id): void
     {
+        // ddd.md 8.3: Detaylı profil için oturum zorunlu (401)
+        AuthMiddleware::requireAuth(true);
+
         $userId = (int)$id;
         $user = User::find($userId);
 
@@ -49,6 +62,9 @@ class ApiUserController
      */
     public function store(): void
     {
+        // Hafta 13 güvenlik: API'den kullanıcı oluşturma yalnızca admin (herkes /api/auth/register kullanır)
+        AuthMiddleware::requireRole(['admin'], true);
+
         $input = $this->getJsonInput();
 
         if (!$input || empty(trim($input['name'] ?? ''))) {
@@ -74,6 +90,8 @@ class ApiUserController
     public function update(string $id): void
     {
         $userId = (int)$id;
+        // ddd.md 8.3 Sahiplik Kuralı: yalnızca kendi kaydı veya admin
+        AuthMiddleware::requireCanEditUser($userId, true);
         $input = $this->getJsonInput();
 
         if (!$input || empty(trim($input['name'] ?? ''))) {
@@ -95,6 +113,8 @@ class ApiUserController
     public function patch(string $id): void
     {
         $userId = (int)$id;
+        // ddd.md 8.3 Sahiplik Kuralı: yalnızca kendi kaydı veya admin
+        AuthMiddleware::requireCanEditUser($userId, true);
         $input = $this->getJsonInput();
 
         if (!$input) {
@@ -116,6 +136,11 @@ class ApiUserController
     public function destroy(string $id): void
     {
         $userId = (int)$id;
+        // ddd.md 8.3: Kullanıcı silme yalnızca admin; admin kendi hesabını API'den silemez
+        $admin = AuthMiddleware::requireRole(['admin'], true);
+        if ($userId === (int)$admin['id']) {
+            Response::json(['error' => 'Kendi admin hesabınızı silemezsiniz.'], 403);
+        }
         $deleted = User::delete($userId);
 
         if (!$deleted) {

@@ -439,13 +439,15 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 * **`admin`:** Yukarıdakilere ek olarak **🛡️ Admin Paneli (`/admin`)** ve **⚙️ Migrasyonlar (`/api/migrations`)**
 
 ### 6. Hızlı Test Hesapları (Demo Credentials)
-`/login` sayfasındaki tek tıkla doldurulabilir demo hesaplar (parola: **`Alumni2026!`**):
+**Yalnızca yerel geliştirmede** (`APP_ENV=development`) `/login` sayfasında tek tıkla doldurulabilen demo hesaplar (parola: **`Alumni2026!`**):
 | E-Posta | Rol | Yetki Kapsamı |
 | :--- | :---: | :--- |
 | `elif.kaya@alumni.iu.edu.tr` | `alumnus` | İlan açma (`/jobs?new=1`, `/my-jobs`) ve diğer ilanlara başvurma |
 | `ayse.yilmaz@alumni.iu.edu.tr` | `student` | İlanlara başvurma (`/my-applications`), ilan açmada `403 Forbidden` |
 | `dr.aydin@iu.edu.tr` | `faculty` | Akademik ilan açma (`/my-jobs`) ve aday yönetimi |
 
+> 🔒 **Canlı sistemde demo girişi kapalıdır (Hafta 13 güvenlik denetimi):** Bu hesapların veritabanında parolası yoktur ve demo parolası yalnızca yerelde kabul edilir. Canlıda demo kartları gösterilmez; bu hesaplar ancak "Şifremi unuttum" akışıyla parola belirlenerek kullanılabilir ([ddd.md Bölüm 9.7](./ddd.md#login-throttle-rules)).
+>
 > 🔒 **Admin hesabı (`bugrakaratas@alumni.iu.edu.tr`) demo listesinde değildir (Hafta 13):** Canlı sistem herkese açık olduğundan admin parolası şifre sıfırlama akışıyla değiştirilmiştir; demo parolası admin için geçersizdir ve giriş sayfasındaki admin kartı kaldırılmıştır.
 
 ---
@@ -628,6 +630,13 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
 * Gizli bilgiler (`.env`, Mailtrap token) Git'te değil, yalnızca Coolify ortam değişkenlerinde.
 * Demo hesaplardan admin hesabının parolası canlıya çıktıktan hemen sonra şifre sıfırlama akışıyla (Mailtrap) değiştirildi; herkese açık demo parolası admin için geçersiz.
 * Sunucuya yalnızca SSH anahtarıyla girilir.
+* **Canlı ortam güvenlik denetimi** (ddd.md Bölüm 9.7–9.8):
+  * `/api/users` ve `/api/applications` uçlarına yetki kontrolleri eklendi. Önceden giriş yapmadan kullanıcı silinebiliyor ve değiştirilebiliyordu. Artık yazma işlemleri yalnızca hesabın sahibi veya admin tarafından yapılabilir, ziyaretçilere e-posta adresleri gösterilmez.
+  * Parolası olmayan tohum hesaplara demo parolasıyla giriş canlıda kapatıldı; demo kartları yalnızca yerelde görünür.
+  * **Brute-force koruması:** Bir e-posta için 15 dakikada 5 hatalı denemeden sonra giriş 15 dakika kilitlenir (`429`).
+  * **CSRF koruması:** Tüm formlar (20 adet) gizli token taşır; API'ye başka sitelerden yapılan tarayıcı istekleri reddedilir.
+  * Oturum çerezi `HttpOnly`, `SameSite=Lax` ve HTTPS'te `Secure`; `nosniff`, `X-Frame-Options` ve HSTS güvenlik başlıkları eklendi.
+  * Docker'da `APP_ENV=production` ve boş veritabanıyla 47 adımlık uçtan uca güvenlik testiyle doğrulandı.
 * **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
 * **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.
 * **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).

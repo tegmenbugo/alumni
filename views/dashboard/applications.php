@@ -111,7 +111,7 @@
                                 <td><span class="badge <?= $stClass ?> px-3 py-2"><?= htmlspecialchars($st) ?></span></td>
                                 <td class="text-end pe-4">
                                     <?php if ($st !== 'withdrawn' && $st !== 'rejected' && $st !== 'accepted'): ?>
-                                        <form action="/my-applications/<?= (int)$app['id'] ?>/withdraw" method="POST" onsubmit="return confirm('Bu başvuruyu geri çekmek istediğinize emin misiniz?');">
+                                        <form action="/my-applications/<?= (int)$app['id'] ?>/withdraw" method="POST" onsubmit="return confirm('Bu başvuruyu geri çekmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Geri Çek</button>
                                         </form>
                                     <?php else: ?>

@@ -208,7 +208,7 @@
                             </div>
                         <?php endif; ?>
 
-                        <form action="/jobs/<?= $job['id'] ?>/apply" method="POST" class="d-flex flex-column gap-3">
+                        <form action="/jobs/<?= $job['id'] ?>/apply" method="POST" class="d-flex flex-column gap-3"><?= \App\Core\Security::csrfField() ?>
                             <div>
                                 <label class="form-label fw-semibold small">Başvuran Hesap (Oturum)</label>
                                 <input type="text" class="form-control bg-light" readonly

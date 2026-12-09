@@ -154,7 +154,7 @@
                                 ✏️ Bilgileri Düzenle
                             </a>
                             <form action="/users/<?= $user['id'] ?>/delete" method="POST"
-                                  onsubmit="return confirm('<?= htmlspecialchars($user['name']) ?> isimli mezun kaydını silmek istediğinize emin misiniz?');">
+                                  onsubmit="return confirm('<?= htmlspecialchars($user['name']) ?> isimli mezun kaydını silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
                                 <button type="submit" class="btn btn-outline-danger">
                                     🗑️ Sil
                                 </button>

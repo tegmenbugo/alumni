@@ -45,6 +45,11 @@ use App\Controllers\AuthController;
 use App\Controllers\AdminController;
 use App\Controllers\DashboardController;
 
+// 1b. Canlı Ortam Güvenliği (Hafta 13): güvenli oturum çerezi, güvenlik başlıkları ve CSRF doğrulaması
+\App\Core\Security::startSecureSession();
+\App\Core\Security::sendHeaders();
+\App\Core\Security::verifyCsrf();
+
 // 2. Global CORS Başlıkları
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');

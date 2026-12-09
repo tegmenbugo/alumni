@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\LoginAttempt;
 use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
@@ -191,10 +192,25 @@ class AuthController
             return;
         }
 
-        // 2. Kimlik Doğrulama (Bcrypt)
+        // 2. Brute-Force Koruması (ddd.md Kural 9.7): çok fazla hatalı deneme varsa geçici kilit
+        $clientIp = LoginAttempt::clientIp();
+        $wait = LoginAttempt::lockoutSeconds($email, $clientIp);
+        if ($wait > 0) {
+            http_response_code(429);
+            header('Retry-After: ' . $wait);
+            View::render('auth/login', [
+                'error'   => '🔒 Çok fazla hatalı giriş denemesi yapıldı. Güvenliğiniz için giriş ' . LoginAttempt::humanWait($wait) . ' boyunca kilitlendi. Parolanızı hatırlamıyorsanız "Şifremi unuttum" bağlantısını kullanabilirsiniz.',
+                'success' => null,
+                'old'     => ['email' => $email],
+            ]);
+            return;
+        }
+
+        // 3. Kimlik Doğrulama (Bcrypt)
         $user = User::authenticate($email, $password);
 
         if (!$user) {
+            LoginAttempt::recordFailure($email, $clientIp);
             http_response_code(401);
             View::render('auth/login', [
                 'error'   => 'Geçersiz e-posta adresi veya parola. Lütfen bilgilerinizi kontrol ediniz.',
@@ -204,7 +220,7 @@ class AuthController
             return;
         }
 
-        // 3. Hesap Durumu Kontrolü (ddd.md Bölüm 8.4 - Status Enforcement)
+        // 3b. Hesap Durumu Kontrolü (ddd.md Bölüm 8.4 - Status Enforcement)
         $status = $user['status'] ?? 'active';
         if ($status === 'suspended') {
             http_response_code(403);
@@ -227,6 +243,7 @@ class AuthController
         }
 
         // 4. Oturum Bilgilerini Kaydet (password_hash asla eklenmez)
+        LoginAttempt::clear($email);
         $_SESSION['user'] = [
             'id'     => (int)$user['id'],
             'name'   => $user['name'],
@@ -320,8 +337,22 @@ class AuthController
             return;
         }
 
+        // Brute-Force Koruması (ddd.md Kural 9.7)
+        $clientIp = LoginAttempt::clientIp();
+        $wait = LoginAttempt::lockoutSeconds($email, $clientIp);
+        if ($wait > 0) {
+            header('Retry-After: ' . $wait);
+            Response::json([
+                'error'       => 'Çok Fazla Deneme (429 Too Many Requests)',
+                'message'     => 'Çok fazla hatalı giriş denemesi yapıldı. ' . LoginAttempt::humanWait($wait) . ' sonra tekrar deneyiniz.',
+                'retry_after' => $wait
+            ], 429);
+            return;
+        }
+
         $user = User::authenticate($email, $password);
         if (!$user) {
+            LoginAttempt::recordFailure($email, $clientIp);
             Response::json([
                 'error'   => 'Kimlik Doğrulama Başarısız (401 Unauthorized)',
                 'message' => 'Geçersiz e-posta adresi veya parola.'
@@ -342,6 +373,8 @@ class AuthController
             ], 403);
             return;
         }
+
+        LoginAttempt::clear($email);
 
         // API tarafında da session başlat (Postman cookie jar kullanıyorsa)
         if (session_status() === PHP_SESSION_NONE) {

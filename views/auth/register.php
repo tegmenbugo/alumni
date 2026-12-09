@@ -207,7 +207,7 @@
                             </div>
                         <?php endif; ?>
 
-                        <form action="/register" method="POST" class="row g-3" novalidate>
+                        <form action="/register" method="POST" class="row g-3" novalidate><?= \App\Core\Security::csrfField() ?>
                             <!-- Rol Seçimi (Görsel Kartlar) -->
                             <div class="col-12">
                                 <label class="form-label fw-semibold small">

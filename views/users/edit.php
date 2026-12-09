@@ -63,7 +63,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <form action="/users/<?= $user['id'] ?>/update" method="POST" class="row g-3">
+                    <form action="/users/<?= $user['id'] ?>/update" method="POST" class="row g-3"><?= \App\Core\Security::csrfField() ?>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">Ad Soyad *</label>
                             <input type="text" name="name" class="form-control"
@@ -105,7 +105,7 @@
                             <small class="text-danger-emphasis">Bu mezun kaydını sistemden kalıcı olarak siler.</small>
                         </div>
                         <form action="/users/<?= $user['id'] ?>/delete" method="POST"
-                              onsubmit="return confirm('<?= htmlspecialchars($user['name']) ?> kaydını silmek istediğinize emin misiniz?');">
+                              onsubmit="return confirm('<?= htmlspecialchars($user['name']) ?> kaydını silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
                             <button type="submit" class="btn btn-danger btn-sm">
                                 🗑️ Mezunu Sil
                             </button>

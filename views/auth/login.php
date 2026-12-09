@@ -91,7 +91,7 @@
 
     <main class="container login-wrapper">
         <div class="row g-4 align-items-stretch">
-            <!-- Sol Panel: Marka & Demo Hesaplar -->
+            <!-- Sol Panel: Marka & Tanıtım (demo hesaplar yalnızca yerelde) -->
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
@@ -102,6 +102,8 @@
                         Kariyer fırsatlarını keşfetmek, iş ilanlarına başvurmak veya kendi ilanlarınızı yönetmek için hesabınızla giriş yapın.
                     </p>
 
+                    <?php if (\App\Core\Env::get('APP_ENV', 'development') !== 'production'): ?>
+                    <!-- Hafta 13 güvenlik: Demo hesap kartları yalnızca yerel geliştirmede gösterilir -->
                     <h6 class="fw-bold text-uppercase small opacity-75 mb-3">🧪 Demo Hesaplar (Tek Tıkla Doldur)</h6>
 
                     <div class="demo-account mb-2" onclick="fillDemo('elif.kaya@alumni.iu.edu.tr', 'Alumni2026!')">
@@ -116,6 +118,14 @@
                         <div class="fw-bold small">🏫 Dr. Ahmet Aydın <span class="badge bg-warning text-dark bg-opacity-75 ms-1">faculty</span></div>
                         <div class="small opacity-75">dr.aydin@iu.edu.tr · İlan açabilir, akademik referans</div>
                     </div>
+                    <?php else: ?>
+                    <ul class="list-unstyled small opacity-90 mb-0 d-grid gap-2">
+                        <li>💼 Güncel iş ve staj ilanlarına tek tıkla başvurun</li>
+                        <li>🎓 Mezun ağını keşfedin, kariyer yolculuklarından ilham alın</li>
+                        <li>📢 Mezunsanız kendi şirketiniz adına ilan yayınlayın</li>
+                        <li>🔐 Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın</li>
+                    </ul>
+                    <?php endif; ?>
 
                     <div class="mt-4 pt-3 border-top border-light border-opacity-25">
                         <div class="small opacity-75">
@@ -176,7 +186,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <form method="POST" action="/login" id="loginForm">
+                    <form method="POST" action="/login" id="loginForm"><?= \App\Core\Security::csrfField() ?>
                         <!-- E-Posta -->
                         <div class="mb-4">
                             <label for="email" class="form-label fw-semibold">📧 E-Posta Adresi</label>

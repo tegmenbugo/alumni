@@ -25,6 +25,9 @@ class ApiApplicationController
      */
     public function index(): void
     {
+        // Hafta 13 güvenlik: Tüm başvuruların listesi (ön yazı, aday iletişim bilgisi) yalnızca admin'e açık
+        AuthMiddleware::requireRole(['admin'], true);
+
         $filters = [
             'status' => $_GET['status'] ?? null,
             'job_id' => $_GET['job_id'] ?? null
@@ -39,11 +42,23 @@ class ApiApplicationController
      */
     public function show(string $id): void
     {
+        $authUser = AuthMiddleware::requireAuth(true);
         $app = JobApplication::find((int)$id);
 
         if (!$app) {
             Response::json(['error' => 'Başvuru bulunamadı (ID: ' . $id . ')'], 404);
             return;
+        }
+
+        // Hafta 13 güvenlik: Başvuruyu yalnızca başvuran kişi, ilanın sahibi veya admin görebilir
+        $isApplicant = (int)($app['applicant_user_id'] ?? 0) === (int)$authUser['id'];
+        if (!$isApplicant) {
+            $job = JobPosting::find((int)($app['job_posting_id'] ?? 0));
+            if ($job) {
+                AuthMiddleware::requireCanManageJob($job, true);
+            } else {
+                AuthMiddleware::requireRole(['admin'], true);
+            }
         }
 
         Response::json($app, 200);

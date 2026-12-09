@@ -266,7 +266,7 @@
     <div class="modal fade" id="newJobModal" tabindex="-1" aria-labelledby="newJobModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg rounded-4">
-                <form action="/jobs" method="POST">
+                <form action="/jobs" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
                         <h5 class="modal-title fw-bold" id="newJobModalLabel">💼 Yeni Kariyer / Staj İlanı Yayınla</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>

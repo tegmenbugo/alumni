@@ -88,7 +88,7 @@
                                     📥 <strong><?= count($job['applications']) ?></strong> Başvuru
                                 </div>
                             </div>
-                            <form action="/my-jobs/<?= (int)$job['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center">
+                            <form action="/my-jobs/<?= (int)$job['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                 <select name="status" class="form-select form-select-sm" style="width: 130px;">
                                     <option value="active" <?= (($job['status'] ?? '') === 'active') ? 'selected' : '' ?>>🟢 active</option>
                                     <option value="closed" <?= (($job['status'] ?? '') === 'closed') ? 'selected' : '' ?>>🔴 closed</option>
@@ -121,7 +121,7 @@
                                                     </td>
                                                     <td class="small text-secondary"><?= htmlspecialchars($app['cover_letter'] ?? '—') ?></td>
                                                     <td>
-                                                        <form action="/my-jobs/<?= (int)$job['id'] ?>/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center">
+                                                        <form action="/my-jobs/<?= (int)$job['id'] ?>/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                             <select name="status" class="form-select form-select-sm" style="width: 145px;">
                                                                 <?php foreach (['applied', 'reviewing', 'interview', 'accepted', 'rejected'] as $st): ?>
                                                                     <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= $st ?></option>

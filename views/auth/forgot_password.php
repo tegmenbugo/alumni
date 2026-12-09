@@ -91,7 +91,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <form method="POST" action="/forgot-password" id="forgotForm" novalidate>
+                    <form method="POST" action="/forgot-password" id="forgotForm" novalidate><?= \App\Core\Security::csrfField() ?>
                         <div class="mb-4">
                             <label for="email" class="form-label fw-semibold">📧 E-Posta Adresi</label>
                             <input type="email" name="email" id="email"

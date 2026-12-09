@@ -68,7 +68,7 @@
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="/reset-password" id="resetForm" novalidate>
+                <form method="POST" action="/reset-password" id="resetForm" novalidate><?= \App\Core\Security::csrfField() ?>
                     <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
 
                     <div class="mb-3">
