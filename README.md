@@ -678,7 +678,7 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * Navbar ve footer'da emojiler yerine **Bootstrap Icons** kullanılıyor; her işletim sisteminde aynı görünüyor.
   * "Yeni Mezun Kaydı" butonu yalnızca admin'e gösteriliyor (önceden herkese görünüyordu, form ise yalnızca admin için çalışıyordu).
 * **Türkçe / İngilizce arayüz (dış geri bildirim 7):**
-  * Navbar'daki **TR | EN** seçici ile tüm arayüz İngilizceye geçiyor: 18 sayfa, navbar ve footer, rozetler, filtreler, bildirimler, form doğrulama hataları ve 403/404 sayfaları. Seçim bir yıl boyunca çerezde hatırlanıyor; hiçbir sayfa adresi değişmedi (`?lang=en` yalnızca geçiş için kullanılıyor, ardından adres temizleniyor).
+  * Navbar'daki **🇹🇷 / 🇬🇧 bayrak seçicisi** (SVG; her cihazda aynı görünür) ile tüm arayüz İngilizceye geçiyor: 18 sayfa, navbar ve footer, rozetler, filtreler, bildirimler, form doğrulama hataları ve 403/404 sayfaları. Seçim bir yıl boyunca çerezde hatırlanıyor; hiçbir sayfa adresi değişmedi (`?lang=en` yalnızca geçiş için kullanılıyor, ardından adres temizleniyor).
   * **Türkçe hiç değişmedi:** Çeviri anahtarı Türkçe metnin kendisi (`__('Mezun Rehberi')`). Dil Türkçeyken metin olduğu gibi döner; çevirisi olmayan bir metin İngilizcede Türkçe görünür, sayfa asla bozulmaz. Geliştirme sırasında 83 Türkçe sayfanın HTML çıktısı (5 rol) değişiklik öncesiyle **bayt bayt karşılaştırıldı: fark yok.**
   * Varsayılan dil Türkçe; tarayıcı dili otomatik algılanmıyor. Kullanıcı içeriği (ilan metinleri, biyografiler) ve veritabanı değerleri yazıldığı dilde kalıyor; "Tam Zamanlı", "Hibrit" gibi sabit değerler ise gösterimde çevriliyor.
   * API JSON yanıtları ve e-postalar Türkçe. Ortak doğrulama mesajları, tarayıcıda dil çerezi varsa İngilizce dönüyor.
