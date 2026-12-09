@@ -84,7 +84,7 @@
                                     <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                 </div>
                                 <div class="small text-muted">
-                                    <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($job['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> ·
+                                    <?= ui_company_icon($job['company_name']) ?> <?= htmlspecialchars($job['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> ·
                                     <i class="bi bi-inbox" aria-hidden="true"></i> <strong><?= count($job['applications']) ?></strong> <?= __('Başvuru') ?>
 
                                 </div>

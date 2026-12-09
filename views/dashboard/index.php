@@ -63,7 +63,7 @@
                     <h1 class="h2 fw-bold mb-1"><?= __('Hoş Geldiniz,') ?> <?= htmlspecialchars($user['name']) ?></h1>
                     <p class="mb-0 opacity-75 small">
                         <i class="bi bi-book" aria-hidden="true"></i> <?= htmlspecialchars($user['department'] ?? 'Yönetim Bilişim Sistemleri') ?> ·
-                        <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company'] ?? 'İstanbul Üniversitesi') ?>
+                        <?= ui_company_icon($user['company'] ?? 'İstanbul Üniversitesi') ?> <?= htmlspecialchars($user['company'] ?? 'İstanbul Üniversitesi') ?>
                     </p>
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
@@ -155,7 +155,7 @@
                                             <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
                                                 <?= htmlspecialchars(__field($app, 'job_title') ?: (__('İlan #') . $app['job_posting_id'])) ?>
                                             </a>
-                                            <div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($app['job_company'] ?? '') ?></div>
+                                            <div class="small text-muted"><?= ui_company_icon($app['job_company'] ?? '') ?> <?= htmlspecialchars($app['job_company'] ?? '') ?></div>
                                         </div>
                                         <span class="badge bg-info-subtle text-info-emphasis border"><?= htmlspecialchars($app['status'] ?? 'applied') ?></span>
                                     </div>
@@ -181,7 +181,7 @@
                                             <a href="/jobs/<?= (int)$mj['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                                 <?= htmlspecialchars(__field($mj, 'title')) ?>
                                             </a>
-                                            <div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($mj['company_name']) ?> · <?= (int)$mj['applicant_count'] ?> <?= __('Başvuru') ?></div>
+                                            <div class="small text-muted"><?= ui_company_icon($mj['company_name']) ?> <?= htmlspecialchars($mj['company_name']) ?> · <?= (int)$mj['applicant_count'] ?> <?= __('Başvuru') ?></div>
                                         </div>
                                         <span class="badge bg-success-subtle text-success"><?= htmlspecialchars($mj['status'] ?? 'active') ?></span>
                                     </div>
@@ -212,7 +212,7 @@
                                         <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($oj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                     </div>
                                     <div class="small text-muted mt-1">
-                                        <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($oj['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($oj['location'] ?? 'İstanbul')) ?>
+                                        <?= ui_company_icon($oj['company_name']) ?> <?= htmlspecialchars($oj['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($oj['location'] ?? 'İstanbul')) ?>
                                     </div>
                                 </div>
                             <?php endforeach; ?>

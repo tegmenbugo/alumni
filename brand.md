@@ -113,7 +113,8 @@ Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://gi
 ## 📸 Hafta 14 · Görsel Kimlik Güncellemesi (Ana Sayfa)
 
 * **Hero fotoğrafı:** Beyazıt Kapısı (`assets/img/hero-gate.jpg` orijinal 2000 px, yeniden sıkıştırılmadan ve renk profiliyle; `hero-gate-mobile.jpg` 1300 px). Fotoğraf büyütülmez: hero yüksekliğine sığar, sağa yaslanır ve sol kenarı maskeyle koyu zemine erir (`::before` + `mask-image`), böylece her ekran genişliğinde keskin ve dikişsiz görünür. Metin solda; mobilde fotoğraf koyu bir katmanın altında durur. İstatistik kartları hero'dan ayrı, 48 px boşlukla başlar.
-* **Resmî amblem kullanılmaz:** Üniversitenin resmî logosu ve mührü yerine projeye özel kapı silüeti ve kapının fotoğrafı kullanılır.
+* **Resmî amblem marka kimliğinde kullanılmaz:** Navbar, favicon ve hero'da üniversitenin resmî logosu ve mührü yerine projeye özel kapı silüeti ve kapının fotoğrafı kullanılır. Mühür yalnızca, bir mezunun işvereni olarak İstanbul Üniversitesi gösterildiğinde küçük şirket rozetinde yer alır.
+* **Şirket logoları (veriye bağlı):** `assets/img/logos/*.png` (128 px kare kutucuk). Logo yalnızca o şirket veride geçtiğinde (ilan veren şirket, mezunun çalıştığı şirket) gösterilir; "iş ortaklarımız" türünde bir logo duvarı yapılmaz. Eşleştirme `ui_company_logo()` ile büyük/küçük harf ve Türkçe karakterden bağımsızdır; logosu olmayan ve kurgusal (Demo) şirketler renkli baş harf rozetiyle görünür. Footer'da logoların ilgili şirketlere ait olduğu ve iş birliği anlamına gelmediği belirtilir.
 * **Ana sayfa metinleri kullanıcıya hitap eder:** Teknik ayrıntılar (Swagger, Guardian, Docker) Hakkında sayfasında ve yalnızca admin'e görünen geliştirici panelindedir.
 * **Emoji yok:** Tüm ikonlar Bootstrap Icons'tır (her işletim sisteminde aynı görünür).
 

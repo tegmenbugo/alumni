@@ -73,7 +73,7 @@
                 <div class="flex-grow-1">
                     <div class="d-flex flex-wrap gap-2 mb-2">
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
-                            <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($job['company_name']) ?>
+                            <?= ui_company_icon($job['company_name']) ?> <?= htmlspecialchars($job['company_name']) ?>
                         </span>
                         <span class="badge <?= $statusLabel[0] ?> px-3 py-1 rounded-pill">
                             <?= $statusLabel[1] ?>

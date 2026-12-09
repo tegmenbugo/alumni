@@ -700,4 +700,5 @@ return [
     'Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.' => 'Meet alumni through their bios, LinkedIn and GitHub links; learn from their experience and ask your questions directly.',
     'Profilini Tamamla ➔' => 'Complete Your Profile ➔',
     'Profilini Oluştur ➔' => 'Create Your Profile ➔',
+    'Şirket logoları ilgili şirketlere aittir; yalnızca şirketi tanıtmak için gösterilir ve iş birliği anlamına gelmez.' => 'Company logos belong to their respective owners; they are shown only to identify the company and do not imply any partnership.',
 ];

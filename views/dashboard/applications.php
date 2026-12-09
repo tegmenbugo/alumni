@@ -98,7 +98,7 @@
                                     <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
                                         <?= htmlspecialchars(__field($app, 'job_title') ?: (__('İlan #') . $app['job_posting_id'])) ?>
                                     </a>
-                                    <div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($app['job_company'] ?? '—') ?></div>
+                                    <div class="small text-muted"><?= ui_company_icon($app['job_company'] ?? '') ?> <?= htmlspecialchars($app['job_company'] ?? '—') ?></div>
                                     <?php if (!empty($app['cover_letter'])): ?>
                                         <div class="small text-secondary fst-italic mt-1">"<?= htmlspecialchars($app['cover_letter']) ?>"</div>
                                     <?php endif; ?>

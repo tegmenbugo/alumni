@@ -130,7 +130,7 @@
                                 <?php endif; ?>
                             </div>
                             <div class="text-muted mt-1 d-flex flex-wrap gap-3">
-                                <span><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company'] ?: __('Kurum belirtilmedi')) ?></span>
+                                <span><?= ui_company_icon($user['company'] ?? '') ?> <?= htmlspecialchars($user['company'] ?: __('Kurum belirtilmedi')) ?></span>
                                 <span><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= htmlspecialchars($user['department'] ?: __('Bölüm belirtilmedi')) ?></span>
                                 <?php if (!empty($profile['city'])): ?>
                                     <span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($profile['city'])) ?></span>

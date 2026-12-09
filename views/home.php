@@ -347,9 +347,7 @@
                 <div class="col-md-4">
                     <a href="/jobs/<?= (int)$lj['id'] ?>" class="latest-job-card">
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="latest-job-logo" style="<?= ui_avatar_style($lj['company_name'] ?? '') ?>">
-                                <?= htmlspecialchars(ui_initials($lj['company_name'] ?? '')) ?>
-                            </div>
+                            <?= ui_company_mark($lj['company_name'] ?? '', 'latest-job-logo') ?>
                             <div class="min-w-0">
                                 <div class="fw-bold text-dark text-truncate"><?= htmlspecialchars(__field($lj, 'title')) ?></div>
                                 <div class="small text-muted text-truncate"><?= htmlspecialchars($lj['company_name'] ?? '') ?></div>

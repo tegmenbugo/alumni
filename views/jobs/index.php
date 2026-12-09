@@ -251,9 +251,7 @@
                             <div>
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                                     <div class="d-flex align-items-center gap-2 min-w-0">
-                                        <div class="company-logo" style="<?= ui_avatar_style($job['company_name']) ?>">
-                                            <?= htmlspecialchars(ui_initials($job['company_name'])) ?>
-                                        </div>
+                                        <?= ui_company_mark($job['company_name'], 'company-logo') ?>
                                         <span class="small fw-semibold text-secondary text-truncate"><?= htmlspecialchars($job['company_name']) ?></span>
                                     </div>
                                     <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">

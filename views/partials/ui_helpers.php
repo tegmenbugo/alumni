@@ -103,6 +103,59 @@ if (!function_exists('ui_initials')) {
         };
     }
 
+    /**
+     * Şirket adı -> logo (assets/img/logos/*.png) veya null. Hafta 14.
+     * Logolar yalnızca şirketi tanıtmak için, veride geçtiği yerde gösterilir (iş birliği anlamına gelmez).
+     * Eşleştirme büyük/küçük harf ve Türkçe karakterden bağımsızdır ("QNB Finansbank", "Finansbank" -> aynı logo).
+     */
+    function ui_company_logo(?string $name): ?string
+    {
+        static $aliases = [
+            'mckinsey'              => 'mckinsey',
+            'qnb'                   => 'qnb-finansbank',
+            'finansbank'            => 'qnb-finansbank',
+            'trendyol'              => 'trendyol',
+            'hepsiburada'           => 'hepsiburada',
+            'istanbul universitesi' => 'istanbul-universitesi',
+            'akadal'                => 'akadal-technology',
+        ];
+        $name = trim((string)$name);
+        if ($name === '') {
+            return null;
+        }
+        $normal = strtr($name, ['İ' => 'i', 'I' => 'ı']);
+        $normal = mb_strtolower($normal, 'UTF-8');
+        $normal = strtr($normal, ['ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u']);
+        $normal = trim((string)preg_replace('/[^a-z0-9]+/', ' ', $normal));
+        foreach ($aliases as $needle => $file) {
+            if (str_contains(' ' . $normal . ' ', $needle)
+                && is_file(dirname(__DIR__, 2) . '/assets/img/logos/' . $file . '.png')) {
+                return '/assets/img/logos/' . $file . '.png';
+            }
+        }
+        return null;
+    }
+
+    /** Kare şirket işareti: logo varsa görsel, yoksa renkli baş harf kutusu. $class: kutunun stil sınıfı. */
+    function ui_company_mark(?string $name, string $class = 'company-logo'): string
+    {
+        $logo = ui_company_logo($name);
+        if ($logo !== null) {
+            return '<img src="' . htmlspecialchars($logo) . '" alt="" class="' . htmlspecialchars($class) . ' company-logo-img" loading="lazy" decoding="async">';
+        }
+        return '<div class="' . htmlspecialchars($class) . '" style="' . ui_avatar_style($name) . '">' . htmlspecialchars(ui_initials($name)) . '</div>';
+    }
+
+    /** Satır içi küçük şirket işareti (metnin önünde): logo varsa 18 px görsel, yoksa bina ikonu. */
+    function ui_company_icon(?string $name): string
+    {
+        $logo = ui_company_logo($name);
+        if ($logo !== null) {
+            return '<img src="' . htmlspecialchars($logo) . '" alt="" class="company-inline-logo" loading="lazy" decoding="async">';
+        }
+        return '<i class="bi bi-building" aria-hidden="true"></i>';
+    }
+
     /** "₺45.000" biçimi (para birimi sembolüyle, Türkçe binlik ayracı). */
     function ui_money(float|int|string|null $amount, ?string $currency): string
     {

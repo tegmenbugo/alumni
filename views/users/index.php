@@ -239,7 +239,7 @@
                                     <td data-label="Şirket / Kurum">
                                         <?php if (!empty($user['company'])): ?>
                                             <span class="badge bg-light text-dark border">
-                                                <i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company']) ?>
+                                                <?= ui_company_icon($user['company']) ?> <?= htmlspecialchars($user['company']) ?>
                                             </span>
                                         <?php else: ?>
                                             <span class="text-muted small">—</span>
