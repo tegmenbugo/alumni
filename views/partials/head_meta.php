@@ -44,6 +44,8 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
             letter-spacing: -0.015em;
         }
         .text-gold { color: var(--brand-gold) !important; }
+        /* Flex içinde metnin kısalabilmesi için (text-truncate / line-clamp ile birlikte) */
+        .min-w-0 { min-width: 0; }
         /* Şirket logoları (Hafta 14): kare kutu ve satır içi küçük işaret */
         img.company-logo-img { border: 1px solid #e2e8f0 !important; background: #fff; object-fit: cover; padding: 0; }
         img.company-inline-logo {

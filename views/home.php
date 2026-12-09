@@ -193,6 +193,14 @@
             box-shadow: 0 12px 24px rgba(30, 58, 138, 0.08);
             color: inherit;
         }
+        .latest-job-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            line-height: 1.3;
+        }
         .latest-job-logo {
             width: 42px;
             height: 42px;
@@ -349,7 +357,7 @@
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <?= ui_company_mark($lj['company_name'] ?? '', 'latest-job-logo') ?>
                             <div class="min-w-0">
-                                <div class="fw-bold text-dark text-truncate"><?= htmlspecialchars(__field($lj, 'title')) ?></div>
+                                <div class="fw-bold text-dark latest-job-title" title="<?= htmlspecialchars(__field($lj, 'title')) ?>"><?= htmlspecialchars(__field($lj, 'title')) ?></div>
                                 <div class="small text-muted text-truncate"><?= htmlspecialchars($lj['company_name'] ?? '') ?></div>
                             </div>
                         </div>

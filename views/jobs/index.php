@@ -81,7 +81,6 @@
             font-size: 0.85rem;
             flex-shrink: 0;
         }
-        .min-w-0 { min-width: 0; }
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
