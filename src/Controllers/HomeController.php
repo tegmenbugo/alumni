@@ -1,8 +1,12 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\Env;
 use App\Core\Response;
 use App\Core\View;
+use App\Middlewares\AuthMiddleware;
+use App\Models\JobPosting;
+use App\Models\User;
 
 /**
  * HomeController (MVC - Controller Katmanı)
@@ -15,7 +19,24 @@ class HomeController
      */
     public function index(): void
     {
-        View::render('home');
+        // Hafta 13: İstatistikler sabit metin yerine veritabanından okunur (canlıdaki gerçek değerler)
+        $stats = ['users' => null, 'activeJobs' => null, 'years' => null];
+        try {
+            $stats['users']      = User::count();
+            $stats['activeJobs'] = JobPosting::count(['status' => 'active']);
+            $stats['years']      = User::graduationYearRange();
+        } catch (\Throwable $e) {
+            // Veritabanına ulaşılamazsa ana sayfa yine açılır, sayılar "-" görünür
+        }
+
+        // Geliştirici konsolu: yerelde herkese, canlıda (APP_ENV=production) yalnızca admin'e görünür
+        $isProduction   = Env::get('APP_ENV', 'development') === 'production';
+        $showDevConsole = !$isProduction || AuthMiddleware::hasRole('admin');
+
+        View::render('home', [
+            'stats'          => $stats,
+            'showDevConsole' => $showDevConsole,
+        ]);
     }
 
     /**

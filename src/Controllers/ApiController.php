@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\Env;
 use App\Core\Response;
 use App\Core\View;
 use App\Middlewares\AuthMiddleware;
@@ -47,6 +48,8 @@ class ApiController
      */
     public function migrations(): void
     {
+        $this->requireAdminInProduction();
+
         try {
             $pdo = \App\Core\Database::connect();
             $driver = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
@@ -76,7 +79,20 @@ class ApiController
      */
     public function test500(): void
     {
+        $this->requireAdminInProduction();
+
         throw new \RuntimeException("5xx Guardian Testi: Simüle edilmiş sunucu istisnası (Simulated Internal Server Exception).");
+    }
+
+    /**
+     * ddd.md Bölüm 8.3: Migrasyonlar ve hata testleri canlıda (APP_ENV=production) yalnızca admin'e açıktır.
+     * Yerel geliştirmede (Hafta 05 & 07 demoları) herkese açık kalır.
+     */
+    private function requireAdminInProduction(): void
+    {
+        if (Env::get('APP_ENV', 'development') === 'production') {
+            AuthMiddleware::requireRole(['admin'], true);
+        }
     }
 
     /**

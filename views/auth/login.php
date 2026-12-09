@@ -103,10 +103,6 @@
 
                     <h6 class="fw-bold text-uppercase small opacity-75 mb-3">🧪 Demo Hesaplar (Tek Tıkla Doldur)</h6>
 
-                    <div class="demo-account mb-2" onclick="fillDemo('bugrakaratas@alumni.iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small">👑 Battal Buğra Karataş <span class="badge bg-danger bg-opacity-75 ms-1">admin</span></div>
-                        <div class="small opacity-75">bugrakaratas@alumni.iu.edu.tr · Admin Paneli & tam yetki</div>
-                    </div>
                     <div class="demo-account mb-2" onclick="fillDemo('elif.kaya@alumni.iu.edu.tr', 'Alumni2026!')">
                         <div class="fw-bold small">🎓 Elif Kaya <span class="badge bg-success bg-opacity-75 ms-1">alumnus</span></div>
                         <div class="small opacity-75">elif.kaya@alumni.iu.edu.tr · İlan açabilir & başvurabilir</div>

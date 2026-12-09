@@ -55,6 +55,22 @@ class User
     }
 
     /**
+     * Kayıtlı mezuniyet yıllarının en küçük ve en büyük değerini döner (ana sayfa istatistiği - Hafta 13).
+     * Hiç yıl girilmemişse null döner.
+     */
+    public static function graduationYearRange(): ?array
+    {
+        $row = self::getDb()
+            ->query("SELECT MIN(graduationYear) AS min_year, MAX(graduationYear) AS max_year FROM users WHERE graduationYear IS NOT NULL")
+            ->fetch();
+
+        if (!$row || $row['min_year'] === null) {
+            return null;
+        }
+        return ['min' => (int)$row['min_year'], 'max' => (int)$row['max_year']];
+    }
+
+    /**
      * İsim, şirket veya bölüme göre arama yapar.
      */
     public static function search(string $keyword): array

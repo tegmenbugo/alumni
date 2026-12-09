@@ -138,19 +138,19 @@
         <div class="row g-3 justify-content-center">
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-primary mb-1">20+</div>
-                    <div class="text-muted small fw-semibold">Kayıtlı Mezun</div>
+                    <div class="h2 fw-bold text-primary mb-1"><?= isset($stats['users']) ? (int)$stats['users'] : '-' ?></div>
+                    <div class="text-muted small fw-semibold">Kayıtlı Kullanıcı</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-success mb-1">6+</div>
+                    <div class="h2 fw-bold text-success mb-1"><?= isset($stats['activeJobs']) ? (int)$stats['activeJobs'] : '-' ?></div>
                     <div class="text-muted small fw-semibold">Aktif İş & Staj İlanı</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-warning mb-1">1950-2026</div>
+                    <div class="h2 fw-bold text-warning mb-1"><?= !empty($stats['years']) ? (int)$stats['years']['min'] . '–' . (int)$stats['years']['max'] : '-' ?></div>
                     <div class="text-muted small fw-semibold">Mezuniyet Yelpazesi</div>
                 </div>
             </div>
@@ -217,6 +217,8 @@
     </section>
 
     <!-- 5. GELİŞTİRİCİ & SİSTEM KONSOLU (DEVELOPER DRAWER) -->
+    <!-- Hafta 13: Canlıda (APP_ENV=production) yalnızca admin'e gösterilir -->
+    <?php if (!empty($showDevConsole)): ?>
     <section class="container pb-5">
         <div class="dev-console shadow-sm">
             <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
@@ -331,6 +333,7 @@
             </div>
         </div>
     </section>
+    <?php endif; ?>
 
     <!-- 6. ALT BİLGİ (FOOTER) -->
     <footer>

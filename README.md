@@ -117,7 +117,8 @@ alumni/
 │       ├── 009_update_job_applications_table.sql  # [Hafta 06 → Hafta 12'de uygulandı] Başvuru tablosu genişletme (CV, portfolyo vb.)
 │       ├── 010_add_password_hash_to_users_table.sql # [Hafta 09] Kayıt & Auth parola özeti migrasyonu
 │       ├── 011_assign_admin_role_to_owner.sql       # [Hafta 09] Proje sahibine admin rolü atama migrasyonu
-│       └── 012_create_password_resets_table.sql     # [Hafta 12] Şifre sıfırlama token tablosu (password_resets)
+│       ├── 012_create_password_resets_table.sql     # [Hafta 12] Şifre sıfırlama token tablosu (password_resets)
+│       └── 013_seed_demo_job_postings.sql           # [Hafta 13] Canlı tanıtım için örnek ilanlar
 │
 ├── data/                               # [KALICI VERİ DEPOSU (Volume)]
 │   ├── alumni.sqlite                   # SQLite veritabanı dosyası
@@ -441,10 +442,11 @@ Sistem, **Bcrypt parola özetleme (`password_hash`)**, **PHP Session yönetimi**
 `/login` sayfasındaki tek tıkla doldurulabilir demo hesaplar (parola: **`Alumni2026!`**):
 | E-Posta | Rol | Yetki Kapsamı |
 | :--- | :---: | :--- |
-| `bugrakaratas@alumni.iu.edu.tr` | `admin` | Tam yetki, `/admin` paneli, rol/veri manipülasyonu |
 | `elif.kaya@alumni.iu.edu.tr` | `alumnus` | İlan açma (`/jobs?new=1`, `/my-jobs`) ve diğer ilanlara başvurma |
 | `ayse.yilmaz@alumni.iu.edu.tr` | `student` | İlanlara başvurma (`/my-applications`), ilan açmada `403 Forbidden` |
 | `dr.aydin@iu.edu.tr` | `faculty` | Akademik ilan açma (`/my-jobs`) ve aday yönetimi |
+
+> 🔒 **Admin hesabı (`bugrakaratas@alumni.iu.edu.tr`) demo listesinde değildir (Hafta 13):** Canlı sistem herkese açık olduğundan admin parolası şifre sıfırlama akışıyla değiştirilmiştir; demo parolası admin için geçersizdir ve giriş sayfasındaki admin kartı kaldırılmıştır.
 
 ---
 
@@ -626,6 +628,8 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
 * Gizli bilgiler (`.env`, Mailtrap token) Git'te değil, yalnızca Coolify ortam değişkenlerinde.
 * Demo hesaplardan admin hesabının parolası canlıya çıktıktan hemen sonra şifre sıfırlama akışıyla (Mailtrap) değiştirildi; herkese açık demo parolası admin için geçersiz.
 * Sunucuya yalnızca SSH anahtarıyla girilir.
+* **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
+* **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.
 * **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).
 
 ---
