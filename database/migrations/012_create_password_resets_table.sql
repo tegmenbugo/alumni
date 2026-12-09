@@ -3,7 +3,7 @@
 -- Hafta 12 - Görev 5: Reset password e-postası (Mailtrap Out Service)
 -- Doç. Dr. Emre Akadal · YBSB3001 Web Programming
 --
--- Güvenlik notu: Token'ın kendisi asla saklanmaz; yalnızca SHA-256 özeti (token_hash) tutulur.
+-- Güvenlik notu: Token'ın kendisi asla saklanmaz, yalnızca SHA-256 özeti (token_hash) tutulur.
 -- Token tek kullanımlıktır (used_at) ve 60 dakika sonra geçersiz olur (expires_at).
 
 CREATE TABLE IF NOT EXISTS password_resets (

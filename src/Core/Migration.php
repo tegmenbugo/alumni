@@ -71,6 +71,10 @@ class Migration
             }
 
             $sqlContent = file_get_contents($filePath);
+
+            // "--" ile başlayan yorum satırlarını at: yorum içindeki ";" ifadeleri bölmesin (Hafta 13 düzeltmesi)
+            $sqlContent = preg_replace('/^\s*--.*$/m', '', $sqlContent);
+
             if (empty(trim($sqlContent))) {
                 continue;
             }

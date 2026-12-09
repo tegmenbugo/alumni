@@ -17,5 +17,6 @@ RUN mkdir -p /var/www/html/data && chown -R www-data:www-data /var/www/html && c
 
 EXPOSE 80
 
-# Konteyner ayağa kalktığında bağlanan volume üzerindeki data dizini izinlerini garantiye al ve Apache'yi başlat
-CMD ["sh", "-c", "mkdir -p /var/www/html/data && chmod -R 777 /var/www/html/data 2>/dev/null || true; apache2-foreground"]
+# Hafta 13 (Deployment / Coolify): Açılış betiği data/ ve logs/ izinlerini düzeltir,
+# RUN_MIGRATIONS=true ise migrasyonları çalıştırır ve Apache'yi başlatır (docker/entrypoint.sh).
+CMD ["sh", "/var/www/html/docker/entrypoint.sh"]

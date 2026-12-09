@@ -1,6 +1,10 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /Alumni/
+
+    # RewriteBase bilinçli olarak tanımlanmadı (Hafta 13 - Deployment):
+    # Kural .htaccess'in bulunduğu klasöre göre çalışır; böylece uygulama hem kök adreste
+    # (Docker / Coolify / canlı sunucu: http://alan-adi/) hem de alt klasörde (http://localhost/Alumni/)
+    # çalışır. Eski "RewriteBase /Alumni/" ayarı Docker'da sonsuz yönlendirme döngüsüne yol açıyordu.
 
     # Eğer istek var olan gerçek bir dosya veya dizin değilse
     RewriteCond %{REQUEST_FILENAME} !-f

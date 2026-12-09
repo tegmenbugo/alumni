@@ -1,0 +1,20 @@
+# Docker imajına girmemesi gerekenler (Hafta 13 - Deployment)
+# Gizli bilgiler: canlıda ortam değişkenleri Coolify panelinden verilir
+.env
+.env.local
+.env.*.local
+
+# Çalışma zamanı verileri: canlıda kalıcı disk (persistent storage) olarak bağlanır
+data/*.sqlite
+data/*.sqlite3
+data/*.db
+data/cache/
+logs/*
+!logs/.gitkeep
+
+# Geliştirme dosyaları
+.git
+.gitignore
+.DS_Store
+.vscode/
+.idea/
