@@ -137,6 +137,7 @@
     <footer class="bg-white border-top py-4 text-muted small text-center">
         <div class="container">
             Alumni Tracking System · Başvurularım · İstanbul Üniversitesi YBS
+            <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
         </div>
     </footer>
 

@@ -357,6 +357,7 @@
             <div class="text-center small text-muted border-top mt-3 pt-3">
                 🚀 Canlı sürüm · DigitalOcean + Coolify · GitHub'a her push'ta otomatik deploy (CI/CD)
             </div>
+            <?php include __DIR__ . '/partials/disclaimer.php'; ?>
         </div>
     </footer>
 

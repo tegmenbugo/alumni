@@ -246,6 +246,7 @@
     <footer class="bg-white border-top py-4 text-muted small text-center">
         <div class="container">
             Alumni Tracking System · İstanbul Üniversitesi İktisat Fakültesi YBS · 26-27 Web Programming
+            <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
         </div>
     </footer>
 
