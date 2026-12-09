@@ -10,7 +10,9 @@
 > * [🧱 Mimari Katmanlar & Dış Servisler (Layers & Out Services)](#layers-and-out-services)  
 > * [🎨 Marka Rehberi (brand.md)](./brand.md) ([Sayfa İçi Çapa ➔](#brand-md))  
 > * [📐 AI Tasarım Sistemi (DESIGN.md)](./DESIGN.md) ([Sayfa İçi Çapa ➔](#design-md))  
-> * [📚 Canlı Swagger UI](/api/swagger)
+> * [📚 Canlı Swagger UI](/api/swagger)  
+> * [🚀 Canlıya Alma & CI/CD (Deployment — Hafta 13)](#deployment-section)  
+> * 🌐 **Canlı Sistem:** [http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io)
 
 ---
 
@@ -543,6 +545,91 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 
 ---
 
+<a id="deployment-section"></a>
+## 🚀 Canlıya Alma (Deployment) ve CI/CD — Hafta 13
+
+Sistem, **DigitalOcean** üzerindeki bir sanal sunucuya (Droplet) kurulan **Coolify** paneli ile canlıya alınmıştır. GitHub'daki `main` dalına yapılan her `git push`, Coolify tarafından otomatik olarak algılanır; uygulama yeniden derlenir ve birkaç dakika içinde canlıda görünür (**Continuous Deployment**).
+
+👉 **Canlı adres:** [http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io)
+
+### 1. Neden Bu Yol? (Hocanın İki Seçeneği)
+| Seçenek | Değerlendirme | Karar |
+| :--- | :--- | :--- |
+| **Render.com (Free) + TiDB Cloud** | Ücretsiz; ancak free planda kalıcı disk yok, bu yüzden veritabanı harici bir MySQL servisine (TiDB) taşınmalı. Uygulama bir süre ziyaret almazsa uyur. | ❌ |
+| **DigitalOcean / Hetzner + Coolify (Paid)** | `docker compose`/Dockerfile ile birebir aynı ortam, kalıcı disk ile SQLite verisi korunur ("The Forgetting Test" canlıda da geçer), GitHub App ile push'ta otomatik deploy. | ✅ |
+
+### 2. Altyapı (Infrastructure)
+| Bileşen | Seçim |
+| :--- | :--- |
+| **Sunucu** | DigitalOcean Droplet · Basic / Regular · 1 vCPU · 1 GB RAM · 25 GB SSD · London (LON1) · Ubuntu 24.04 LTS |
+| **Bellek desteği** | 2 GB swap dosyası (Coolify'ın 2 GB önerisi, 1 GB RAM + swap ile karşılandı) |
+| **Erişim** | Yalnızca SSH anahtarı (ed25519), parola ile giriş yok |
+| **Deploy paneli** | Coolify v4 (sunucunun kendisinde, "This machine"), Traefik reverse proxy |
+| **Kaynak** | GitHub App (`alumni-coolify`) · yalnızca `tegmenbugo/alumni` reposuna okuma izni · webhook ile otomatik deploy |
+| **Build** | `Dockerfile` (PHP 8.3 + Apache), port `80` |
+| **Kalıcı veri** | Docker volume → `/var/www/html/data` (`alumni.sqlite`) |
+| **Alan adı** | Coolify'ın ürettiği ücretsiz `*.sslip.io` adresi (IP tabanlı) |
+
+```mermaid
+flowchart LR
+    Dev["👨‍💻 Geliştirici<br/>git push origin main"] --> GH["GitHub<br/>tegmenbugo/alumni"]
+    GH -- "Webhook (GitHub App)" --> Coolify["Coolify<br/>(DigitalOcean Droplet)"]
+    Coolify -- "git clone + docker build (Dockerfile)" --> App["Alumni Konteyneri<br/>PHP 8.3 + Apache"]
+    App --- Vol[("Volume: /var/www/html/data<br/>alumni.sqlite")]
+    User["🌍 Ziyaretçi"] --> Proxy["Traefik Proxy<br/>*.sslip.io"] --> App
+    App --> Mail["Mailtrap API"]
+    App --> Fx["Frankfurter API (ECB)"]
+```
+
+### 3. Deploy Adımları (Tekrar Üretilebilir Kurulum)
+1. **SSH anahtarı** (yerel makine): `ssh-keygen -t ed25519 -C "alumni-digitalocean"` → açık anahtar Droplet oluşturulurken eklenir.
+2. **Droplet:** Ubuntu 24.04, Basic/Regular 1 GB, SSH Key ile kimlik doğrulama.
+3. **Swap** (sunucuda):
+   ```bash
+   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab
+   ```
+4. **Coolify kurulumu** (sunucuda): `curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash` → `http://SUNUCU_IP:8000` üzerinden admin hesabı.
+5. **Coolify → Sources → GitHub App** oluşturulup yalnızca bu repoya kurulur.
+6. **Project → production → New Resource → Git Repository (with GitHub App)** → repo `tegmenbugo/alumni`, branch `main`, **Build Pack: Dockerfile**, port `80`.
+7. **Persistent Storage:** volume → `/var/www/html/data`.
+8. **Environment Variables** (gizli değerler yalnızca Coolify panelinde tutulur, Git'e girmez):
+
+   | Değişken | Değer / Açıklama |
+   | :--- | :--- |
+   | `RUN_MIGRATIONS` | `true` → konteyner açılırken `php migrate.php` çalışır |
+   | `APP_ENV` / `APP_DEBUG` | `production` / `false` (hata detayları ziyaretçiye gösterilmez) |
+   | `APP_URL` | Canlı adres (şifre sıfırlama ve e-posta bağlantıları için) |
+   | `DB_CONNECTION` / `DB_DATABASE` | `sqlite` / `/var/www/html/data/alumni.sqlite` |
+   | `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME` | Gönderici bilgileri |
+   | `MAILTRAP_API_TOKEN` / `MAILTRAP_INBOX_ID` | 🔒 Gizli — yalnızca Coolify'da |
+9. **Deploy** → ilk kurulumda boş veritabanına 12 migrasyon sırayla uygulanır.
+
+### 4. CI/CD: Push → Canlı
+```text
+git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  →  docker build  →  rolling update  →  canlı
+```
+* **Doğrulama:** Ana sayfa alt bilgisine eklenen "🚀 Canlı sürüm · DigitalOcean + Coolify · GitHub'a her push'ta otomatik deploy" satırı (`2d1bd64`) yalnızca `git push` ile, Coolify'a dokunulmadan canlıya çıktı (push 11:05:01 → canlıda 11:05:57, yaklaşık **1 dakika**; Docker katman önbelleği sayesinde ilk deploy'dan hızlı).
+* Coolify **rolling update** yapar: yeni konteyner ayağa kalkmadan eskisi kapatılmaz; veritabanı volume'da olduğu için deploy'lar veriyi silmez.
+
+### 5. Canlıya Hazırlık İçin Yapılan Düzeltmeler (`e4ac804`)
+Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzeltilen sorunlar:
+
+| Sorun | Belirti | Çözüm |
+| :--- | :--- | :--- |
+| `.htaccess` içindeki `RewriteBase /Alumni/` | Docker'da `/` dışındaki tüm sayfalar `500` (Apache AH00124 sonsuz yönlendirme) | `RewriteBase` kaldırıldı; uygulama hem kök adreste hem `/Alumni/` alt klasöründe çalışır |
+| Migrasyonlar otomatik çalışmıyordu | Boş sunucuda tablolar yok | [`docker/entrypoint.sh`](./docker/entrypoint.sh): `RUN_MIGRATIONS=true` ise `php migrate.php`, ardından `data/` ve `logs/` izinleri ve Apache |
+| SQL yorumundaki `;` | Migrasyon motoru yorumu SQL sanıyordu (`008`, `012`) | [`Migration.php`](./src/Core/Migration.php) `--` yorum satırlarını bölmeden önce temizler |
+| `ADD COLUMN ... DEFAULT CURRENT_TIMESTAMP` | SQLite dolu tabloya bu sütunu eklemiyor (`008`/`009`, sıfırdan kurulumda `007` tohum verisinden sonra) | Varsayılan değer kaldırıldı |
+| `.env` ve veritabanı imaja kopyalanabilirdi | Gizli bilgi sızıntısı riski | [`.dockerignore`](./.dockerignore) |
+
+### 6. Güvenlik ve Maliyet
+* Gizli bilgiler (`.env`, Mailtrap token) Git'te değil, yalnızca Coolify ortam değişkenlerinde.
+* Demo hesaplardan admin hesabının parolası canlıya çıktıktan hemen sonra şifre sıfırlama akışıyla (Mailtrap) değiştirildi; herkese açık demo parolası admin için geçersiz.
+* Sunucuya yalnızca SSH anahtarıyla girilir.
+* **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).
+
+---
+
 ## 🗓️ Dönem Yol Haritası (Fourteen Weeks Roadmap)
 
 * [x] **Week 01:** Project inception & fundamentals, repository setup, stack selection & justification.
@@ -557,5 +644,5 @@ Sistemin uygulama kodu dışında iletişim kurduğu veya bağımlı olduğu har
 * [x] **Week 10:** Views & front-end integration — *covered in Week 08 & Week 09:* modern portal homepage and redesign of all pages per [brand.md](./brand.md) & [DESIGN.md](./DESIGN.md) (Week 08), role-based dynamic navbar (`views/partials/navbar.php`) and user-specific pages `/dashboard`, `/my-jobs`, `/my-applications` (Week 09).
 * [x] **Week 11:** Authentication & authorization — *covered in Week 09:* registration, login/logout, Bcrypt passwords, `AuthMiddleware` RBAC & ownership guards, admin panel and `ddd.md` Section 8 authorization matrix.
 * [x] **Week 12:** Service Layers & Out Services — Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`), and a second out service: **Frankfurter (ECB) exchange rates** via [`ExchangeRateService`](./src/Services/ExchangeRateService.php) for salary conversion (`/api/exchange-rates`, `/api/exchange-rates/convert`). Migrations `008` and `009` (created but intentionally left pending in Week 06) were applied, fixing job posting and job application (HTTP 500 on missing columns).
-* [ ] **Week 13:** Deployment & CI/CD.
+* [x] **Week 13:** Deployment & CI/CD — live on a DigitalOcean Droplet (1 GB + 2 GB swap) with **Coolify** (GitHub App webhook → Dockerfile build → rolling update), persistent SQLite volume, production env vars, `docker/entrypoint.sh` auto-migrations, `.dockerignore`, and fixes for `.htaccess` RewriteBase and fresh-database migrations. Live: [http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io). See [Deployment & CI/CD](#deployment-section).
 * [ ] **Week 14:** Final presentations — system handover.
