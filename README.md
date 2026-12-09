@@ -650,3 +650,23 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
 * [x] **Week 12:** Service Layers & Out Services — Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`), and a second out service: **Frankfurter (ECB) exchange rates** via [`ExchangeRateService`](./src/Services/ExchangeRateService.php) for salary conversion (`/api/exchange-rates`, `/api/exchange-rates/convert`). Migrations `008` and `009` (created but intentionally left pending in Week 06) were applied, fixing job posting and job application (HTTP 500 on missing columns).
 * [x] **Week 13:** Deployment & CI/CD — live on a DigitalOcean Droplet (1 GB + 2 GB swap) with **Coolify** (GitHub App webhook → Dockerfile build → rolling update), persistent SQLite volume, production env vars, `docker/entrypoint.sh` auto-migrations, `.dockerignore`, and fixes for `.htaccess` RewriteBase and fresh-database migrations. Live: [http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io). See [Deployment & CI/CD](#deployment-section).
 * [ ] **Week 14:** Final presentations — system handover.
+
+---
+
+<a id="live"></a>
+## 🌐 Canlı Sistem (Live Demo)
+
+[![Canlı Siteyi Aç](https://img.shields.io/badge/CANLI-Siteyi%20A%C3%A7-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io)
+
+👉 **[http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io)**
+
+| Sayfa | Bağlantı |
+| :--- | :--- |
+| 🏠 Ana Sayfa | [`/`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/) |
+| 💼 İş & Staj İlanları (döviz çevirili maaşlar) | [`/jobs`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/jobs) |
+| 👥 Mezunlar | [`/users`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/users) |
+| 🔑 Giriş / 📝 Kayıt | [`/login`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/login) · [`/register`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/register) |
+| 📚 Swagger UI (REST API) | [`/api/swagger`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/swagger) |
+| ❤️ Sağlık Kontrolü | [`/api/health`](http://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/health) |
+
+> Demo hesaplar ve parolaları için bkz. [Hızlı Test Hesapları](#auth-section). Sistem DigitalOcean + Coolify üzerinde çalışır ve `main` dalına yapılan her push ile otomatik güncellenir ([Deployment & CI/CD](#deployment-section)).
