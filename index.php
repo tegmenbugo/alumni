@@ -5,6 +5,15 @@
  * Assoc. Prof. Dr. Emre Akadal · Istanbul University
  */
 
+// 0. Yerel geliştirme sunucusu (php -S ... index.php): /assets altındaki gerçek dosyaları doğrudan sun.
+// Apache'de (Docker / canlı) bu işi .htaccess yapar.
+if (PHP_SAPI === 'cli-server') {
+    $staticPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    if ((str_starts_with($staticPath, '/assets/') || $staticPath === '/favicon.ico') && is_file(__DIR__ . $staticPath)) {
+        return false;
+    }
+}
+
 // 1. PSR-4 Benzeri Otomatik Yükleyici (Autoloader)
 spl_autoload_register(function ($class) {
     if (str_starts_with($class, 'App\\')) {

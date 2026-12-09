@@ -46,7 +46,7 @@ $gateLogoHeight = (int)($gateLogoHeight ?? 36);
         <rect x="105.5" y="25" width="4" height="6"/>
         <rect x="112" y="25" width="4" height="6"/>
         <!-- Orta blok, korniş ve tepe -->
-        <rect x="34" y="16" width="52" height="62"/>
+        <rect x="33.5" y="16" width="53" height="62"/>
         <rect x="31" y="12" width="58" height="5" rx="1"/>
         <rect x="48" y="7" width="24" height="6"/>
         <rect x="55" y="3.5" width="10" height="4" rx="1"/>

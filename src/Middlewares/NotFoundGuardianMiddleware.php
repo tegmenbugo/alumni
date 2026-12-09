@@ -48,7 +48,7 @@ class NotFoundGuardianMiddleware
                 'suggestions'      => $analysis['suggestions'],
                 'allowed_methods'  => $analysis['allowed_methods'] ?? null,
                 'timestamp'        => date('Y-m-d H:i:s'),
-                'documentation'    => 'http://localhost:8000/api/swagger'
+                'documentation'    => '/api/swagger'
             ], 404);
             return;
         }
