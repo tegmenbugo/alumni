@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hakkında · Alumni Tracking System</title>
+    <title><?= __('Hakkında · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -49,72 +50,74 @@
                         <span style="font-size: 2.5rem;">🏛️</span>
                         <div>
                             <span class="badge bg-primary-subtle text-primary border px-3 py-1 rounded-pill mb-1">
-                                YBSB3001 Web Programming
+                                <?= __('YBSB3001 Web Programming') ?>
+
                             </span>
-                            <h2 class="h3 fw-bold mb-0 text-dark">Proje Hakkında & Mimari Savunma</h2>
+                            <h2 class="h3 fw-bold mb-0 text-dark"><?= __('Proje Hakkında & Mimari Savunma') ?></h2>
                         </div>
                     </div>
 
                     <p class="lead text-secondary mb-4">
-                        <strong>Mezun Takip Sistemi (Alumni Tracking System)</strong>, İstanbul Üniversitesi İktisat Fakültesi Yönetim Bilişim Sistemleri Bölümü 2026-2027 Güz dönemi dönem projesi olarak geliştirilmiştir.
+                        <strong><?= __('Mezun Takip Sistemi (Alumni Tracking System)') ?></strong><?= __(', İstanbul Üniversitesi İktisat Fakültesi Yönetim Bilişim Sistemleri Bölümü 2026-2027 Güz dönemi dönem projesi olarak geliştirilmiştir.') ?>
+
                     </p>
 
                     <!-- Bilgi Izgarası -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block">Öğretim Üyesi</small>
-                                <strong class="text-dark">Doç. Dr. Emre Akadal</strong>
+                                <small class="text-muted d-block"><?= __('Öğretim Üyesi') ?></small>
+                                <strong class="text-dark"><?= __('Doç. Dr. Emre Akadal') ?></strong>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block">Geliştirici & Öğrenci</small>
-                                <strong class="text-primary">Battal Buğra Karataş (@tegmenbugo)</strong>
+                                <small class="text-muted d-block"><?= __('Geliştirici & Öğrenci') ?></small>
+                                <strong class="text-primary"><?= __('Battal Buğra Karataş (@tegmenbugo)') ?></strong>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block">Mimari Model</small>
-                                <strong class="text-dark">Saf (Native) PHP 8.3 OOP MVC</strong>
+                                <small class="text-muted d-block"><?= __('Mimari Model') ?></small>
+                                <strong class="text-dark"><?= __('Saf (Native) PHP 8.3 OOP MVC') ?></strong>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block">Kalıcı Depolama</small>
-                                <strong class="text-success">SQLite / MySQL (Volume Mount)</strong>
+                                <small class="text-muted d-block"><?= __('Kalıcı Depolama') ?></small>
+                                <strong class="text-success"><?= __('SQLite / MySQL (Volume Mount)') ?></strong>
                             </div>
                         </div>
                     </div>
 
                     <!-- Canlı Sözleşmeler -->
-                    <h5 class="fw-bold text-dark mb-3">📜 Proje Yaşayan Sözleşmeleri (Living Contracts):</h5>
+                    <h5 class="fw-bold text-dark mb-3"><?= __('📜 Proje Yaşayan Sözleşmeleri (Living Contracts):') ?></h5>
                     <div class="list-group mb-4">
                         <a href="https://github.com/tegmenbugo/alumni/blob/main/ddd.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
                             <div>
-                                <h6 class="mb-1 fw-bold text-primary">🗄️ ddd.md — Data Design Documentation</h6>
-                                <small class="text-muted">ERD diyagramı, DDL tabloları ve 1-N / N-M veri ilişkileri sözleşmesi.</small>
+                                <h6 class="mb-1 fw-bold text-primary"><?= __('🗄️ ddd.md — Data Design Documentation') ?></h6>
+                                <small class="text-muted"><?= __('ERD diyagramı, DDL tabloları ve 1-N / N-M veri ilişkileri sözleşmesi.') ?></small>
                             </div>
                             <span>↗</span>
                         </a>
                         <a href="https://github.com/tegmenbugo/alumni/blob/main/brand.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
                             <div>
-                                <h6 class="mb-1 fw-bold text-primary">🎨 brand.md — Marka Kimliği & Renk Paleti</h6>
-                                <small class="text-muted">İstanbul Üniversitesi kurumsal kimliği ve görsel dil standartları.</small>
+                                <h6 class="mb-1 fw-bold text-primary"><?= __('🎨 brand.md — Marka Kimliği & Renk Paleti') ?></h6>
+                                <small class="text-muted"><?= __('İstanbul Üniversitesi kurumsal kimliği ve görsel dil standartları.') ?></small>
                             </div>
                             <span>↗</span>
                         </a>
                         <a href="https://github.com/tegmenbugo/alumni/blob/main/DESIGN.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
                             <div>
-                                <h6 class="mb-1 fw-bold text-primary">📐 DESIGN.md — VoltAgent Standardında AI Tasarım Sistemi</h6>
-                                <small class="text-muted">Agent-readable CSS değişkenleri, tipografi ve bileşen spesifikasyonu.</small>
+                                <h6 class="mb-1 fw-bold text-primary"><?= __('📐 DESIGN.md — VoltAgent Standardında AI Tasarım Sistemi') ?></h6>
+                                <small class="text-muted"><?= __('Agent-readable CSS değişkenleri, tipografi ve bileşen spesifikasyonu.') ?></small>
                             </div>
                             <span>↗</span>
                         </a>
                     </div>
 
                     <div class="text-center pt-3 border-top">
-                        <a href="/" class="btn btn-primary px-4 fw-semibold">🏠 Ana Sayfaya Dön</a>
+                        <a href="/" class="btn btn-primary px-4 fw-semibold"><?= __('🏠 Ana Sayfaya Dön') ?></a>
                     </div>
                 </div>
             </div>

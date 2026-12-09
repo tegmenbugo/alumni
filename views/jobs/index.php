@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kariyer & İlanlar · Alumni Tracking System</title>
+    <title><?= __('Kariyer & İlanlar · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -107,21 +108,23 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        💼 İstanbul Üniversitesi Mezun Kariyer Merkezi
+                        <?= __('💼 İstanbul Üniversitesi Mezun Kariyer Merkezi') ?>
+
                     </span>
-                    <h1 class="h2 fw-bold mb-1">İş & Staj İlanları Portalı</h1>
-                    <p class="mb-0 opacity-75 small">Mezunlarımızın ve partner teknoloji şirketlerinin güncel kariyer fırsatları.</p>
+                    <h1 class="h2 fw-bold mb-1"><?= __('İş & Staj İlanları Portalı') ?></h1>
+                    <p class="mb-0 opacity-75 small"><?= __('Mezunlarımızın ve partner teknoloji şirketlerinin güncel kariyer fırsatları.') ?></p>
                 </div>
                 <?php $heroUser = \App\Middlewares\AuthMiddleware::user(); ?>
                 <?php if ($heroUser === null): ?>
                     <!-- Ziyaretçi: ilan yayınlamak için giriş -->
                     <div>
-                        <a href="/login?from=%2Fjobs%3Fnew%3D1" class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm">+ İlan Yayınla</a>
+                        <a href="/login?from=%2Fjobs%3Fnew%3D1" class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm"><?= __('+ İlan Yayınla') ?></a>
                     </div>
                 <?php elseif (\App\Middlewares\AuthMiddleware::canPostJob($heroUser)): ?>
                     <div>
                         <button class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#newJobModal">
-                            + Yeni İlan Oluştur
+                            <?= __('+ Yeni İlan Oluştur') ?>
+
                         </button>
                     </div>
                 <?php endif; ?>
@@ -139,16 +142,17 @@
         <?php if (!$jobsAuthUser): ?>
             <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 shadow-sm rounded-3">
                 <div class="small">
-                    🔓 <strong>Ziyaretçi (Guest)</strong> modundasınız. İş ilanlarına başvurmak veya yeni ilan açmak için giriş yapmalısınız.
+                    🔓 <strong><?= __('Ziyaretçi (Guest)') ?></strong> <?= __('modundasınız. İş ilanlarına başvurmak veya yeni ilan açmak için giriş yapmalısınız.') ?>
+
                 </div>
-                <a href="/login?from=/jobs" class="btn btn-sm btn-primary fw-semibold">🔑 Giriş Yap</a>
+                <a href="/login?from=/jobs" class="btn btn-sm btn-primary fw-semibold"><?= __('🔑 Giriş Yap') ?></a>
             </div>
         <?php elseif (($jobsAuthUser['role'] ?? '') === 'student'): ?>
             <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 shadow-sm rounded-3">
                 <div class="small">
-                    📚 <strong><?= htmlspecialchars($jobsAuthUser['name']) ?> (student)</strong> hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak <strong>yeni iş ilanı yayınlayamazlar</strong> (<code>AuthMiddleware: 403 Forbidden</code>).
+                    📚 <strong><?= htmlspecialchars($jobsAuthUser['name']) ?> <?= __('(student)') ?></strong> <?= __('hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak') ?> <strong><?= __('yeni iş ilanı yayınlayamazlar') ?></strong> (<code>AuthMiddleware: 403 Forbidden</code>).
                 </div>
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Salt Başvuru Yetkisi</span>
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning"><?= __('Salt Başvuru Yetkisi') ?></span>
             </div>
         <?php endif; ?>
 
@@ -176,23 +180,23 @@
                 </div>
                 <div class="col-md-3">
                     <select name="type" class="form-select">
-                        <option value="">Tüm Çalışma Şekilleri</option>
-                        <option value="Tam Zamanlı" <?= (($_GET['type'] ?? '') === 'Tam Zamanlı') ? 'selected' : '' ?>>Tam Zamanlı</option>
-                        <option value="Yarı Zamanlı" <?= (($_GET['type'] ?? '') === 'Yarı Zamanlı') ? 'selected' : '' ?>>Yarı Zamanlı</option>
-                        <option value="Staj" <?= (($_GET['type'] ?? '') === 'Staj') ? 'selected' : '' ?>>Staj</option>
-                        <option value="Freelance" <?= (($_GET['type'] ?? '') === 'Freelance') ? 'selected' : '' ?>>Freelance</option>
+                        <option value=""><?= __('Tüm Çalışma Şekilleri') ?></option>
+                        <option value="Tam Zamanlı" <?= (($_GET['type'] ?? '') === 'Tam Zamanlı') ? 'selected' : '' ?>><?= __('Tam Zamanlı') ?></option>
+                        <option value="Yarı Zamanlı" <?= (($_GET['type'] ?? '') === 'Yarı Zamanlı') ? 'selected' : '' ?>><?= __('Yarı Zamanlı') ?></option>
+                        <option value="Staj" <?= (($_GET['type'] ?? '') === 'Staj') ? 'selected' : '' ?>><?= __('Staj') ?></option>
+                        <option value="Freelance" <?= (($_GET['type'] ?? '') === 'Freelance') ? 'selected' : '' ?>><?= __('Freelance') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <select name="workplace" class="form-select">
-                        <option value="">Tüm Ortamlar</option>
-                        <option value="Hibrit" <?= (($_GET['workplace'] ?? '') === 'Hibrit') ? 'selected' : '' ?>>Hibrit</option>
-                        <option value="Uzaktan / Remote" <?= (($_GET['workplace'] ?? '') === 'Uzaktan / Remote') ? 'selected' : '' ?>>Uzaktan</option>
-                        <option value="Ofisten" <?= (($_GET['workplace'] ?? '') === 'Ofisten') ? 'selected' : '' ?>>Ofisten</option>
+                        <option value=""><?= __('Tüm Ortamlar') ?></option>
+                        <option value="Hibrit" <?= (($_GET['workplace'] ?? '') === 'Hibrit') ? 'selected' : '' ?>><?= __('Hibrit') ?></option>
+                        <option value="Uzaktan / Remote" <?= (($_GET['workplace'] ?? '') === 'Uzaktan / Remote') ? 'selected' : '' ?>><?= __('Uzaktan') ?></option>
+                        <option value="Ofisten" <?= (($_GET['workplace'] ?? '') === 'Ofisten') ? 'selected' : '' ?>><?= __('Ofisten') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Filtrele</button>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold"><?= __('Filtrele') ?></button>
                 </div>
             </form>
 
@@ -215,9 +219,9 @@
                     return '/jobs' . ($params ? '?' . http_build_query($params) : '');
                 };
             ?>
-            <div class="d-flex flex-wrap gap-2 mt-3 quick-chips" aria-label="Hızlı filtreler">
+            <div class="d-flex flex-wrap gap-2 mt-3 quick-chips" aria-label="<?= __('Hızlı filtreler') ?>">
                 <a href="<?= htmlspecialchars($chipUrl(array_intersect_key($chipBase, ['q' => 1]))) ?>"
-                   class="quick-chip <?= empty($chipBase['type']) && empty($chipBase['workplace']) ? 'active' : '' ?>">Tümü</a>
+                   class="quick-chip <?= empty($chipBase['type']) && empty($chipBase['workplace']) ? 'active' : '' ?>"><?= __('Tümü') ?></a>
                 <?php foreach ($quickChips as [$chipKey, $chipValue, $chipLabel]): ?>
                     <?php
                         $isActiveChip = ($chipBase[$chipKey] ?? '') === $chipValue;
@@ -258,7 +262,7 @@
                                             <?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?>
                                         </span>
                                         <?php if (ui_is_new($job['created_at'] ?? null)): ?>
-                                            <span class="badge bg-warning text-dark">✨ Yeni</span>
+                                            <span class="badge bg-warning text-dark"><?= __('✨ Yeni') ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -279,7 +283,7 @@
                             <div class="pt-3 border-top mt-auto">
                                 <?php if (!empty($job['salary_min'])): ?>
                                     <div class="small mb-2">
-                                        <span class="text-muted">💰 Maaş:</span>
+                                        <span class="text-muted"><?= __('💰 Maaş:') ?></span>
                                         <strong class="text-success">
                                             <?= ui_money($job['salary_min'], $job['salary_currency'] ?? 'TRY') ?>
                                             <?php if (!empty($job['salary_max']) && $job['salary_max'] != $job['salary_min']): ?>
@@ -307,7 +311,8 @@
                                         <small class="text-muted">#<?= htmlspecialchars((string)$job['id']) ?></small>
                                     <?php endif; ?>
                                     <a href="/jobs/<?= $job['id'] ?>" class="btn btn-sm btn-outline-primary fw-semibold">
-                                        İlan Detayı & Başvur ➔
+                                        <?= __('İlan Detayı & Başvur ➔') ?>
+
                                     </a>
                                 </div>
                             </div>
@@ -318,9 +323,9 @@
                 <div class="col-12">
                     <div class="card card-custom p-5 text-center text-muted">
                         <div class="fs-1 mb-2">💼</div>
-                        <h5>Henüz bu kriterlere uygun ilan bulunmuyor.</h5>
-                        <p class="small mb-3">Filtreleri temizleyebilir veya yeni bir iş ilanı yayınlayabilirsiniz.</p>
-                        <a href="/jobs" class="btn btn-sm btn-outline-secondary">Tüm İlanları Göster</a>
+                        <h5><?= __('Henüz bu kriterlere uygun ilan bulunmuyor.') ?></h5>
+                        <p class="small mb-3"><?= __('Filtreleri temizleyebilir veya yeni bir iş ilanı yayınlayabilirsiniz.') ?></p>
+                        <a href="/jobs" class="btn btn-sm btn-outline-secondary"><?= __('Tüm İlanları Göster') ?></a>
                     </div>
                 </div>
             <?php endif; ?>
@@ -333,88 +338,90 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/jobs" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="newJobModalLabel">💼 Yeni Kariyer / Staj İlanı Yayınla</h5>
+                        <h5 class="modal-title fw-bold" id="newJobModalLabel"><?= __('💼 Yeni Kariyer / Staj İlanı Yayınla') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">
                         <?php if (!$jobsAuthUser): ?>
                             <div class="col-12">
                                 <div class="alert alert-warning mb-0 small">
-                                    🔑 Şu an oturum açmadınız. Formu gönderirseniz <code>AuthMiddleware</code> sizi giriş ekranına (<code>/login</code>) yönlendirecektir.
+                                    <?= __('🔑 Şu an oturum açmadınız. Formu gönderirseniz') ?> <code>AuthMiddleware</code> <?= __('sizi giriş ekranına (') ?><code>/login</code><?= __(') yönlendirecektir.') ?>
+
                                 </div>
                             </div>
                         <?php elseif (!$canPostJob): ?>
                             <div class="col-12">
                                 <div class="alert alert-danger mb-0 small">
-                                    🚫 Mevcut rolünüz: <strong><?= htmlspecialchars($jobsAuthUser['role']) ?></strong>. Öğrenci rolü ilan açamaz — gönderdiğinizde <code>AuthMiddleware</code> tarafından <strong>403 Forbidden</strong> ile engellenirsiniz.
+                                    <?= __('🚫 Mevcut rolünüz:') ?> <strong><?= htmlspecialchars($jobsAuthUser['role']) ?></strong><?= __('. Öğrenci rolü ilan açamaz — gönderdiğinizde') ?> <code>AuthMiddleware</code> <?= __('tarafından') ?> <strong><?= __('403 Forbidden') ?></strong> <?= __('ile engellenirsiniz.') ?>
+
                                 </div>
                             </div>
                         <?php endif; ?>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small">Pozisyon Başlığı * (Maks 120 Karakter)</label>
-                            <input type="text" name="title" class="form-control" placeholder="Örn: Junior Backend Developer" maxlength="120" required>
+                            <label class="form-label fw-semibold small"><?= __('Pozisyon Başlığı * (Maks 120 Karakter)') ?></label>
+                            <input type="text" name="title" class="form-control" placeholder="<?= __('Örn: Junior Backend Developer') ?>" maxlength="120" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small">Şirket Adı * (Maks 120 Karakter)</label>
-                            <input type="text" name="company_name" class="form-control" placeholder="Örn: Trendyol" maxlength="120" required>
+                            <label class="form-label fw-semibold small"><?= __('Şirket Adı * (Maks 120 Karakter)') ?></label>
+                            <input type="text" name="company_name" class="form-control" placeholder="<?= __('Örn: Trendyol') ?>" maxlength="120" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small">Yayınlayan Hesap (Oturum)</label>
+                            <label class="form-label fw-semibold small"><?= __('Yayınlayan Hesap (Oturum)') ?></label>
                             <input type="text" class="form-control bg-light" readonly
                                    value="<?= $jobsAuthUser ? htmlspecialchars($jobsAuthUser['name'] . ' (' . $jobsAuthUser['role'] . ')') : 'Oturum Açılmamış (Guest)' ?>">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small">Çalışma Şekli</label>
+                            <label class="form-label fw-semibold small"><?= __('Çalışma Şekli') ?></label>
                             <select name="employment_type" class="form-select">
-                                <option value="Tam Zamanlı">Tam Zamanlı</option>
-                                <option value="Yarı Zamanlı">Yarı Zamanlı</option>
-                                <option value="Staj">Staj</option>
-                                <option value="Freelance">Freelance</option>
+                                <option value="Tam Zamanlı"><?= __('Tam Zamanlı') ?></option>
+                                <option value="Yarı Zamanlı"><?= __('Yarı Zamanlı') ?></option>
+                                <option value="Staj"><?= __('Staj') ?></option>
+                                <option value="Freelance"><?= __('Freelance') ?></option>
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small">Ortam Modeli</label>
+                            <label class="form-label fw-semibold small"><?= __('Ortam Modeli') ?></label>
                             <select name="workplace_type" class="form-select">
-                                <option value="Hibrit">Hibrit</option>
-                                <option value="Uzaktan / Remote">Uzaktan</option>
-                                <option value="Ofisten">Ofisten</option>
+                                <option value="Hibrit"><?= __('Hibrit') ?></option>
+                                <option value="Uzaktan / Remote"><?= __('Uzaktan') ?></option>
+                                <option value="Ofisten"><?= __('Ofisten') ?></option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">Şehir / Lokasyon (Opsiyonel)</label>
-                            <input type="text" name="location" class="form-control" placeholder="Örn: İstanbul, Türkiye" maxlength="100">
+                            <label class="form-label fw-semibold small"><?= __('Şehir / Lokasyon (Opsiyonel)') ?></label>
+                            <input type="text" name="location" class="form-control" placeholder="<?= __('Örn: İstanbul, Türkiye') ?>" maxlength="100">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small">Min Maaş (Opsiyonel)</label>
+                            <label class="form-label fw-semibold small"><?= __('Min Maaş (Opsiyonel)') ?></label>
                             <input type="number" name="salary_min" class="form-control" placeholder="45000" min="0">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small">Max Maaş (Opsiyonel)</label>
+                            <label class="form-label fw-semibold small"><?= __('Max Maaş (Opsiyonel)') ?></label>
                             <input type="number" name="salary_max" class="form-control" placeholder="65000" min="0">
                         </div>
                         <div class="col-md-2">
-                            <label class="form-label fw-semibold small" for="salary_currency">Para Birimi</label>
+                            <label class="form-label fw-semibold small" for="salary_currency"><?= __('Para Birimi') ?></label>
                             <select name="salary_currency" id="salary_currency" class="form-select">
-                                <option value="TRY" selected>₺ TRY</option>
-                                <option value="USD">$ USD</option>
-                                <option value="EUR">€ EUR</option>
+                                <option value="TRY" selected><?= __('₺ TRY') ?></option>
+                                <option value="USD"><?= __('$ USD') ?></option>
+                                <option value="EUR"><?= __('€ EUR') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <div class="form-text mt-0">💱 Maaş girildiğinde ilan kartlarında diğer para birimlerindeki karşılığı ECB güncel kurlarıyla otomatik gösterilir.</div>
+                            <div class="form-text mt-0"><?= __('💱 Maaş girildiğinde ilan kartlarında diğer para birimlerindeki karşılığı ECB güncel kurlarıyla otomatik gösterilir.') ?></div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">İş Tanımı & Sorumluluklar (Opsiyonel)</label>
-                            <textarea name="description" class="form-control" rows="3" placeholder="Pozisyon detayları..."></textarea>
+                            <label class="form-label fw-semibold small"><?= __('İş Tanımı & Sorumluluklar (Opsiyonel)') ?></label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="<?= __('Pozisyon detayları...') ?>"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Aranan Nitelikler & Yetkinlikler (Opsiyonel)</label>
-                            <textarea name="requirements" class="form-control" rows="2" placeholder="PHP, Docker, SQL bilgisi..."></textarea>
+                            <label class="form-label fw-semibold small"><?= __('Aranan Nitelikler & Yetkinlikler (Opsiyonel)') ?></label>
+                            <textarea name="requirements" class="form-control" rows="2" placeholder="<?= __('PHP, Docker, SQL bilgisi...') ?>"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer p-3 bg-light rounded-bottom-4">
-                        <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">İptal</button>
-                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold">İlanı Yayınla (POST /jobs)</button>
+                        <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal"><?= __('İptal') ?></button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold"><?= __('İlanı Yayınla (POST /jobs)') ?></button>
                     </div>
                 </form>
             </div>

@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Şifremi Unuttum · Alumni Tracking System</title>
+    <title><?= __('Şifremi Unuttum · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -64,16 +65,18 @@
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        📧 Mailtrap Out Service
+                        <?= __('📧 Mailtrap Out Service') ?>
+
                     </span>
-                    <h1 class="h3 fw-bold mb-3">Parolanızı mı unuttunuz?</h1>
+                    <h1 class="h3 fw-bold mb-3"><?= __('Parolanızı mı unuttunuz?') ?></h1>
                     <p class="small opacity-90 mb-4">
-                        Endişelenmeyin. Kayıtlı e-posta adresinize tek kullanımlık bir sıfırlama bağlantısı gönderelim.
+                        <?= __('Endişelenmeyin. Kayıtlı e-posta adresinize tek kullanımlık bir sıfırlama bağlantısı gönderelim.') ?>
+
                     </p>
 
-                    <div class="step mb-2 small"><strong>1.</strong> E-posta adresinizi girin.</div>
-                    <div class="step mb-2 small"><strong>2.</strong> Gelen kutunuzdaki bağlantıya tıklayın (60 dakika geçerli).</div>
-                    <div class="step mb-2 small"><strong>3.</strong> Yeni parolanızı belirleyip giriş yapın.</div>
+                    <div class="step mb-2 small"><strong>1.</strong> <?= __('E-posta adresinizi girin.') ?></div>
+                    <div class="step mb-2 small"><strong>2.</strong> <?= __('Gelen kutunuzdaki bağlantıya tıklayın (60 dakika geçerli).') ?></div>
+                    <div class="step mb-2 small"><strong>3.</strong> <?= __('Yeni parolanızı belirleyip giriş yapın.') ?></div>
                 </div>
             </div>
 
@@ -81,8 +84,8 @@
             <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
-                        <h2 class="h4 fw-bold mb-1">🔐 Şifremi Unuttum</h2>
-                        <p class="text-muted small mb-0">Hesabınıza kayıtlı e-posta adresini giriniz.</p>
+                        <h2 class="h4 fw-bold mb-1"><?= __('🔐 Şifremi Unuttum') ?></h2>
+                        <p class="text-muted small mb-0"><?= __('Hesabınıza kayıtlı e-posta adresini giriniz.') ?></p>
                     </div>
 
                     <?php if (!empty($message)): ?>
@@ -93,7 +96,7 @@
 
                     <form method="POST" action="/forgot-password" id="forgotForm" data-no-submit-guard novalidate><?= \App\Core\Security::csrfField() ?>
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold">📧 E-Posta Adresi</label>
+                            <label for="email" class="form-label fw-semibold"><?= __('📧 E-Posta Adresi') ?></label>
                             <input type="email" name="email" id="email"
                                    class="form-control form-control-lg <?= !empty($errors['email']) ? 'is-invalid' : '' ?>"
                                    placeholder="ornek@alumni.iu.edu.tr"
@@ -105,17 +108,19 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-3" id="forgotBtn">
-                            📨 Sıfırlama Bağlantısı Gönder
+                            <?= __('📨 Sıfırlama Bağlantısı Gönder') ?>
+
                         </button>
 
                         <div class="text-center">
-                            <a href="/login" class="fw-semibold text-decoration-none small">← Giriş sayfasına dön</a>
+                            <a href="/login" class="fw-semibold text-decoration-none small"><?= __('← Giriş sayfasına dön') ?></a>
                         </div>
                     </form>
 
                     <div class="mt-4 pt-4 border-top small text-muted">
-                        🛡️ Güvenlik gereği, e-posta adresi sistemde kayıtlı olsun ya da olmasın aynı mesajı gösteriyoruz.
-                        Bağlantı yalnızca bir kez kullanılabilir ve aynı hesap için dakikada en fazla bir e-posta gönderilir.
+                        <?= __('🛡️ Güvenlik gereği, e-posta adresi sistemde kayıtlı olsun ya da olmasın aynı mesajı gösteriyoruz.
+                        Bağlantı yalnızca bir kez kullanılabilir ve aynı hesap için dakikada en fazla bir e-posta gönderilir.') ?>
+
                     </div>
                 </div>
             </div>

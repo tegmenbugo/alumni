@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($user['name']) ?> · Mezun Profili</title>
+    <title><?= htmlspecialchars($user['name']) ?> <?= __('· Mezun Profili') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -100,9 +101,9 @@
     <div class="profile-header text-center">
         <div class="container">
             <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                Mezun Kimlik No: #<?= htmlspecialchars((string)$user['id']) ?>
+                <?= __('Mezun Kimlik No: #') ?><?= htmlspecialchars((string)$user['id']) ?>
             </span>
-            <h1 class="h3 fw-bold mb-0">İstanbul Üniversitesi Mezun Profili</h1>
+            <h1 class="h3 fw-bold mb-0"><?= __('İstanbul Üniversitesi Mezun Profili') ?></h1>
         </div>
     </div>
 
@@ -113,7 +114,7 @@
                     <?php if (!empty($flash)): ?>
                         <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
                             <i class="bi bi-check-circle" aria-hidden="true"></i> <?= htmlspecialchars($flash) ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
                         </div>
                     <?php endif; ?>
                     <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom flex-wrap">
@@ -141,7 +142,7 @@
 
                     <!-- Hafta 13 · Feedback 4: Mezun profili (biyografi ve sosyal bağlantılar) -->
                     <?php if (!empty($profile['bio']) || $hasSocial): ?>
-                        <h5 class="fw-bold mb-3 text-secondary">Hakkında</h5>
+                        <h5 class="fw-bold mb-3 text-secondary"><?= __('Hakkında') ?></h5>
                         <?php if (!empty($profile['bio'])): ?>
                             <p class="profile-bio mb-3"><?= htmlspecialchars($profile['bio']) ?></p>
                         <?php endif; ?>
@@ -149,29 +150,29 @@
                             <div class="d-flex flex-wrap gap-2 mb-4">
                                 <?php if (!empty($profile['linkedin_url'])): ?>
                                     <a class="social-btn" href="<?= htmlspecialchars($profile['linkedin_url']) ?>" target="_blank" rel="noopener noreferrer">
-                                        <i class="bi bi-linkedin" aria-hidden="true"></i> LinkedIn <i class="bi bi-box-arrow-up-right small text-muted" aria-hidden="true"></i>
+                                        <i class="bi bi-linkedin" aria-hidden="true"></i> <?= __('LinkedIn') ?> <i class="bi bi-box-arrow-up-right small text-muted" aria-hidden="true"></i>
                                     </a>
                                 <?php endif; ?>
                                 <?php if (!empty($profile['github_url'])): ?>
                                     <a class="social-btn" href="<?= htmlspecialchars($profile['github_url']) ?>" target="_blank" rel="noopener noreferrer">
-                                        <i class="bi bi-github" aria-hidden="true"></i> GitHub <i class="bi bi-box-arrow-up-right small text-muted" aria-hidden="true"></i>
+                                        <i class="bi bi-github" aria-hidden="true"></i> <?= __('GitHub') ?> <i class="bi bi-box-arrow-up-right small text-muted" aria-hidden="true"></i>
                                     </a>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
                     <?php elseif ($isOwn && $profileEmpty): ?>
                         <div class="alert alert-info d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
-                            <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Profiliniz henüz boş. Kısa bir biyografi ile LinkedIn ve GitHub bağlantılarınızı ekleyerek mezun ağında öne çıkın.</span>
-                            <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-sm btn-primary fw-semibold">Profili Tamamla</a>
+                            <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i> <?= __('Profiliniz henüz boş. Kısa bir biyografi ile LinkedIn ve GitHub bağlantılarınızı ekleyerek mezun ağında öne çıkın.') ?></span>
+                            <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-sm btn-primary fw-semibold"><?= __('Profili Tamamla') ?></a>
                         </div>
                     <?php endif; ?>
 
                     <!-- Detay Bilgi Kutuları -->
-                    <h5 class="fw-bold mb-3 text-secondary">Akademik ve İletişim Bilgileri</h5>
+                    <h5 class="fw-bold mb-3 text-secondary"><?= __('Akademik ve İletişim Bilgileri') ?></h5>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="info-box">
-                                <small class="text-muted d-block mb-1">E-Posta Adresi</small>
+                                <small class="text-muted d-block mb-1"><?= __('E-Posta Adresi') ?></small>
                                 <strong class="text-dark">
                                     <?= htmlspecialchars($user['email'] ?? 'Kayıtlı e-posta yok') ?>
                                 </strong>
@@ -179,7 +180,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-box">
-                                <small class="text-muted d-block mb-1">Mezuniyet Yılı</small>
+                                <small class="text-muted d-block mb-1"><?= __('Mezuniyet Yılı') ?></small>
                                 <strong class="text-primary">
                                     <?= htmlspecialchars((string)($user['graduationYear'] ?? 'Belirtilmedi')) ?>
                                 </strong>
@@ -187,7 +188,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-box">
-                                <small class="text-muted d-block mb-1">Bölüm / Fakülte</small>
+                                <small class="text-muted d-block mb-1"><?= __('Bölüm / Fakülte') ?></small>
                                 <strong class="text-dark">
                                     <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
                                 </strong>
@@ -195,7 +196,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-box">
-                                <small class="text-muted d-block mb-1">Mevcut Şirket / Pozisyon</small>
+                                <small class="text-muted d-block mb-1"><?= __('Mevcut Şirket / Pozisyon') ?></small>
                                 <strong class="text-dark">
                                     <?= htmlspecialchars($user['company'] ?? 'Serbest / Belirtilmedi') ?>
                                 </strong>
@@ -206,7 +207,8 @@
                     <!-- Aksiyon Barı: düzenleme yalnızca sahibi/admin, silme yalnızca admin -->
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
                         <a href="/users" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left" aria-hidden="true"></i> Mezun Rehberi
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i> <?= __('Mezun Rehberi') ?>
+
                         </a>
                         <?php if ($canEdit || $canDelete): ?>
                             <div class="d-flex gap-2">
@@ -219,7 +221,8 @@
                                     <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
                                           onsubmit="return confirm(<?= htmlspecialchars(json_encode($user['name'] . ' isimli mezun kaydını silmek istediğinize emin misiniz?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
                                         <button type="submit" class="btn btn-outline-danger">
-                                            <i class="bi bi-trash" aria-hidden="true"></i> Sil
+                                            <i class="bi bi-trash" aria-hidden="true"></i> <?= __('Sil') ?>
+
                                         </button>
                                     </form>
                                 <?php endif; ?>

@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
-    <title>Yeni Parola Belirle · Alumni Tracking System</title>
+    <title><?= __('Yeni Parola Belirle · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -47,19 +48,19 @@
                 <!-- Geçersiz / Süresi Dolmuş Bağlantı -->
                 <div class="text-center">
                     <div class="display-6 mb-3">⌛</div>
-                    <h2 class="h4 fw-bold mb-2">Bağlantı geçersiz veya süresi dolmuş</h2>
+                    <h2 class="h4 fw-bold mb-2"><?= __('Bağlantı geçersiz veya süresi dolmuş') ?></h2>
                     <p class="text-muted small mb-4">
                         <?= htmlspecialchars($message ?? 'Şifre sıfırlama bağlantıları 60 dakika geçerlidir ve yalnızca bir kez kullanılabilir.') ?>
                     </p>
-                    <a href="/forgot-password" class="btn btn-primary fw-bold px-4">📨 Yeni Bağlantı Talep Et</a>
+                    <a href="/forgot-password" class="btn btn-primary fw-bold px-4"><?= __('📨 Yeni Bağlantı Talep Et') ?></a>
                     <div class="mt-3">
-                        <a href="/login" class="small text-decoration-none fw-semibold">← Giriş sayfasına dön</a>
+                        <a href="/login" class="small text-decoration-none fw-semibold"><?= __('← Giriş sayfasına dön') ?></a>
                     </div>
                 </div>
             <?php else: ?>
                 <div class="mb-4">
-                    <h2 class="h4 fw-bold mb-1">🔑 Yeni Parola Belirle</h2>
-                    <p class="text-muted small mb-0">En az 6 karakter, en az 1 harf ve 1 rakam içermelidir.</p>
+                    <h2 class="h4 fw-bold mb-1"><?= __('🔑 Yeni Parola Belirle') ?></h2>
+                    <p class="text-muted small mb-0"><?= __('En az 6 karakter, en az 1 harf ve 1 rakam içermelidir.') ?></p>
                 </div>
 
                 <?php if (!empty($message) && !empty($errors)): ?>
@@ -72,7 +73,7 @@
                     <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
 
                     <div class="mb-3">
-                        <label for="password" class="form-label fw-semibold">🔒 Yeni Parola</label>
+                        <label for="password" class="form-label fw-semibold"><?= __('🔒 Yeni Parola') ?></label>
                         <input type="password" name="password" id="password"
                                class="form-control form-control-lg <?= !empty($errors['password']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required minlength="6" autofocus>
@@ -82,7 +83,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="password_confirm" class="form-label fw-semibold">🔒 Yeni Parola (Tekrar)</label>
+                        <label for="password_confirm" class="form-label fw-semibold"><?= __('🔒 Yeni Parola (Tekrar)') ?></label>
                         <input type="password" name="password_confirm" id="password_confirm"
                                class="form-control form-control-lg <?= !empty($errors['password_confirm']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required minlength="6">
@@ -92,7 +93,8 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold" id="resetBtn">
-                        ✅ Parolamı Güncelle
+                        <?= __('✅ Parolamı Güncelle') ?>
+
                     </button>
                 </form>
             <?php endif; ?>

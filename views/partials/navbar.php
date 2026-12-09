@@ -63,14 +63,14 @@ if ($navUser) {
         <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
             <div>
-                <div class="lh-1" style="font-size: 1.1rem; color: #1e3a8a;">Alumni Tracking</div>
+                <div class="lh-1" style="font-size: 1.1rem; color: #1e3a8a;"><?= __('Alumni Tracking') ?></div>
                 <!-- Alt başlık: büyük harf + harf aralığı ile "Alumni Tracking" genişliğine hizalı (ölçüm: ~136px) -->
-                <small class="d-none d-sm-block brand-tagline">İstanbul Üniversitesi</small>
+                <small class="d-none d-sm-block brand-tagline"><?= __('İstanbul Üniversitesi') ?></small>
             </div>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>"
-                aria-controls="<?= htmlspecialchars($navbarId) ?>" aria-expanded="false" aria-label="Menüyü aç/kapat">
+                aria-controls="<?= htmlspecialchars($navbarId) ?>" aria-expanded="false" aria-label="<?= __('Menüyü aç/kapat') ?>">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -89,7 +89,7 @@ if ($navUser) {
                 <?php if (!empty($navGroups['admin'])): ?>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle<?= $adminActive ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-gear" aria-hidden="true"></i><span>Yönetim</span>
+                            <i class="bi bi-gear" aria-hidden="true"></i><span><?= __('Yönetim') ?></span>
                         </a>
                         <ul class="dropdown-menu shadow-sm border-0">
                             <?php foreach ($navGroups['admin'] as $item): ?>
@@ -112,6 +112,22 @@ if ($navUser) {
                     <div class="d-none d-xl-flex"><?= $extraActions ?></div>
                 <?php endif; ?>
 
+                <!-- lang-switch -->
+                <div class="lang-switch" role="group" aria-label="<?= __('Dil / Language') ?>">
+                    <i class="bi bi-globe2" aria-hidden="true"></i>
+                    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl('tr')) ?>" class="<?= \App\Core\Lang::current() === 'tr' ? 'active' : '' ?>" hreflang="tr" lang="tr" <?= \App\Core\Lang::current() === 'tr' ? 'aria-current="true"' : '' ?>><?= __('TR') ?></a>
+                    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl('en')) ?>" class="<?= \App\Core\Lang::current() === 'en' ? 'active' : '' ?>" hreflang="en" lang="en" <?= \App\Core\Lang::current() === 'en' ? 'aria-current="true"' : '' ?>><?= __('EN') ?></a>
+                </div>
+                <style>
+                    .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 8px; border: 1px solid #e2e8f0; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+                    .lang-switch .bi { color: #94a3b8; margin-right: 2px; }
+                    .lang-switch a { padding: 3px 8px; border-radius: 999px; color: #64748b; text-decoration: none; }
+                    .lang-switch a:hover { color: #1e3a8a; background: #f1f5f9; }
+                    .lang-switch a.active { background: #1e3a8a; color: #ffffff; }
+                    @media (max-width: 991.98px) { .lang-switch { align-self: flex-start; } }
+                </style>
+                <!-- /lang-switch -->
+
                 <?php foreach ($navGroups['cta'] as $item): ?>
                     <?php if ($currentPath === '/jobs'): ?>
                         <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" data-bs-toggle="modal" data-bs-target="#newJobModal" title="<?= htmlspecialchars($item['label']) ?>">
@@ -127,7 +143,7 @@ if ($navUser) {
                 <?php if ($navUser): ?>
                     <div class="dropdown">
                         <button class="btn nav-user-toggle dropdown-toggle d-flex align-items-center gap-2<?= $userActive ? ' is-active' : '' ?>"
-                                type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="Hesap menüsü">
+                                type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="<?= __('Hesap menüsü') ?>">
                             <span class="nav-avatar" style="<?= ui_avatar_style($navUser['name'] ?? '') ?>"><?= htmlspecialchars(ui_initials($navUser['name'] ?? '')) ?></span>
                             <span class="fw-semibold nav-hide-lg"><?= htmlspecialchars($navFirstName) ?></span>
                         </button>
@@ -148,17 +164,20 @@ if ($navUser) {
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-danger" href="/logout">
-                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Çıkış Yap
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i><?= __('Çıkış Yap') ?>
+
                                 </a>
                             </li>
                         </ul>
                     </div>
                 <?php else: ?>
                     <a href="/login" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
-                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> <?= __('Giriş Yap') ?>
+
                     </a>
                     <a href="/register" class="btn btn-primary btn-sm px-3 fw-semibold">
-                        <i class="bi bi-person-plus" aria-hidden="true"></i> Kayıt Ol
+                        <i class="bi bi-person-plus" aria-hidden="true"></i> <?= __('Kayıt Ol') ?>
+
                     </a>
                 <?php endif; ?>
             </div>

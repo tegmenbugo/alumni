@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Sayfa Bulunamadı · Alumni Tracking System</title>
+    <title><?= __('404 - Sayfa Bulunamadı · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <meta http-equiv="refresh" content="7;url=/">
@@ -59,8 +60,8 @@
         <!-- Başlık & İkon Alanı -->
         <div class="error-header">
             <div class="error-code">404</div>
-            <h2 class="h4 fw-bold mt-2 mb-1">Aradığınız Sayfa Mezun Olmuş Olabilir!</h2>
-            <p class="mb-0 opacity-75 small">Talep edilen web sayfası bulunamadı veya taşındı.</p>
+            <h2 class="h4 fw-bold mt-2 mb-1"><?= __('Aradığınız Sayfa Mezun Olmuş Olabilir!') ?></h2>
+            <p class="mb-0 opacity-75 small"><?= __('Talep edilen web sayfası bulunamadı veya taşındı.') ?></p>
         </div>
 
         <!-- Gövde Alanı -->
@@ -69,13 +70,13 @@
             <div class="alert alert-warning border-warning-subtle d-flex align-items-start gap-3 mb-4" role="alert">
                 <span style="font-size: 1.8rem; line-height: 1;">🛡️</span>
                 <div class="flex-grow-1">
-                    <h6 class="alert-heading fw-bold mb-1">404 Guardian Gerekçesi (Reason):</h6>
+                    <h6 class="alert-heading fw-bold mb-1"><?= __('404 Guardian Gerekçesi (Reason):') ?></h6>
                     <p class="mb-1 small text-dark">
                         <?= !empty($reason) ? htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') : 'Bu adrese ait hiçbir yönlendirme kuralı veya sayfa bulunmamaktadır.' ?>
                     </p>
                     <?php if (!empty($path)): ?>
                         <div class="small text-muted mt-2 pt-2 border-top">
-                            <strong>Geçersiz Yol (Invalid Path):</strong> <code><?= htmlspecialchars($path, ENT_QUOTES, 'UTF-8') ?></code>
+                            <strong><?= __('Geçersiz Yol (Invalid Path):') ?></strong> <code><?= htmlspecialchars($path, ENT_QUOTES, 'UTF-8') ?></code>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -86,42 +87,49 @@
                 <div class="d-flex align-items-center gap-2">
                     <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
                     <span class="small text-secondary">
-                        <strong id="timer">6</strong> saniye içinde ana sayfaya otomatik yönlendiriliyorsunuz...
+                        <strong id="timer">6</strong> <?= __('saniye içinde ana sayfaya otomatik yönlendiriliyorsunuz...') ?>
+
                     </span>
                 </div>
                 <button type="button" id="stopTimerBtn" class="btn btn-sm btn-outline-secondary" onclick="stopCountdown()">
-                    Durdur
+                    <?= __('Durdur') ?>
+
                 </button>
             </div>
 
             <!-- Hızlı Geçiş Butonları -->
-            <h6 class="fw-bold text-dark mb-3">🧭 Geçerli Sayfalara Göz Atın:</h6>
+            <h6 class="fw-bold text-dark mb-3"><?= __('🧭 Geçerli Sayfalara Göz Atın:') ?></h6>
             <div class="row g-2 mb-4">
                 <div class="col-6 col-sm-3">
                     <a href="/" class="btn btn-primary w-100 py-2 small fw-semibold">
-                        🏠 Ana Sayfa
+                        <?= __('🏠 Ana Sayfa') ?>
+
                     </a>
                 </div>
                 <div class="col-6 col-sm-3">
                     <a href="/jobs" class="btn btn-outline-primary w-100 py-2 small fw-semibold">
-                        💼 İlanlar
+                        <?= __('💼 İlanlar') ?>
+
                     </a>
                 </div>
                 <div class="col-6 col-sm-3">
                     <a href="/users" class="btn btn-outline-primary w-100 py-2 small fw-semibold">
-                        👥 Mezunlar
+                        <?= __('👥 Mezunlar') ?>
+
                     </a>
                 </div>
                 <div class="col-6 col-sm-3">
                     <a href="/api/swagger" class="btn btn-outline-dark w-100 py-2 small fw-semibold">
-                        📚 Swagger
+                        <?= __('📚 Swagger') ?>
+
                     </a>
                 </div>
             </div>
 
             <!-- Alt Bilgi -->
             <div class="text-center pt-3 border-top text-muted small">
-                Alumni Tracking System · YBSB3001 Web Programming · Hafta 07 (Görev 7)
+                <?= __('Alumni Tracking System · YBSB3001 Web Programming · Hafta 07 (Görev 7)') ?>
+
             </div>
         </div>
     </div>

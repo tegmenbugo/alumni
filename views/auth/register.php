@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kayıt Ol · Alumni Tracking System</title>
+    <title><?= __('Kayıt Ol · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -90,38 +91,41 @@
                 <div class="brand-panel d-flex flex-column justify-content-between">
                     <div>
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3">
-                            🏛️ İstanbul Üniversitesi Mezun Ağı
+                            <?= __('🏛️ İstanbul Üniversitesi Mezun Ağı') ?>
+
                         </span>
-                        <h1 class="h3 fw-bold mb-3">Mezun ve Öğrenci Ağına Katılın</h1>
+                        <h1 class="h3 fw-bold mb-3"><?= __('Mezun ve Öğrenci Ağına Katılın') ?></h1>
                         <p class="small opacity-90 mb-4">
-                            Kariyer fırsatlarına erişmek, staj ve iş ilanlarına başvurmak ya da İÜ mezunlarıyla deneyim paylaşmak için hesabınızı oluşturun.
+                            <?= __('Kariyer fırsatlarına erişmek, staj ve iş ilanlarına başvurmak ya da İÜ mezunlarıyla deneyim paylaşmak için hesabınızı oluşturun.') ?>
+
                         </p>
 
-                        <h6 class="fw-bold text-uppercase small opacity-75 mb-3">🔐 Sistem Rol Yetkileri (RBAC)</h6>
+                        <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><?= __('🔐 Sistem Rol Yetkileri (RBAC)') ?></h6>
 
                         <div class="rbac-card mb-3">
-                            <div class="fw-bold mb-1">🎓 Mezun (Alumnus)</div>
+                            <div class="fw-bold mb-1"><?= __('🎓 Mezun (Alumnus)') ?></div>
                             <ul class="small mb-0 ps-3 opacity-90">
-                                <li>Kendi profilini ve şirket bilgisini yönetebilir</li>
-                                <li>Şirketi adına <strong>iş / staj ilanı yayınlayabilir</strong></li>
-                                <li>Açtığı ilanlara gelen başvuruları değerlendirir</li>
-                                <li>Diğer kariyer fırsatlarına başvurabilir</li>
+                                <li><?= __('Kendi profilini ve şirket bilgisini yönetebilir') ?></li>
+                                <li><?= __('Şirketi adına') ?> <strong><?= __('iş / staj ilanı yayınlayabilir') ?></strong></li>
+                                <li><?= __('Açtığı ilanlara gelen başvuruları değerlendirir') ?></li>
+                                <li><?= __('Diğer kariyer fırsatlarına başvurabilir') ?></li>
                             </ul>
                         </div>
 
                         <div class="rbac-card mb-3">
-                            <div class="fw-bold mb-1">📚 Öğrenci (Student)</div>
+                            <div class="fw-bold mb-1"><?= __('📚 Öğrenci (Student)') ?></div>
                             <ul class="small mb-0 ps-3 opacity-90">
-                                <li>Mezun rehberini ve kariyer profillerini inceler</li>
-                                <li>Aktif iş ve staj ilanlarına <strong>başvurabilir</strong></li>
-                                <li>Yaptığı başvuruların durumunu takip edebilir</li>
-                                <li><em>(Güvenlik kuralı gereği ilan yayınlayamaz)</em></li>
+                                <li><?= __('Mezun rehberini ve kariyer profillerini inceler') ?></li>
+                                <li><?= __('Aktif iş ve staj ilanlarına') ?> <strong><?= __('başvurabilir') ?></strong></li>
+                                <li><?= __('Yaptığı başvuruların durumunu takip edebilir') ?></li>
+                                <li><em><?= __('(Güvenlik kuralı gereği ilan yayınlayamaz)') ?></em></li>
                             </ul>
                         </div>
                     </div>
 
                     <div class="pt-3 border-top border-white border-opacity-25 small opacity-75">
-                        🛡️ Parolalar Bcrypt (<code>password_hash</code>) ile şifrelenir. Yetki yükseltme (admin/faculty) self-register üzerinden kapalıdır.
+                        <?= __('🛡️ Parolalar Bcrypt (') ?><code>password_hash</code><?= __(') ile şifrelenir. Yetki yükseltme (admin/faculty) self-register üzerinden kapalıdır.') ?>
+
                     </div>
                 </div>
             </div>
@@ -134,37 +138,38 @@
                         <div class="text-center py-3">
                             <div class="mb-3" style="font-size: 3.5rem;">🎉</div>
                             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill mb-3">
-                                HTTP 201 Created · Kayıt Tamamlandı
+                                <?= __('HTTP 201 Created · Kayıt Tamamlandı') ?>
+
                             </span>
-                            <h2 class="h3 fw-bold text-dark mb-2">Aramıza Hoş Geldiniz!</h2>
+                            <h2 class="h3 fw-bold text-dark mb-2"><?= __('Aramıza Hoş Geldiniz!') ?></h2>
                             <p class="text-muted mb-4"><?= htmlspecialchars($message ?? '') ?></p>
 
                             <div class="card bg-light border rounded-4 p-4 text-start mb-4">
-                                <h6 class="fw-bold text-secondary mb-3">📋 Oluşturulan Hesap Özeti</h6>
+                                <h6 class="fw-bold text-secondary mb-3"><?= __('📋 Oluşturulan Hesap Özeti') ?></h6>
                                 <div class="row g-2 small">
                                     <div class="col-sm-6">
-                                        <span class="text-muted d-block">Kullanıcı ID:</span>
+                                        <span class="text-muted d-block"><?= __('Kullanıcı ID:') ?></span>
                                         <strong>#<?= htmlspecialchars((string)$registeredUser['id']) ?></strong>
                                     </div>
                                     <div class="col-sm-6">
-                                        <span class="text-muted d-block">Atanan Rol & Durum:</span>
+                                        <span class="text-muted d-block"><?= __('Atanan Rol & Durum:') ?></span>
                                         <span class="badge bg-primary"><?= htmlspecialchars($registeredUser['role']) ?></span>
                                         <span class="badge bg-success"><?= htmlspecialchars($registeredUser['status']) ?></span>
                                     </div>
                                     <div class="col-sm-6 mt-2">
-                                        <span class="text-muted d-block">Ad Soyad:</span>
+                                        <span class="text-muted d-block"><?= __('Ad Soyad:') ?></span>
                                         <strong><?= htmlspecialchars($registeredUser['name']) ?></strong>
                                     </div>
                                     <div class="col-sm-6 mt-2">
-                                        <span class="text-muted d-block">E-Posta:</span>
+                                        <span class="text-muted d-block"><?= __('E-Posta:') ?></span>
                                         <strong><?= htmlspecialchars($registeredUser['email']) ?></strong>
                                     </div>
                                     <div class="col-sm-6 mt-2">
-                                        <span class="text-muted d-block">Bölüm:</span>
+                                        <span class="text-muted d-block"><?= __('Bölüm:') ?></span>
                                         <strong><?= htmlspecialchars($registeredUser['department'] ?? '-') ?></strong>
                                     </div>
                                     <div class="col-sm-6 mt-2">
-                                        <span class="text-muted d-block">Mezuniyet Yılı:</span>
+                                        <span class="text-muted d-block"><?= __('Mezuniyet Yılı:') ?></span>
                                         <strong><?= htmlspecialchars((string)($registeredUser['graduationYear'] ?? '-')) ?></strong>
                                     </div>
                                 </div>
@@ -172,13 +177,16 @@
 
                             <div class="d-flex justify-content-center gap-2 flex-wrap">
                                 <a href="/users/<?= (int)$registeredUser['id'] ?>" class="btn btn-primary px-4 fw-semibold">
-                                    👤 Profilime Git
+                                    <?= __('👤 Profilime Git') ?>
+
                                 </a>
                                 <a href="/jobs" class="btn btn-outline-success px-4 fw-semibold">
-                                    💼 İş İlanlarını Gör
+                                    <?= __('💼 İş İlanlarını Gör') ?>
+
                                 </a>
                                 <a href="/users" class="btn btn-outline-secondary px-3">
-                                    👥 Mezun Rehberi
+                                    <?= __('👥 Mezun Rehberi') ?>
+
                                 </a>
                             </div>
                         </div>
@@ -188,11 +196,12 @@
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div>
                                     <span class="badge bg-primary-subtle text-primary border px-3 py-1 rounded-pill mb-2">
-                                        📝 POST /register · AuthController
+                                        <?= __('📝 POST /register · AuthController') ?>
+
                                     </span>
-                                    <h2 class="h4 fw-bold mb-0">Yeni Hesap Oluştur (Register)</h2>
+                                    <h2 class="h4 fw-bold mb-0"><?= __('Yeni Hesap Oluştur (Register)') ?></h2>
                                 </div>
-                                <a href="/users" class="btn btn-sm btn-outline-secondary">👥 Mezun Listesi</a>
+                                <a href="/users" class="btn btn-sm btn-outline-secondary"><?= __('👥 Mezun Listesi') ?></a>
                             </div>
                         </div>
 
@@ -211,7 +220,7 @@
                             <!-- Rol Seçimi (Görsel Kartlar) -->
                             <div class="col-12">
                                 <label class="form-label fw-semibold small">
-                                    Sistemdeki Rolünüz <span class="text-danger">*</span>
+                                    <?= __('Sistemdeki Rolünüz') ?> <span class="text-danger">*</span>
                                 </label>
                                 <?php $selectedRole = $old['role'] ?? 'alumnus'; ?>
                                 <div class="row g-2">
@@ -219,16 +228,16 @@
                                         <input type="radio" class="btn-check" name="role" id="roleAlumnus" value="alumnus"
                                                <?= ($selectedRole === 'alumnus') ? 'checked' : '' ?> onchange="toggleGradLabel()">
                                         <label class="role-option d-block w-100" for="roleAlumnus">
-                                            <div class="fw-bold text-dark">🎓 Mezun (Alumnus)</div>
-                                            <small class="text-muted d-block">İlan açabilir & başvurabilir</small>
+                                            <div class="fw-bold text-dark"><?= __('🎓 Mezun (Alumnus)') ?></div>
+                                            <small class="text-muted d-block"><?= __('İlan açabilir & başvurabilir') ?></small>
                                         </label>
                                     </div>
                                     <div class="col-6">
                                         <input type="radio" class="btn-check" name="role" id="roleStudent" value="student"
                                                <?= ($selectedRole === 'student') ? 'checked' : '' ?> onchange="toggleGradLabel()">
                                         <label class="role-option d-block w-100" for="roleStudent">
-                                            <div class="fw-bold text-dark">📚 Öğrenci (Student)</div>
-                                            <small class="text-muted d-block">Staj & iş ilanlarına başvurur</small>
+                                            <div class="fw-bold text-dark"><?= __('📚 Öğrenci (Student)') ?></div>
+                                            <small class="text-muted d-block"><?= __('Staj & iş ilanlarına başvurur') ?></small>
                                         </label>
                                     </div>
                                 </div>
@@ -240,7 +249,7 @@
                             <!-- Ad Soyad -->
                             <div class="col-md-6">
                                 <label for="regName" class="form-label fw-semibold small">
-                                    Ad Soyad <span class="text-danger">*</span>
+                                    <?= __('Ad Soyad') ?> <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" id="regName" name="name"
                                        class="form-control <?= !empty($errors['name']) ? 'is-invalid' : '' ?>"
@@ -254,7 +263,7 @@
                             <!-- E-Posta -->
                             <div class="col-md-6">
                                 <label for="regEmail" class="form-label fw-semibold small">
-                                    E-Posta Adresi <span class="text-danger">*</span>
+                                    <?= __('E-Posta Adresi') ?> <span class="text-danger">*</span>
                                 </label>
                                 <input type="email" id="regEmail" name="email"
                                        class="form-control <?= !empty($errors['email']) ? 'is-invalid' : '' ?>"
@@ -268,7 +277,7 @@
                             <!-- Bölüm -->
                             <div class="col-md-6">
                                 <label for="regDept" class="form-label fw-semibold small">
-                                    Akademik Bölüm <span class="text-danger">*</span>
+                                    <?= __('Akademik Bölüm') ?> <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" id="regDept" name="department" list="deptList"
                                        class="form-control <?= !empty($errors['department']) ? 'is-invalid' : '' ?>"
@@ -289,7 +298,7 @@
                             <!-- Mezuniyet Yılı -->
                             <div class="col-md-6">
                                 <label for="regGradYear" id="gradYearLabel" class="form-label fw-semibold small">
-                                    Mezuniyet Yılı <span class="text-danger">*</span>
+                                    <?= __('Mezuniyet Yılı') ?> <span class="text-danger">*</span>
                                 </label>
                                 <input type="number" id="regGradYear" name="graduationYear"
                                        class="form-control <?= !empty($errors['graduationYear']) ? 'is-invalid' : '' ?>"
@@ -303,7 +312,7 @@
                             <!-- Şirket (Opsiyonel) -->
                             <div class="col-12">
                                 <label for="regCompany" class="form-label fw-semibold small">
-                                    Çalıştığı Şirket / Kurum <span class="text-muted fw-normal">(Opsiyonel)</span>
+                                    <?= __('Çalıştığı Şirket / Kurum') ?> <span class="text-muted fw-normal"><?= __('(Opsiyonel)') ?></span>
                                 </label>
                                 <input type="text" id="regCompany" name="company"
                                        class="form-control <?= !empty($errors['company']) ? 'is-invalid' : '' ?>"
@@ -317,12 +326,12 @@
                             <!-- Parola -->
                             <div class="col-md-6">
                                 <label for="regPassword" class="form-label fw-semibold small">
-                                    Parola <span class="text-danger">*</span>
+                                    <?= __('Parola') ?> <span class="text-danger">*</span>
                                 </label>
                                 <div class="input-group">
                                     <input type="password" id="regPassword" name="password"
                                            class="form-control <?= !empty($errors['password']) ? 'is-invalid' : '' ?>"
-                                           placeholder="En az 6 karakter (harf + rakam)" required>
+                                           placeholder="<?= __('En az 6 karakter (harf + rakam)') ?>" required>
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePass('regPassword', this)">👁️</button>
                                     <?php if (!empty($errors['password'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['password']) ?></div>
@@ -333,12 +342,12 @@
                             <!-- Parola Tekrar -->
                             <div class="col-md-6">
                                 <label for="regPasswordConfirm" class="form-label fw-semibold small">
-                                    Parola Tekrar <span class="text-danger">*</span>
+                                    <?= __('Parola Tekrar') ?> <span class="text-danger">*</span>
                                 </label>
                                 <div class="input-group">
                                     <input type="password" id="regPasswordConfirm" name="password_confirm"
                                            class="form-control <?= !empty($errors['password_confirm']) ? 'is-invalid' : '' ?>"
-                                           placeholder="Parolayı tekrar giriniz" required>
+                                           placeholder="<?= __('Parolayı tekrar giriniz') ?>" required>
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePass('regPasswordConfirm', this)">👁️</button>
                                     <?php if (!empty($errors['password_confirm'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['password_confirm']) ?></div>
@@ -353,7 +362,7 @@
                                            type="checkbox" value="1" id="regTerms" name="terms"
                                            <?= !empty($old['terms']) ? 'checked' : '' ?> required>
                                     <label class="form-check-label small text-secondary" for="regTerms">
-                                        Sistemdeki rol yetkilendirme kurallarını (<code>ddd.md</code> Bölüm 8) ve veri gizliliği ilkelerini okudum, kabul ediyorum. <span class="text-danger">*</span>
+                                        <?= __('Sistemdeki rol yetkilendirme kurallarını (') ?><code>ddd.md</code> <?= __('Bölüm 8) ve veri gizliliği ilkelerini okudum, kabul ediyorum.') ?> <span class="text-danger">*</span>
                                     </label>
                                     <?php if (!empty($errors['terms'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['terms']) ?></div>
@@ -364,7 +373,8 @@
                             <!-- Gönder Butonu -->
                             <div class="col-12 pt-2">
                                 <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
-                                    🎓 Hesabı Oluştur ve Kayıt Ol (POST /register)
+                                    <?= __('🎓 Hesabı Oluştur ve Kayıt Ol (POST /register)') ?>
+
                                 </button>
                             </div>
                         </form>

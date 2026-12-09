@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giriş Yap · Alumni Tracking System</title>
+    <title><?= __('Giriş Yap · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -95,41 +96,43 @@
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        🏛️ İstanbul Üniversitesi Mezun Ağı
+                        <?= __('🏛️ İstanbul Üniversitesi Mezun Ağı') ?>
+
                     </span>
-                    <h1 class="h3 fw-bold mb-3">Sisteme Giriş Yapın</h1>
+                    <h1 class="h3 fw-bold mb-3"><?= __('Sisteme Giriş Yapın') ?></h1>
                     <p class="small opacity-90 mb-4">
-                        Kariyer fırsatlarını keşfetmek, iş ilanlarına başvurmak veya kendi ilanlarınızı yönetmek için hesabınızla giriş yapın.
+                        <?= __('Kariyer fırsatlarını keşfetmek, iş ilanlarına başvurmak veya kendi ilanlarınızı yönetmek için hesabınızla giriş yapın.') ?>
+
                     </p>
 
                     <?php if (\App\Core\Env::get('APP_ENV', 'development') !== 'production'): ?>
                     <!-- Hafta 13 güvenlik: Demo hesap kartları yalnızca yerel geliştirmede gösterilir -->
-                    <h6 class="fw-bold text-uppercase small opacity-75 mb-3">🧪 Demo Hesaplar (Tek Tıkla Doldur)</h6>
+                    <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><?= __('🧪 Demo Hesaplar (Tek Tıkla Doldur)') ?></h6>
 
                     <div class="demo-account mb-2" onclick="fillDemo('elif.kaya@alumni.iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small">🎓 Elif Kaya <span class="badge bg-success bg-opacity-75 ms-1">alumnus</span></div>
-                        <div class="small opacity-75">elif.kaya@alumni.iu.edu.tr · İlan açabilir & başvurabilir</div>
+                        <div class="fw-bold small"><?= __('🎓 Elif Kaya') ?> <span class="badge bg-success bg-opacity-75 ms-1"><?= __('alumnus') ?></span></div>
+                        <div class="small opacity-75"><?= __('elif.kaya@alumni.iu.edu.tr · İlan açabilir & başvurabilir') ?></div>
                     </div>
                     <div class="demo-account mb-2" onclick="fillDemo('ayse.yilmaz@alumni.iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small">📚 Ayşe Yılmaz <span class="badge bg-info bg-opacity-75 ms-1">student</span></div>
-                        <div class="small opacity-75">ayse.yilmaz@alumni.iu.edu.tr · Sadece başvuru (ilan açamaz)</div>
+                        <div class="fw-bold small"><?= __('📚 Ayşe Yılmaz') ?> <span class="badge bg-info bg-opacity-75 ms-1"><?= __('student') ?></span></div>
+                        <div class="small opacity-75"><?= __('ayse.yilmaz@alumni.iu.edu.tr · Sadece başvuru (ilan açamaz)') ?></div>
                     </div>
                     <div class="demo-account mb-2" onclick="fillDemo('dr.aydin@iu.edu.tr', 'Alumni2026!')">
-                        <div class="fw-bold small">🏫 Dr. Ahmet Aydın <span class="badge bg-warning text-dark bg-opacity-75 ms-1">faculty</span></div>
-                        <div class="small opacity-75">dr.aydin@iu.edu.tr · İlan açabilir, akademik referans</div>
+                        <div class="fw-bold small"><?= __('🏫 Dr. Ahmet Aydın') ?> <span class="badge bg-warning text-dark bg-opacity-75 ms-1"><?= __('faculty') ?></span></div>
+                        <div class="small opacity-75"><?= __('dr.aydin@iu.edu.tr · İlan açabilir, akademik referans') ?></div>
                     </div>
                     <?php else: ?>
                     <ul class="list-unstyled small opacity-90 mb-0 d-grid gap-2">
-                        <li>💼 Güncel iş ve staj ilanlarına tek tıkla başvurun</li>
-                        <li>🎓 Mezun ağını keşfedin, kariyer yolculuklarından ilham alın</li>
-                        <li>📢 Mezunsanız kendi şirketiniz adına ilan yayınlayın</li>
-                        <li>🔐 Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın</li>
+                        <li><?= __('💼 Güncel iş ve staj ilanlarına tek tıkla başvurun') ?></li>
+                        <li><?= __('🎓 Mezun ağını keşfedin, kariyer yolculuklarından ilham alın') ?></li>
+                        <li><?= __('📢 Mezunsanız kendi şirketiniz adına ilan yayınlayın') ?></li>
+                        <li><?= __('🔐 Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın') ?></li>
                     </ul>
                     <?php endif; ?>
 
                     <div class="mt-4 pt-3 border-top border-light border-opacity-25">
                         <div class="small opacity-75">
-                            💡 Hesabınız yok mu? <a href="/register" class="text-white fw-bold text-decoration-underline">Ücretsiz Kayıt Olun →</a>
+                            <?= __('💡 Hesabınız yok mu?') ?> <a href="/register" class="text-white fw-bold text-decoration-underline"><?= __('Ücretsiz Kayıt Olun →') ?></a>
                         </div>
                     </div>
                 </div>
@@ -139,15 +142,15 @@
             <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
-                        <h2 class="h4 fw-bold mb-1">🔑 Giriş Yap</h2>
-                        <p class="text-muted small mb-0">E-posta adresiniz ve parolanız ile sisteme giriş yapın.</p>
+                        <h2 class="h4 fw-bold mb-1"><?= __('🔑 Giriş Yap') ?></h2>
+                        <p class="text-muted small mb-0"><?= __('E-posta adresiniz ve parolanız ile sisteme giriş yapın.') ?></p>
                     </div>
 
                     <!-- Flash Mesajı: Hata -->
                     <?php if (!empty($error)): ?>
                         <div class="alert alert-danger alert-dismissible fade show mb-4 rounded-3" role="alert">
                             🚫 <?= htmlspecialchars($error) ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Close') ?>"></button>
                         </div>
                     <?php endif; ?>
 
@@ -155,7 +158,7 @@
                     <?php if (!empty($success)): ?>
                         <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3" role="alert">
                             ✅ <?= htmlspecialchars($success) ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Close') ?>"></button>
                         </div>
                     <?php endif; ?>
 
@@ -163,12 +166,13 @@
                     <?php if (!empty($currentUser)): ?>
                         <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 rounded-3">
                             <div class="small">
-                                👤 Şu an <strong><?= htmlspecialchars($currentUser['name']) ?></strong>
-                                (<span class="badge bg-primary"><?= htmlspecialchars($currentUser['role']) ?></span>) olarak oturumunuz açık.
+                                <?= __('👤 Şu an') ?> <strong><?= htmlspecialchars($currentUser['name']) ?></strong>
+                                (<span class="badge bg-primary"><?= htmlspecialchars($currentUser['role']) ?></span><?= __(') olarak oturumunuz açık.') ?>
+
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="/jobs" class="btn btn-sm btn-primary fw-semibold">💼 İlanlar</a>
-                                <a href="/logout" class="btn btn-sm btn-outline-danger fw-semibold">🚪 Çıkış Yap</a>
+                                <a href="/jobs" class="btn btn-sm btn-primary fw-semibold"><?= __('💼 İlanlar') ?></a>
+                                <a href="/logout" class="btn btn-sm btn-outline-danger fw-semibold"><?= __('🚪 Çıkış Yap') ?></a>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -182,14 +186,14 @@
                     <?php if ($flashError): ?>
                         <div class="alert alert-warning alert-dismissible fade show mb-4 rounded-3" role="alert">
                             <?= htmlspecialchars($flashError) ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Close') ?>"></button>
                         </div>
                     <?php endif; ?>
 
                     <form method="POST" action="/login" id="loginForm" data-no-submit-guard><?= \App\Core\Security::csrfField() ?>
                         <!-- E-Posta -->
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold">📧 E-Posta Adresi</label>
+                            <label for="email" class="form-label fw-semibold"><?= __('📧 E-Posta Adresi') ?></label>
                             <input type="email" name="email" id="email" class="form-control form-control-lg"
                                    placeholder="ornek@alumni.iu.edu.tr"
                                    value="<?= htmlspecialchars($old['email'] ?? '') ?>"
@@ -199,14 +203,14 @@
                         <!-- Parola -->
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-baseline">
-                                <label for="password" class="form-label fw-semibold">🔒 Parola</label>
-                                <a href="/forgot-password" class="small fw-semibold text-decoration-none">Şifremi unuttum?</a>
+                                <label for="password" class="form-label fw-semibold"><?= __('🔒 Parola') ?></label>
+                                <a href="/forgot-password" class="small fw-semibold text-decoration-none"><?= __('Şifremi unuttum?') ?></a>
                             </div>
                             <div class="position-relative">
                                 <input type="password" name="password" id="password" class="form-control form-control-lg"
-                                       placeholder="Parolanızı giriniz"
+                                       placeholder="<?= __('Parolanızı giriniz') ?>"
                                        required minlength="6">
-                                <button type="button" class="password-toggle" onclick="togglePassword()" title="Parolayı Göster/Gizle">
+                                <button type="button" class="password-toggle" onclick="togglePassword()" title="<?= __('Parolayı Göster/Gizle') ?>">
                                     👁️
                                 </button>
                             </div>
@@ -220,30 +224,31 @@
 
                         <!-- Giriş Butonu -->
                         <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-3" id="loginBtn">
-                            🔑 Giriş Yap
+                            <?= __('🔑 Giriş Yap') ?>
+
                         </button>
 
                         <!-- Alt Linkler -->
                         <div class="text-center">
-                            <span class="text-muted small">Hesabınız yok mu?</span>
-                            <a href="/register" class="fw-semibold text-decoration-none small ms-1">Kayıt Ol →</a>
+                            <span class="text-muted small"><?= __('Hesabınız yok mu?') ?></span>
+                            <a href="/register" class="fw-semibold text-decoration-none small ms-1"><?= __('Kayıt Ol →') ?></a>
                         </div>
                     </form>
 
                     <!-- Rol Yetki Bilgilendirmesi -->
                     <div class="mt-4 pt-4 border-top">
-                        <h6 class="fw-bold small text-muted mb-3">🔐 Giriş Sonrası Rol Yetkileriniz (ddd.md Bölüm 8)</h6>
+                        <h6 class="fw-bold small text-muted mb-3"><?= __('🔐 Giriş Sonrası Rol Yetkileriniz (ddd.md Bölüm 8)') ?></h6>
                         <div class="row g-2">
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">
-                                    <div class="fw-bold small mb-1">🎓 Mezun (alumnus)</div>
-                                    <div class="small text-muted">İş ilanı yayınlayabilir, ilanlara başvurabilir, kendi profilini düzenleyebilir.</div>
+                                    <div class="fw-bold small mb-1"><?= __('🎓 Mezun (alumnus)') ?></div>
+                                    <div class="small text-muted"><?= __('İş ilanı yayınlayabilir, ilanlara başvurabilir, kendi profilini düzenleyebilir.') ?></div>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">
-                                    <div class="fw-bold small mb-1">📚 Öğrenci (student)</div>
-                                    <div class="small text-muted">İlanlara başvurabilir, mezun ağını inceleyebilir. İlan <strong>açamaz</strong>.</div>
+                                    <div class="fw-bold small mb-1"><?= __('📚 Öğrenci (student)') ?></div>
+                                    <div class="small text-muted"><?= __('İlanlara başvurabilir, mezun ağını inceleyebilir. İlan') ?> <strong><?= __('açamaz') ?></strong>.</div>
                                 </div>
                             </div>
                         </div>

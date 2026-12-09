@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>İlanlarım & Gelen Başvurular · Alumni Tracking System</title>
+    <title><?= __('İlanlarım & Gelen Başvurular · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -47,10 +48,10 @@
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2">
                         👤 <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
                     </span>
-                    <h1 class="h2 fw-bold mb-1">📋 Yayınladığım İlanlar & Aday Değerlendirme</h1>
-                    <p class="mb-0 opacity-75 small">Kendi açtığınız ilanların yayın durumunu yönetin ve aday başvurularını değerlendirin.</p>
+                    <h1 class="h2 fw-bold mb-1"><?= __('📋 Yayınladığım İlanlar & Aday Değerlendirme') ?></h1>
+                    <p class="mb-0 opacity-75 small"><?= __('Kendi açtığınız ilanların yayın durumunu yönetin ve aday başvurularını değerlendirin.') ?></p>
                 </div>
-                <a href="/jobs?new=1" class="btn btn-light btn-sm fw-bold text-primary px-3">+ Yeni İlan Yayınla</a>
+                <a href="/jobs?new=1" class="btn btn-light btn-sm fw-bold text-primary px-3"><?= __('+ Yeni İlan Yayınla') ?></a>
             </div>
         </div>
     </header>
@@ -85,31 +86,32 @@
                                 </div>
                                 <div class="small text-muted">
                                     🏢 <?= htmlspecialchars($job['company_name']) ?> · 📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul') ?> ·
-                                    📥 <strong><?= count($job['applications']) ?></strong> Başvuru
+                                    📥 <strong><?= count($job['applications']) ?></strong> <?= __('Başvuru') ?>
+
                                 </div>
                             </div>
                             <form action="/my-jobs/<?= (int)$job['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                 <select name="status" class="form-select form-select-sm" style="width: 130px;">
-                                    <option value="active" <?= (($job['status'] ?? '') === 'active') ? 'selected' : '' ?>>🟢 active</option>
-                                    <option value="closed" <?= (($job['status'] ?? '') === 'closed') ? 'selected' : '' ?>>🔴 closed</option>
-                                    <option value="draft" <?= (($job['status'] ?? '') === 'draft') ? 'selected' : '' ?>>📝 draft</option>
-                                    <option value="archived" <?= (($job['status'] ?? '') === 'archived') ? 'selected' : '' ?>>📦 archived</option>
+                                    <option value="active" <?= (($job['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('🟢 active') ?></option>
+                                    <option value="closed" <?= (($job['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('🔴 closed') ?></option>
+                                    <option value="draft" <?= (($job['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('📝 draft') ?></option>
+                                    <option value="archived" <?= (($job['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('📦 archived') ?></option>
                                 </select>
-                                <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold">Durumu Kaydet</button>
+                                <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Durumu Kaydet') ?></button>
                             </form>
                         </div>
 
                         <!-- Bu İlana Gelen Başvurular -->
                         <div class="pt-3">
-                            <h6 class="small fw-bold text-muted text-uppercase mb-2">Gelen Başvurular</h6>
+                            <h6 class="small fw-bold text-muted text-uppercase mb-2"><?= __('Gelen Başvurular') ?></h6>
                             <?php if (!empty($job['applications'])): ?>
                                 <div class="table-responsive">
                                     <table class="table table-sm align-middle mb-0">
                                         <thead class="table-light small">
                                             <tr>
-                                                <th>Aday</th>
-                                                <th>Ön Yazı</th>
-                                                <th>Değerlendirme Aşaması</th>
+                                                <th><?= __('Aday') ?></th>
+                                                <th><?= __('Ön Yazı') ?></th>
+                                                <th><?= __('Değerlendirme Aşaması') ?></th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -127,7 +129,7 @@
                                                                     <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= $st ?></option>
                                                                 <?php endforeach; ?>
                                                             </select>
-                                                            <button type="submit" class="btn btn-sm btn-outline-success">Güncelle</button>
+                                                            <button type="submit" class="btn btn-sm btn-outline-success"><?= __('Güncelle') ?></button>
                                                         </form>
                                                     </td>
                                                 </tr>
@@ -136,7 +138,7 @@
                                     </table>
                                 </div>
                             <?php else: ?>
-                                <p class="text-muted small mb-0">Bu ilana henüz başvuru gelmedi.</p>
+                                <p class="text-muted small mb-0"><?= __('Bu ilana henüz başvuru gelmedi.') ?></p>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -145,9 +147,9 @@
         <?php else: ?>
             <div class="card card-custom p-5 text-center text-muted">
                 <div class="fs-1 mb-2">💼</div>
-                <h5>Henüz yayınladığınız bir iş ilanı bulunmuyor.</h5>
-                <p class="small mb-3">Mezun ve akademisyen hesabınızla kariyer fırsatları oluşturabilirsiniz.</p>
-                <div><a href="/jobs?new=1" class="btn btn-primary btn-sm px-4">+ İlk İlanımı Yayınla</a></div>
+                <h5><?= __('Henüz yayınladığınız bir iş ilanı bulunmuyor.') ?></h5>
+                <p class="small mb-3"><?= __('Mezun ve akademisyen hesabınızla kariyer fırsatları oluşturabilirsiniz.') ?></p>
+                <div><a href="/jobs?new=1" class="btn btn-primary btn-sm px-4"><?= __('+ İlk İlanımı Yayınla') ?></a></div>
             </div>
         <?php endif; ?>
     </main>

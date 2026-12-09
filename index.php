@@ -32,6 +32,9 @@ spl_autoload_register(function ($class) {
     }
 });
 
+// 1a. Global yardımcılar: __() çeviri fonksiyonu (Hafta 13 · i18n)
+require __DIR__ . '/src/Core/helpers.php';
+
 use App\Core\Router;
 use App\Controllers\HomeController;
 use App\Controllers\UserController;
@@ -48,6 +51,8 @@ use App\Controllers\DashboardController;
 // 1b. Canlı Ortam Güvenliği (Hafta 13): güvenli oturum çerezi, güvenlik başlıkları ve CSRF doğrulaması
 \App\Core\Security::startSecureSession();
 \App\Core\Security::sendHeaders();
+// 1c. Arayüz dili (varsayılan Türkçe; ?lang=en seçimi çerezde saklanır) - hata sayfaları da seçili dilde görünsün diye CSRF'ten önce
+\App\Core\Lang::boot();
 \App\Core\Security::verifyCsrf();
 
 // 2. Global CORS Başlıkları

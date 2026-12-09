@@ -25,7 +25,7 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">
-    <meta property="og:locale" content="tr_TR">
+    <meta property="og:locale" content="<?= \App\Core\Lang::locale() ?>">
     <meta property="og:title" content="<?= htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:url" content="<?= htmlspecialchars($metaAppUrl . $metaPath, ENT_QUOTES, 'UTF-8') ?>">

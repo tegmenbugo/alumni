@@ -13,33 +13,34 @@
             <div class="col-md-5">
                 <a href="/" class="d-inline-flex align-items-center text-decoration-none" style="gap: 10px; color: #1e3a8a;">
                     <?php $gateLogoHeight = 28; include __DIR__ . '/gate_logo.php'; ?>
-                    <span class="fw-bold">Alumni Tracking System</span>
+                    <span class="fw-bold"><?= __('Alumni Tracking System') ?></span>
                 </a>
                 <p class="site-footer-muted mt-2 mb-0">
-                    İstanbul Üniversitesi öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı.
+                    <?= __('İstanbul Üniversitesi öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı.') ?>
+
                 </p>
             </div>
             <div class="col-6 col-md-3">
-                <div class="site-footer-heading">Portal</div>
+                <div class="site-footer-heading"><?= __('Portal') ?></div>
                 <ul class="list-unstyled mb-0 d-grid gap-1">
-                    <li><a href="/jobs">Kariyer &amp; İlanlar</a></li>
-                    <li><a href="/users">Mezun Rehberi</a></li>
-                    <li><a href="/about">Hakkında</a></li>
+                    <li><a href="/jobs"><?= __('Kariyer &amp; İlanlar') ?></a></li>
+                    <li><a href="/users"><?= __('Mezun Rehberi') ?></a></li>
+                    <li><a href="/about"><?= __('Hakkında') ?></a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-4">
-                <div class="site-footer-heading">Proje</div>
+                <div class="site-footer-heading"><?= __('Proje') ?></div>
                 <ul class="list-unstyled mb-0 d-grid gap-1">
-                    <li><a href="/api/swagger">REST API (Swagger)</a></li>
-                    <li><a href="https://github.com/tegmenbugo/alumni" target="_blank" rel="noopener">GitHub Deposu ↗</a></li>
-                    <li class="site-footer-muted">YBSB3001 Web Programming · Doç. Dr. Emre Akadal</li>
+                    <li><a href="/api/swagger"><?= __('REST API (Swagger)') ?></a></li>
+                    <li><a href="https://github.com/tegmenbugo/alumni" target="_blank" rel="noopener"><?= __('GitHub Deposu ↗') ?></a></li>
+                    <li class="site-footer-muted"><?= __('YBSB3001 Web Programming · Doç. Dr. Emre Akadal') ?></li>
                 </ul>
             </div>
         </div>
 
         <div class="site-footer-bottom">
-            <span>Designed &amp; Developed by <strong>Battal Buğra Karataş</strong> · <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener">@tegmenbugo</a></span>
-            <span><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> DigitalOcean + Coolify · her push'ta otomatik deploy</span>
+            <span><?= __('Designed &amp; Developed by') ?> <strong><?= __('Battal Buğra Karataş') ?></strong> · <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener"><?= __('@tegmenbugo') ?></a></span>
+            <span><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('DigitalOcean + Coolify · her push\'ta otomatik deploy') ?></span>
         </div>
         <?php include __DIR__ . '/disclaimer.php'; ?>
     </div>

@@ -1,9 +1,10 @@
-<!DOCTYPE html>
-<html lang="tr">
+<?= __('<!DOCTYPE html>') ?>
+
+<html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Başvurularım · Alumni Tracking System</title>
+    <title><?= __('Başvurularım · Alumni Tracking System') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -47,10 +48,10 @@
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2">
                         👤 <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
                     </span>
-                    <h1 class="h2 fw-bold mb-1">📥 İş & Staj Başvurularım</h1>
-                    <p class="mb-0 opacity-75 small">Yaptığınız tüm kariyer başvurularının güncel değerlendirme aşamalarını buradan takip edebilirsiniz.</p>
+                    <h1 class="h2 fw-bold mb-1"><?= __('📥 İş & Staj Başvurularım') ?></h1>
+                    <p class="mb-0 opacity-75 small"><?= __('Yaptığınız tüm kariyer başvurularının güncel değerlendirme aşamalarını buradan takip edebilirsiniz.') ?></p>
                 </div>
-                <a href="/jobs" class="btn btn-light btn-sm fw-bold text-primary px-3">💼 Yeni İlanları Keşfet</a>
+                <a href="/jobs" class="btn btn-light btn-sm fw-bold text-primary px-3"><?= __('💼 Yeni İlanları Keşfet') ?></a>
             </div>
         </div>
     </header>
@@ -74,11 +75,11 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light small text-muted text-uppercase">
                         <tr>
-                            <th class="ps-4">İlan Başlığı & Şirket</th>
-                            <th>Lokasyon & Şekil</th>
-                            <th>Başvuru Tarihi</th>
-                            <th>Durum</th>
-                            <th class="text-end pe-4">İşlem</th>
+                            <th class="ps-4"><?= __('İlan Başlığı & Şirket') ?></th>
+                            <th><?= __('Lokasyon & Şekil') ?></th>
+                            <th><?= __('Başvuru Tarihi') ?></th>
+                            <th><?= __('Durum') ?></th>
+                            <th class="text-end pe-4"><?= __('İşlem') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -112,10 +113,10 @@
                                 <td class="text-end pe-4">
                                     <?php if ($st !== 'withdrawn' && $st !== 'rejected' && $st !== 'accepted'): ?>
                                         <form action="/my-applications/<?= (int)$app['id'] ?>/withdraw" method="POST" onsubmit="return confirm('Bu başvuruyu geri çekmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Geri Çek</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><?= __('Geri Çek') ?></button>
                                         </form>
                                     <?php else: ?>
-                                        <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="btn btn-sm btn-outline-secondary">İlanı Gör</a>
+                                        <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="btn btn-sm btn-outline-secondary"><?= __('İlanı Gör') ?></a>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -124,8 +125,9 @@
                             <tr>
                                 <td colspan="5" class="text-center py-5 text-muted">
                                     <div class="fs-2 mb-2">📭</div>
-                                    Henüz hiçbir iş veya staj ilanına başvurmadınız.
-                                    <div class="mt-2"><a href="/jobs" class="btn btn-sm btn-primary">İlanlara Göz At</a></div>
+                                    <?= __('Henüz hiçbir iş veya staj ilanına başvurmadınız.') ?>
+
+                                    <div class="mt-2"><a href="/jobs" class="btn btn-sm btn-primary"><?= __('İlanlara Göz At') ?></a></div>
                                 </td>
                             </tr>
                         <?php endif; ?>
