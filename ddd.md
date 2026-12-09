@@ -853,6 +853,7 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 3. **Hata Kodu:** Kilitliyken web formu ve `POST /api/auth/login` **`429 Too Many Requests`** döner; `Retry-After` başlığı kalan süreyi saniye olarak verir.
 4. **Sıfırlama:** Başarılı girişte o e-postanın deneme geçmişi silinir.
 5. **Parolasız Hesaplar:** Tohum veriden gelen ve `password_hash` değeri boş olan hesaplar yerel geliştirmede demo parolalarıyla (`Alumni2026!`, `Secret123`) açılabilir. **Canlıda (`APP_ENV=production`) bu kolaylık tamamen kapalıdır**; bu hesaplar yalnızca "Şifremi unuttum" akışıyla parola belirleyerek kullanılabilir.
+   * **Herkese açık demo parolaları canlıda tamamen geçersizdir:** Eski kolaylık, demo parolasıyla ilk girişte bu parolayı hesaba gerçek parola olarak kaydediyordu; bu yüzden canlıda bazı hesapların kayıtlı parolası `Alumni2026!` olmuştu (Dr. Ahmet Aydın hesabına dışarıdan girilmesinin sebebi). Artık canlıda `User::PUBLIC_DEMO_PASSWORDS` listesindeki parolalarla, veritabanındaki özetle eşleşse bile giriş reddedilir ve bu parolalar kayıt veya sıfırlamada yeni parola olarak seçilemez (`422`).
 6. **Demo Kartları:** `/login` sayfasındaki tek tıkla doldurulan demo hesap kartları yalnızca yerel geliştirmede gösterilir.
 
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)

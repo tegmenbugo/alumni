@@ -632,11 +632,11 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
 * Sunucuya yalnızca SSH anahtarıyla girilir.
 * **Canlı ortam güvenlik denetimi** (ddd.md Bölüm 9.7–9.8):
   * `/api/users` ve `/api/applications` uçlarına yetki kontrolleri eklendi. Önceden giriş yapmadan kullanıcı silinebiliyor ve değiştirilebiliyordu. Artık yazma işlemleri yalnızca hesabın sahibi veya admin tarafından yapılabilir, ziyaretçilere e-posta adresleri gösterilmez.
-  * Parolası olmayan tohum hesaplara demo parolasıyla giriş canlıda kapatıldı; demo kartları yalnızca yerelde görünür.
+  * Herkese açık demo parolaları (`Alumni2026!`, `Secret123`) canlıda hiçbir hesapta geçerli değil. Eski kod bu parolayı ilk girişte hesaba kalıcı olarak kaydettiği için bazı hesaplar bununla açılabiliyordu. Demo kartları yalnızca yerelde görünür.
   * **Brute-force koruması:** Bir e-posta için 15 dakikada 5 hatalı denemeden sonra giriş 15 dakika kilitlenir (`429`).
   * **CSRF koruması:** Tüm formlar (20 adet) gizli token taşır; API'ye başka sitelerden yapılan tarayıcı istekleri reddedilir.
   * Oturum çerezi `HttpOnly`, `SameSite=Lax` ve HTTPS'te `Secure`; `nosniff`, `X-Frame-Options` ve HSTS güvenlik başlıkları eklendi.
-  * Docker'da `APP_ENV=production` ve boş veritabanıyla 47 adımlık uçtan uca güvenlik testiyle doğrulandı.
+  * Docker'da `APP_ENV=production` ve boş veritabanıyla 49 adımlık uçtan uca güvenlik testiyle doğrulandı.
 * **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
 * **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.
 * **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).

@@ -346,6 +346,9 @@ class User
         if (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
             return 'Parola güvenlik kuralı gereği en az 1 harf ve 1 rakam içermelidir.';
         }
+        if (in_array($password, self::PUBLIC_DEMO_PASSWORDS, true)) {
+            return 'Bu parola proje dokümanlarında herkese açık yayınlandığı için kullanılamaz. Lütfen size özel bir parola seçiniz.';
+        }
         return null;
     }
 
@@ -403,6 +406,12 @@ class User
      * Başarılı ise kullanıcı bilgilerini (password_hash hariç) döner; aksi halde null döner.
      * Seed/demo hesaplar için kolaylık: password_hash boşsa ve 'Alumni2026!' girilmişse otomatik hashleyip kaydeder.
      */
+    /**
+     * README ve eski giriş sayfasında herkese açık yayınlanmış demo parolaları.
+     * Canlıda bu parolalarla hiçbir hesaba giriş yapılamaz ve yeni parola olarak seçilemez.
+     */
+    public const PUBLIC_DEMO_PASSWORDS = ['Alumni2026!', 'Secret123'];
+
     public static function authenticate(string $email, string $password): ?array
     {
         self::ensureAuthColumns();
@@ -429,6 +438,15 @@ class User
         }
 
         $storedHash = (string)($user['password_hash'] ?? '');
+        $isProduction = Env::get('APP_ENV', 'development') === 'production';
+
+        // 0. Hafta 13 güvenlik: Eski demo kolaylığı, demo parolasıyla ilk girişte bu parolayı hesaba
+        // gerçek parola olarak kaydediyordu. Bu yüzden bazı hesapların parolası herkesin bildiği demo
+        // parolasıdır. Canlıda bu parolalar, veritabanındaki özetle eşleşse bile reddedilir; hesap
+        // sahibi "Şifremi unuttum" ile kendi parolasını belirlemelidir.
+        if ($isProduction && in_array($password, self::PUBLIC_DEMO_PASSWORDS, true)) {
+            return null;
+        }
 
         // 1. Standart Bcrypt Doğrulaması
         if ($storedHash !== '' && password_verify($password, $storedHash)) {
@@ -438,8 +456,7 @@ class User
         // 2. Tohum / Demo Hesaplar İçin Kolaylaştırıcı Geri Dönüş (Alumni2026! veya Secret123)
         // Hafta 13 güvenlik: YALNIZCA yerel geliştirmede çalışır. Canlıda (APP_ENV=production) parolası
         // olmayan hiçbir hesaba giriş yapılamaz; bu hesaplar "Şifremi unuttum" ile parola belirlemelidir.
-        $isProduction = Env::get('APP_ENV', 'development') === 'production';
-        if (!$isProduction && $storedHash === '' && ($password === 'Alumni2026!' || $password === 'Secret123')) {
+        if (!$isProduction && $storedHash === '' && in_array($password, self::PUBLIC_DEMO_PASSWORDS, true)) {
             $newHash = password_hash($password, PASSWORD_BCRYPT);
             $upStmt = $db->prepare("UPDATE users SET password_hash = :hash WHERE id = :id");
             $upStmt->execute([':hash' => $newHash, ':id' => (int)$user['id']]);
