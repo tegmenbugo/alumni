@@ -49,6 +49,26 @@
             border-color: #93c5fd;
             box-shadow: 0 10px 25px rgba(37, 99, 235, 0.08);
         }
+        .quick-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background .15s ease, border-color .15s ease, color .15s ease;
+        }
+        .quick-chip:hover { border-color: #93c5fd; background: #eff6ff; color: #1e3a8a; }
+        .quick-chip.active { background: #1e3a8a; border-color: #1e3a8a; color: #ffffff; }
+        @media (max-width: 575.98px) {
+            .quick-chips { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+            .quick-chip { white-space: nowrap; }
+        }
         .company-logo {
             width: 40px;
             height: 40px;
@@ -95,11 +115,19 @@
                     <h1 class="h2 fw-bold mb-1">İş & Staj İlanları Portalı</h1>
                     <p class="mb-0 opacity-75 small">Mezunlarımızın ve partner teknoloji şirketlerinin güncel kariyer fırsatları.</p>
                 </div>
-                <div>
-                    <button class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#newJobModal">
-                        + Yeni İlan Oluştur
-                    </button>
-                </div>
+                <?php $heroUser = \App\Middlewares\AuthMiddleware::user(); ?>
+                <?php if ($heroUser === null): ?>
+                    <!-- Ziyaretçi: ilan yayınlamak için giriş -->
+                    <div>
+                        <a href="/login?from=%2Fjobs%3Fnew%3D1" class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm">+ İlan Yayınla</a>
+                    </div>
+                <?php elseif (\App\Middlewares\AuthMiddleware::canPostJob($heroUser)): ?>
+                    <div>
+                        <button class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#newJobModal">
+                            + Yeni İlan Oluştur
+                        </button>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </header>
@@ -170,6 +198,46 @@
                     <button type="submit" class="btn btn-primary w-100 fw-semibold">Filtrele</button>
                 </div>
             </form>
+
+            <!-- Feedback 3b: Tek tıkla hızlı filtre etiketleri (aynı etikete tekrar tıklamak filtreyi kaldırır) -->
+            <?php
+                $chipBase = array_filter([
+                    'q'         => $_GET['q'] ?? '',
+                    'type'      => $_GET['type'] ?? '',
+                    'workplace' => $_GET['workplace'] ?? '',
+                ], static fn ($v) => $v !== '');
+                $quickChips = [
+                    ['type', 'Staj', '🎓 Staj'],
+                    ['type', 'Tam Zamanlı', '💼 Tam Zamanlı'],
+                    ['type', 'Yarı Zamanlı', '⏱️ Yarı Zamanlı'],
+                    ['workplace', 'Uzaktan / Remote', '🌍 Uzaktan'],
+                    ['workplace', 'Hibrit', '🔀 Hibrit'],
+                    ['workplace', 'Ofisten', '🏢 Ofisten'],
+                ];
+                $chipUrl = static function (array $params): string {
+                    return '/jobs' . ($params ? '?' . http_build_query($params) : '');
+                };
+            ?>
+            <div class="d-flex flex-wrap gap-2 mt-3 quick-chips" aria-label="Hızlı filtreler">
+                <a href="<?= htmlspecialchars($chipUrl(array_intersect_key($chipBase, ['q' => 1]))) ?>"
+                   class="quick-chip <?= empty($chipBase['type']) && empty($chipBase['workplace']) ? 'active' : '' ?>">Tümü</a>
+                <?php foreach ($quickChips as [$chipKey, $chipValue, $chipLabel]): ?>
+                    <?php
+                        $isActiveChip = ($chipBase[$chipKey] ?? '') === $chipValue;
+                        $chipParams = $chipBase;
+                        if ($isActiveChip) {
+                            unset($chipParams[$chipKey]);
+                        } else {
+                            $chipParams[$chipKey] = $chipValue;
+                        }
+                    ?>
+                    <a href="<?= htmlspecialchars($chipUrl($chipParams)) ?>"
+                       class="quick-chip <?= $isActiveChip ? 'active' : '' ?>"
+                       <?= $isActiveChip ? 'aria-current="true" title="Filtreyi kaldır"' : '' ?>>
+                        <?= $chipLabel ?><?= $isActiveChip ? ' <span aria-hidden="true">×</span>' : '' ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
         </div>
 
         <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?>
@@ -357,12 +425,7 @@
     </div>
 
     <!-- Ortak Footer -->
-    <footer class="bg-white border-top py-4 text-muted small text-center">
-        <div class="container">
-            Alumni Tracking System · İstanbul Üniversitesi İktisat Fakültesi YBS · 26-27 Web Programming
-            <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>

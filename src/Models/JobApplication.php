@@ -160,21 +160,82 @@ class JobApplication
         $db = self::getDb();
         $stmt = $db->prepare("
             INSERT INTO job_applications (
-                job_posting_id, applicant_user_id, status, cover_letter
+                job_posting_id, applicant_user_id, status, cover_letter, resume_url, portfolio_url
             ) VALUES (
-                :job_posting_id, :applicant_user_id, :status, :cover_letter
+                :job_posting_id, :applicant_user_id, :status, :cover_letter, :resume_url, :portfolio_url
             )
         ");
 
+        // Hafta 13 düzeltmesi: CV ve portfolyo linkleri (009 sütunları) önceden kaydedilmiyordu
         $stmt->execute([
             ':job_posting_id'    => (int)$data['job_posting_id'],
             ':applicant_user_id' => (int)$data['applicant_user_id'],
             ':status'             => $data['status'] ?? 'applied',
-            ':cover_letter'       => $data['cover_letter'] ?? null
+            ':cover_letter'       => $data['cover_letter'] ?? null,
+            ':resume_url'         => !empty($data['resume_url']) ? $data['resume_url'] : null,
+            ':portfolio_url'      => !empty($data['portfolio_url']) ? $data['portfolio_url'] : null,
         ]);
 
         $newId = (int)$db->lastInsertId();
         return self::find($newId);
+    }
+
+    /**
+     * Kullanıcının belirli bir ilana yaptığı başvuru (UNIQUE: job_posting_id + applicant_user_id).
+     */
+    public static function findByJobAndUser(int $jobId, int $userId): ?array
+    {
+        $stmt = self::getDb()->prepare("
+            SELECT * FROM job_applications
+            WHERE job_posting_id = :job AND applicant_user_id = :user
+            LIMIT 1
+        ");
+        $stmt->execute([':job' => $jobId, ':user' => $userId]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    /**
+     * Geri çekilmiş (withdrawn) bir başvuruyu yeni bilgilerle yeniden gönderir (ddd.md Kural 9.3).
+     * Aynı ilana ikinci bir satır açılmaz; mevcut kayıt güncellenir.
+     */
+    public static function resubmit(int $id, array $data): ?array
+    {
+        $now = date('Y-m-d H:i:s');
+        $stmt = self::getDb()->prepare("
+            UPDATE job_applications
+            SET status = 'applied', cover_letter = :cover_letter, resume_url = :resume_url,
+                portfolio_url = :portfolio_url, applied_at = :applied_at, updated_at = :updated_at
+            WHERE id = :id
+        ");
+        $stmt->execute([
+            ':cover_letter'  => $data['cover_letter'] ?? null,
+            ':resume_url'    => !empty($data['resume_url']) ? $data['resume_url'] : null,
+            ':portfolio_url' => !empty($data['portfolio_url']) ? $data['portfolio_url'] : null,
+            ':applied_at'    => $now,
+            ':updated_at'    => $now,
+            ':id'            => $id,
+        ]);
+        return self::find($id);
+    }
+
+    /**
+     * Başvuru verisini doğrular: linkler geçerli http(s) adresi olmalı, ön yazı en fazla 2000 karakter.
+     * @return array alan => hata mesajı
+     */
+    public static function validate(array $data): array
+    {
+        $errors = [];
+        foreach (['resume_url' => 'CV linki', 'portfolio_url' => 'Portfolyo linki'] as $field => $label) {
+            $url = trim((string)($data[$field] ?? ''));
+            if ($url !== '' && (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url))) {
+                $errors[$field] = "{$label} geçerli bir web adresi olmalıdır (https://...).";
+            }
+        }
+        if (mb_strlen((string)($data['cover_letter'] ?? '')) > 2000) {
+            $errors['cover_letter'] = 'Ön yazı en fazla 2000 karakter olabilir.';
+        }
+        return $errors;
     }
 
     public static function updateStatus(int $id, string $status): ?array

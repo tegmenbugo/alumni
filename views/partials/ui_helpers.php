@@ -69,6 +69,19 @@ if (!function_exists('ui_initials')) {
         };
     }
 
+    /** Başvuru durumu rozeti: [css sınıfı, Türkçe etiket]. */
+    function ui_application_status(?string $status): array
+    {
+        return match ($status) {
+            'reviewing' => ['bg-warning-subtle text-warning-emphasis', '🔎 İnceleniyor'],
+            'interview' => ['bg-primary-subtle text-primary', '🗓️ Mülakat Aşamasında'],
+            'accepted'  => ['bg-success-subtle text-success', '🎉 Kabul Edildi'],
+            'rejected'  => ['bg-danger-subtle text-danger', 'Olumsuz Sonuçlandı'],
+            'withdrawn' => ['bg-secondary-subtle text-secondary', '↩️ Geri Çekildi'],
+            default     => ['bg-info-subtle text-info-emphasis', '📨 Başvuru Alındı'],
+        };
+    }
+
     /** Çalışma tipi rozeti. */
     function ui_employment_badge_class(?string $type): string
     {

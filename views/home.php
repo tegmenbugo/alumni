@@ -100,11 +100,34 @@
             font-family: monospace;
             font-size: 0.85rem;
         }
-        footer {
+        .latest-job-card {
+            display: block;
+            height: 100%;
             background: #ffffff;
-            border-top: 1px solid var(--card-border);
-            padding: 40px 0;
-            color: #64748b;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            color: inherit;
+            text-decoration: none;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .latest-job-card:hover {
+            transform: translateY(-3px);
+            border-color: #bfdbfe;
+            box-shadow: 0 12px 24px rgba(30, 58, 138, 0.08);
+            color: inherit;
+        }
+        .latest-job-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
         }
         @media (max-width: 575.98px) {
             .hero-actions .btn { width: 100%; }
@@ -113,6 +136,13 @@
     </style>
 </head>
 <body>
+    <?php
+        include_once __DIR__ . '/partials/ui_helpers.php';
+        $homeUser = \App\Middlewares\AuthMiddleware::user();
+        $homeFirstName = $homeUser ? explode(' ', trim($homeUser['name'] ?? ''))[0] : '';
+        $homeCanPost = $homeUser && \App\Middlewares\AuthMiddleware::canPostJob($homeUser);
+        $latestJobs = $latestJobs ?? [];
+    ?>
 
     <!-- 1. DİNAMİK ROL TABANLI ÜST NAVİGASYON (NAVBAR) -->
     <?php
@@ -127,7 +157,11 @@
             <div class="row justify-content-center">
                 <div class="col-lg-9">
                     <div class="hero-badge mb-3">
-                        🏛️ 26-27 Web Programming Dönem Projesi · Doç. Dr. Emre Akadal
+                        <?php if ($homeUser): ?>
+                            👋 Tekrar hoş geldin, <?= htmlspecialchars($homeFirstName) ?>!
+                        <?php else: ?>
+                            🏛️ 26-27 Web Programming Dönem Projesi · Doç. Dr. Emre Akadal
+                        <?php endif; ?>
                     </div>
                     <h1 class="display-4 fw-bold mb-3">
                         İstanbul Üniversitesi Mezunları <br class="d-none d-md-block">Tek Bir Çatıda Buluşuyor
@@ -137,15 +171,30 @@
                         Öğrenciler ile sektör profesyonelleri arasındaki en güçlü köprü.
                     </p>
                     <div class="d-flex justify-content-center gap-3 flex-wrap hero-actions">
-                        <a href="/register" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
-                            📝 Hemen Kayıt Ol
-                        </a>
-                        <a href="/users" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                            👥 Mezunları Keşfet
-                        </a>
-                        <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                            💼 Kariyer Fırsatları ➔
-                        </a>
+                        <?php if ($homeUser): ?>
+                            <!-- Feedback 1a: Giriş yapmış kullanıcıya rolüne uygun eylemler -->
+                            <a href="/dashboard" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
+                                📊 Panelime Git
+                            </a>
+                            <?php if ($homeCanPost): ?>
+                                <a href="/jobs?new=1" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+                                    ➕ Yeni İlan Yayınla
+                                </a>
+                            <?php endif; ?>
+                            <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+                                💼 İlanlara Göz At
+                            </a>
+                        <?php else: ?>
+                            <a href="/register" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
+                                📝 Hemen Kayıt Ol
+                            </a>
+                            <a href="/users" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+                                👥 Mezunları Keşfet
+                            </a>
+                            <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+                                💼 Kariyer Fırsatları ➔
+                            </a>
+                        <?php endif; ?>
                     </div>
                     <div class="hero-signature mt-4">
                         ✨ Designed &amp; Developed by
@@ -185,6 +234,49 @@
             </div>
         </div>
     </section>
+
+    <!-- 3b. SON EKLENEN İLANLAR VİTRİNİ (Feedback 1b) -->
+    <?php if (!empty($latestJobs)): ?>
+    <section class="container pt-5">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+            <div>
+                <h6 class="text-primary fw-bold text-uppercase small mb-1">Kariyer Fırsatları</h6>
+                <h2 class="fw-bold h3 mb-0">Son Eklenen İlanlar</h2>
+            </div>
+            <a href="/jobs" class="btn btn-outline-primary btn-sm fw-semibold">Tüm İlanlar →</a>
+        </div>
+        <div class="row g-3">
+            <?php foreach ($latestJobs as $lj): ?>
+                <div class="col-md-4">
+                    <a href="/jobs/<?= (int)$lj['id'] ?>" class="latest-job-card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="latest-job-logo" style="<?= ui_avatar_style($lj['company_name'] ?? '') ?>">
+                                <?= htmlspecialchars(ui_initials($lj['company_name'] ?? '')) ?>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="fw-bold text-dark text-truncate"><?= htmlspecialchars($lj['title']) ?></div>
+                                <div class="small text-muted text-truncate"><?= htmlspecialchars($lj['company_name'] ?? '') ?></div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge <?= ui_employment_badge_class($lj['employment_type'] ?? null) ?>"><?= htmlspecialchars($lj['employment_type'] ?? 'Tam Zamanlı') ?></span>
+                            <span class="badge bg-light text-secondary border"><?= ui_workplace_icon($lj['workplace_type'] ?? null) ?> <?= htmlspecialchars($lj['workplace_type'] ?? 'Hibrit') ?></span>
+                            <?php if (ui_is_new($lj['created_at'] ?? null)): ?>
+                                <span class="badge bg-danger-subtle text-danger">Yeni</span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">📍 <?= htmlspecialchars($lj['location'] ?? 'İstanbul') ?></span>
+                            <?php if (!empty($lj['salary_min'])): ?>
+                                <span class="fw-semibold text-success"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?>+</span>
+                            <?php endif; ?>
+                        </div>
+                    </a>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
 
     <!-- 4. TEMEL SİSTEM ÖZELLİKLERİ (FEATURES) -->
     <section class="container py-5 mt-3">
@@ -359,30 +451,7 @@
     <?php endif; ?>
 
     <!-- 6. ALT BİLGİ (FOOTER) -->
-    <footer>
-        <div class="container text-center text-md-start">
-            <div class="row gy-3">
-                <div class="col-md-6">
-                    <h6 class="fw-bold text-dark mb-1">🎓 Alumni Tracking System</h6>
-                    <small>İstanbul Üniversitesi İktisat Fakültesi Yönetim Bilişim Sistemleri Bölümü</small>
-                    <div class="small mt-1">Ders: <strong>YBSB3001 Web Programming</strong> · Doç. Dr. Emre Akadal</div>
-                </div>
-                <div class="col-md-6 text-md-end">
-                    <small>Geliştirici: <strong>Battal Buğra Karataş</strong> (<a href="https://github.com/tegmenbugo" target="_blank" class="text-decoration-none">@tegmenbugo</a>)</small>
-                    <div class="small mt-1">
-                        <a href="https://github.com/tegmenbugo/alumni" target="_blank" class="text-decoration-none me-3">GitHub Repo ↗</a>
-                        <a href="/api/swagger" target="_blank" class="text-decoration-none me-3">Swagger UI</a>
-                        <a href="/about" class="text-decoration-none">Hakkında</a>
-                    </div>
-                </div>
-            </div>
-            <!-- Hafta 13 (Deployment & CI/CD): GitHub'a push -> Coolify otomatik deploy -->
-            <div class="text-center small text-muted border-top mt-3 pt-3">
-                🚀 Canlı sürüm · DigitalOcean + Coolify · GitHub'a her push'ta otomatik deploy (CI/CD)
-            </div>
-            <?php include __DIR__ . '/partials/disclaimer.php'; ?>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <?php include __DIR__ . '/partials/ui_motion.php'; ?>

@@ -645,6 +645,14 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * Oturum çerezi `HttpOnly`, `SameSite=Lax` ve HTTPS'te `Secure`; `nosniff`, `X-Frame-Options` ve HSTS güvenlik başlıkları eklendi.
   * **Dosya erişimi beyaz listeye alındı:** Önceden canlı veritabanı dosyası (`/data/alumni.sqlite`), loglar ve `.example.env` indirilebiliyor, `migrate.php` ve `seed.php` web'den çalıştırılabiliyordu. Artık yalnızca `/assets` ve favicon doğrudan sunuluyor; betikler yalnızca komut satırından çalışıyor.
   * Docker'da `APP_ENV=production` ve boş veritabanıyla 49 adımlık uçtan uca güvenlik testiyle doğrulandı.
+* **Kullanıcı deneyimi iyileştirmeleri (dış geri bildirim):**
+  * Başvurulan ilanda form yerine **"Bu ilana başvurdunuz · Durum"** kartı gösteriliyor. Mükerrer başvuru artık `500` değil, web'de bilgi mesajı, API'de `409` döndürüyor. Geri çekilen başvuru yeniden gönderilebiliyor ve CV/portfolyo linkleri artık kaydediliyor.
+  * İlan detayındaki aday listesi yalnızca ilan sahibine ve admin'e görünüyor (önceden herkese açıktı). Taslak ilanlar ziyaretçilerden gizlendi.
+  * Mobilde ilan başlığının altında **"Başvuruya Git / Başvuru Durumum"** kısayolu var.
+  * Tüm formlarda **çift tıklama koruması** var: buton "⏳ İşleniyor..." durumuna geçiyor.
+  * Ana sayfada giriş yapan kullanıcıya rolüne göre butonlar (*Panelime Git*, *Yeni İlan Yayınla*) ve **son eklenen 3 ilan** vitrini gösteriliyor.
+  * İlanlarda tek tıkla **hızlı filtre etiketleri** var (Staj, Tam Zamanlı, Uzaktan...).
+  * Tüm sayfalarda **ortak footer** kullanılıyor (`views/partials/footer.php`).
 * **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
 * **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.
 * **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).

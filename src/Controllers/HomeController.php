@@ -21,7 +21,10 @@ class HomeController
     {
         // Hafta 13: İstatistikler sabit metin yerine veritabanından okunur (canlıdaki gerçek değerler)
         $stats = ['users' => null, 'activeJobs' => null, 'years' => null];
+        $latestJobs = [];
         try {
+            // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
+            $latestJobs = array_slice(JobPosting::active(), 0, 3);
             $stats['users']      = User::count();
             $stats['activeJobs'] = JobPosting::count(['status' => 'active']);
             $stats['years']      = User::graduationYearRange();
@@ -35,6 +38,7 @@ class HomeController
 
         View::render('home', [
             'stats'          => $stats,
+            'latestJobs'     => $latestJobs,
             'showDevConsole' => $showDevConsole,
         ]);
     }

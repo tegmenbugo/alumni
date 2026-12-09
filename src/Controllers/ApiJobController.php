@@ -32,8 +32,9 @@ class ApiJobController
      */
     public function index(): void
     {
+        // ddd.md 8.3: Admin dışındakiler yalnızca aktif ilanları listeler (taslaklar gizli)
         $filters = [
-            'status'          => $_GET['status'] ?? null,
+            'status'          => AuthMiddleware::hasRole('admin') ? ($_GET['status'] ?? null) : 'active',
             'employment_type' => $_GET['type'] ?? null,
             'workplace_type'  => $_GET['workplace'] ?? null,
             'company'         => $_GET['company'] ?? null,
@@ -114,6 +115,11 @@ class ApiJobController
         }
 
         $job = JobPosting::find((int)$id);
+
+        // Yayınlanmamış (draft) ilan yalnızca sahibine ve admin'e görünür; diğerleri için yok sayılır
+        if ($job && ($job['status'] ?? 'active') === 'draft' && !AuthMiddleware::canManageJob($job)) {
+            $job = null;
+        }
 
         if (!$job) {
             Response::json(['error' => 'İş ilanı bulunamadı (ID: ' . $id . ')'], 404);
@@ -310,11 +316,41 @@ class ApiJobController
 
         $authUser = AuthMiddleware::requireCanApplyJob($job, true);
 
-        $data = $this->getJsonInput();
-        $data['job_posting_id'] = $jId;
-        $data['applicant_user_id'] = (int)$authUser['id'];
+        if (($job['status'] ?? 'active') !== 'active') {
+            Response::json(['error' => 'İlan başvuruya kapalı (400)', 'message' => 'Yalnızca aktif ilanlara başvurulabilir (ddd.md Kural 9.3.1).'], 400);
+            return;
+        }
 
-        $app = JobApplication::create($data);
+        $data = $this->getJsonInput() ?? [];
+        $data = [
+            'job_posting_id'    => $jId,
+            'applicant_user_id' => (int)$authUser['id'],
+            'status'            => 'applied',
+            'cover_letter'      => trim((string)($data['cover_letter'] ?? '')),
+            'resume_url'        => trim((string)($data['resume_url'] ?? '')),
+            'portfolio_url'     => trim((string)($data['portfolio_url'] ?? '')),
+        ];
+
+        $errors = JobApplication::validate($data);
+        if (!empty($errors)) {
+            Response::json(['error' => 'Doğrulama Hatası (422)', 'errors' => $errors], 422);
+            return;
+        }
+
+        // Hafta 13: Mükerrer başvuru önceden UNIQUE kısıtı nedeniyle 500 veriyordu
+        $existing = JobApplication::findByJobAndUser($jId, (int)$authUser['id']);
+        if ($existing && ($existing['status'] ?? '') !== 'withdrawn') {
+            Response::json([
+                'error'       => 'Mükerrer Başvuru (409 Conflict)',
+                'message'     => 'Bu ilana zaten başvurdunuz.',
+                'application' => ['id' => (int)$existing['id'], 'status' => $existing['status']],
+            ], 409);
+            return;
+        }
+
+        $app = $existing
+            ? JobApplication::resubmit((int)$existing['id'], $data)
+            : JobApplication::create($data);
         $jobOwner = !empty($job['posted_by_user_id']) ? User::find((int)$job['posted_by_user_id']) : null;
         $mailResult = MailtrapService::sendJobApplicationNotification($job, $authUser, $jobOwner);
 

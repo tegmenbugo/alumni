@@ -37,6 +37,27 @@
     </style>
 </head>
 <body>
+    <?php
+        include_once __DIR__ . '/../partials/ui_helpers.php';
+        $showAuthUser   = \App\Middlewares\AuthMiddleware::user();
+        $isActiveJob    = ($job['status'] ?? 'active') === 'active';
+        $isOwnJob       = $showAuthUser && ((int)($job['posted_by_user_id'] ?? 0) === (int)$showAuthUser['id']);
+        $roleCanApply   = $showAuthUser && \App\Middlewares\AuthMiddleware::canApplyJob($job, $showAuthUser);
+        $myApplication  = $myApplication ?? null;
+        $hasLiveApplication = $myApplication && ($myApplication['status'] ?? '') !== 'withdrawn';
+        $canManage      = $canManage ?? false;
+        $applicationCount = $applicationCount ?? count($applications ?? []);
+        $statusLabel = match ($job['status'] ?? 'active') {
+            'active' => ['bg-success', '● Başvuruya Açık'],
+            'closed' => ['bg-secondary', '● Başvurulara Kapandı'],
+            default  => ['bg-warning text-dark', '● Taslak'],
+        };
+        $mobileCta = match (true) {
+            $hasLiveApplication => '📨 Başvuru Durumum',
+            $canManage          => '📥 Başvuruları Gör',
+            default             => '🚀 Başvuruya Git',
+        };
+    ?>
 
     <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
@@ -49,13 +70,13 @@
     <header class="job-detail-header">
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <div class="d-flex gap-2 mb-2">
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
                             🏢 <?= htmlspecialchars($job['company_name']) ?>
                         </span>
-                        <span class="badge bg-success text-white px-3 py-1 rounded-pill">
-                            ● <?= htmlspecialchars($job['status'] ?? 'active') ?>
+                        <span class="badge <?= $statusLabel[0] ?> px-3 py-1 rounded-pill">
+                            <?= $statusLabel[1] ?>
                         </span>
                     </div>
                     <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars($job['title']) ?></h1>
@@ -64,16 +85,21 @@
                         💼 <?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?> · 
                         🏢 <?= htmlspecialchars($job['workplace_type'] ?? 'Hibrit') ?>
                     </p>
+                    <!-- Feedback 3d: Mobilde başvuru kartı sayfanın en altına düştüğü için kısayol -->
+                    <a href="<?= $canManage ? '#applications-card' : '#apply-card' ?>" class="btn btn-light fw-semibold mt-3 w-100 d-lg-none">
+                        <?= $mobileCta ?>
+                    </a>
                 </div>
             </div>
         </div>
     </header>
 
     <main class="container mb-5" style="margin-top: -35px; position: relative; z-index: 2;">
-        <?php if (!empty($message)): ?>
-            <div class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert">
-                🎉 <?= htmlspecialchars($message) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <?php if (!empty($flash)): ?>
+            <?php $flashIcon = ['success' => '✅', 'info' => 'ℹ️', 'warning' => '⚠️', 'danger' => '⛔'][$flash['type']] ?? 'ℹ️'; ?>
+            <div class="alert alert-<?= htmlspecialchars($flash['type']) ?> alert-dismissible fade show mb-4 shadow-sm" role="alert">
+                <?= $flashIcon ?> <?= htmlspecialchars($flash['text']) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
             </div>
         <?php endif; ?>
 
@@ -82,15 +108,11 @@
             <div class="col-lg-7">
                 <div class="card card-custom p-4 mb-4">
                     <h5 class="fw-bold mb-3 text-secondary">📋 Pozisyon Tanımı ve Sorumluluklar</h5>
-                    <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;">
-                        <?= htmlspecialchars($job['description'] ?? 'Detaylı bir iş tanımı girilmedi.') ?>
-                    </p>
+                    <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim($job['description'] ?? '') ?: 'Detaylı bir iş tanımı girilmedi.') ?></p>
 
                     <?php if (!empty($job['requirements'])): ?>
                         <h5 class="fw-bold mb-3 text-secondary">🎯 Aranan Nitelikler & Yetkinlikler</h5>
-                        <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;">
-                            <?= htmlspecialchars($job['requirements']) ?>
-                        </p>
+                        <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim($job['requirements'])) ?></p>
                     <?php endif; ?>
 
                     <div class="row g-3 p-3 bg-light rounded-3 border mt-2">
@@ -129,119 +151,141 @@
                     </div>
                 </div>
 
-                <!-- İlana Yapılan Başvurular Listesi (Nested) -->
-                <div class="card card-custom p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                <!-- İlana Yapılan Başvurular (Hafta 13 gizlilik: yalnızca ilan sahibi ve admin görür) -->
+                <?php if ($canManage): ?>
+                <div class="card card-custom p-4" id="applications-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
                         <h5 class="fw-bold mb-0 text-secondary">
                             📥 Gelen Başvurular (<?= count($applications) ?>)
                         </h5>
-                        <span class="badge bg-primary-subtle text-primary">Nested HasMany</span>
+                        <a href="/my-jobs" class="btn btn-outline-primary btn-sm">Başvuruları Yönet →</a>
                     </div>
+                    <p class="small text-muted mb-3">🔒 Bu listeyi yalnızca siz (ilan sahibi) ve sistem yöneticisi görebilir.</p>
 
                     <?php if (!empty($applications)): ?>
                         <div class="list-group list-group-flush">
                             <?php foreach ($applications as $app): ?>
-                                <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start">
-                                    <div>
+                                <?php [$appBadge, $appLabel] = ui_application_status($app['status'] ?? 'applied'); ?>
+                                <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3">
+                                    <div class="min-w-0">
                                         <div class="fw-bold text-dark">
                                             <?= htmlspecialchars($app['applicant_name'] ?? 'Aday #' . $app['applicant_user_id']) ?>
                                         </div>
-                                        <small class="text-muted">
-                                            <?= htmlspecialchars($app['applicant_email'] ?? '') ?> · 
-                                            Tarih: <?= date('d.m.Y H:i', strtotime($app['applied_at'] ?? 'now')) ?>
+                                        <small class="text-muted text-break">
+                                            <?= htmlspecialchars($app['applicant_email'] ?? '') ?> ·
+                                            <?= date('d.m.Y H:i', strtotime($app['applied_at'] ?? 'now')) ?>
                                         </small>
                                         <?php if (!empty($app['cover_letter'])): ?>
-                                            <p class="small text-secondary mt-1 mb-0 italic">
+                                            <p class="small text-secondary mt-1 mb-0 fst-italic">
                                                 "<?= htmlspecialchars($app['cover_letter']) ?>"
                                             </p>
                                         <?php endif; ?>
+                                        <?php if (!empty($app['resume_url']) || !empty($app['portfolio_url'])): ?>
+                                            <div class="small mt-1 d-flex gap-3">
+                                                <?php if (!empty($app['resume_url'])): ?><a href="<?= htmlspecialchars($app['resume_url']) ?>" target="_blank" rel="noopener noreferrer">📄 CV</a><?php endif; ?>
+                                                <?php if (!empty($app['portfolio_url'])): ?><a href="<?= htmlspecialchars($app['portfolio_url']) ?>" target="_blank" rel="noopener noreferrer">💻 Portfolyo</a><?php endif; ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
-                                    <span class="badge bg-info-subtle text-info">
-                                        <?= htmlspecialchars($app['status'] ?? 'applied') ?>
-                                    </span>
+                                    <span class="badge <?= $appBadge ?> text-nowrap"><?= $appLabel ?></span>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     <?php else: ?>
                         <p class="text-muted small mb-0 py-3 text-center">
-                            Henüz bu ilana bir başvuru yapılmadı. İlk adayı siz olun!
+                            Henüz bu ilana başvuru yapılmadı.
                         </p>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
             </div>
 
-            <!-- Sağ Kolon: Başvuru Formu Kartı -->
+            <!-- Sağ Kolon: Başvuru Kartı (duruma göre: giriş, başvuru formu, başvuru durumu, ilan sahibi) -->
             <div class="col-lg-5">
-                <div class="card card-custom p-4 sticky-top" style="top: 85px;">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <span class="fs-4">🚀</span>
-                        <h5 class="fw-bold mb-0">Hemen Başvuru Yap</h5>
-                    </div>
-                    <p class="text-muted small mb-4">
-                        Bu ilana mezun profilinizle tek tıkla başvurabilirsiniz.
-                    </p>
+                <div class="card card-custom p-4 sticky-lg-top" style="top: 85px;" id="apply-card">
 
-                    <?php
-                        $showAuthUser = \App\Middlewares\AuthMiddleware::user();
-                        $canApply = $showAuthUser ? \App\Middlewares\AuthMiddleware::canApplyJob($job, $showAuthUser) : false;
-                        $isOwnJob = $showAuthUser && ((int)($job['posted_by_user_id'] ?? 0) === (int)$showAuthUser['id']);
-                    ?>
+                    <?php if ($canManage && $isOwnJob): ?>
+                        <h5 class="fw-bold mb-2">📌 Bu sizin ilanınız</h5>
+                        <p class="text-muted small mb-3">
+                            Kendi ilanınıza başvuru yapamazsınız. Bu ilana şu ana kadar
+                            <strong><?= (int)$applicationCount ?></strong> başvuru geldi.
+                        </p>
+                        <a href="/my-jobs" class="btn btn-primary w-100 fw-semibold">📥 Başvuruları Yönet</a>
 
-                    <?php if (!$showAuthUser): ?>
-                        <div class="alert alert-info small mb-3">
-                            🔑 İlana başvurmak için hesabınızla giriş yapmalısınız.
+                    <?php elseif ($hasLiveApplication): ?>
+                        <?php [$myBadge, $myLabel] = ui_application_status($myApplication['status'] ?? 'applied'); ?>
+                        <h5 class="fw-bold mb-2">✅ Bu ilana başvurdunuz</h5>
+                        <p class="text-muted small mb-3">
+                            <?= date('d.m.Y H:i', strtotime($myApplication['applied_at'] ?? 'now')) ?> tarihinde başvurdunuz.
+                        </p>
+                        <div class="d-flex align-items-center justify-content-between p-3 bg-light border rounded-3 mb-3">
+                            <span class="small text-muted">Başvuru Durumu</span>
+                            <span class="badge <?= $myBadge ?> fs-6"><?= $myLabel ?></span>
                         </div>
-                        <a href="/login?from=/jobs/<?= (int)$job['id'] ?>" class="btn btn-primary w-100 fw-semibold py-2 mb-2">
-                            🔑 Giriş Yap ve Başvur
-                        </a>
-                        <a href="/register" class="btn btn-outline-primary w-100 btn-sm fw-semibold">
-                            📝 Hesabınız Yoksa Kayıt Olun
-                        </a>
-                    <?php else: ?>
-                        <?php if ($isOwnJob): ?>
-                            <div class="alert alert-warning small mb-3">
-                                ⚠️ Kendi yayınladığınız ilana başvuru yapamazsınız (Conflict of Interest).
-                            </div>
-                        <?php elseif (!$canApply): ?>
-                            <div class="alert alert-danger small mb-3">
-                                🚫 <strong><?= htmlspecialchars($showAuthUser['role']) ?></strong> rolü ilanlara başvuramaz. Başvurular yalnızca öğrenci ve mezunlara açıktır.
-                            </div>
+                        <a href="/my-applications" class="btn btn-outline-primary w-100 fw-semibold">📨 Başvurularım</a>
+
+                    <?php elseif (!$showAuthUser): ?>
+                        <h5 class="fw-bold mb-2">🚀 Hemen Başvuru Yap</h5>
+                        <?php if ($isActiveJob): ?>
+                            <p class="text-muted small mb-3">İlana başvurmak için hesabınızla giriş yapın.</p>
+                            <a href="/login?from=/jobs/<?= (int)$job['id'] ?>" class="btn btn-primary w-100 fw-semibold py-2 mb-2">
+                                🔑 Giriş Yap ve Başvur
+                            </a>
+                            <a href="/register" class="btn btn-outline-primary w-100 btn-sm fw-semibold">
+                                📝 Hesabınız yoksa kayıt olun
+                            </a>
+                        <?php else: ?>
+                            <p class="text-muted small mb-0">Bu ilan artık başvuruya açık değil.</p>
                         <?php endif; ?>
 
-                        <form action="/jobs/<?= $job['id'] ?>/apply" method="POST" class="d-flex flex-column gap-3"><?= \App\Core\Security::csrfField() ?>
+                    <?php elseif (!$roleCanApply): ?>
+                        <h5 class="fw-bold mb-2">ℹ️ Başvuru</h5>
+                        <p class="text-muted small mb-0">
+                            İlanlara başvuru yalnızca öğrenci ve mezun hesaplarına açıktır.
+                            <strong><?= htmlspecialchars(ui_role_label($showAuthUser['role'] ?? '')) ?></strong> hesabıyla başvuru yapılamaz.
+                        </p>
+                        <?php if ($canManage): ?>
+                            <a href="#applications-card" class="btn btn-outline-primary w-100 fw-semibold mt-3">📥 Gelen başvuruları gör</a>
+                        <?php endif; ?>
+
+                    <?php elseif (!$isActiveJob): ?>
+                        <h5 class="fw-bold mb-2">⏸️ Başvurular kapandı</h5>
+                        <p class="text-muted small mb-0">Bu ilan artık başvuruya açık değil.</p>
+
+                    <?php else: ?>
+                        <h5 class="fw-bold mb-2">🚀 Hemen Başvuru Yap</h5>
+                        <p class="text-muted small mb-3">
+                            <?= $myApplication ? 'Daha önce geri çektiğiniz başvurunuzu yeniden gönderebilirsiniz.' : 'Mezun profilinizle bu ilana başvurun.' ?>
+                        </p>
+                        <form action="/jobs/<?= (int)$job['id'] ?>/apply" method="POST" class="d-flex flex-column gap-3" data-single-submit><?= \App\Core\Security::csrfField() ?>
                             <div>
-                                <label class="form-label fw-semibold small">Başvuran Hesap (Oturum)</label>
+                                <label class="form-label fw-semibold small">Başvuran Hesap</label>
                                 <input type="text" class="form-control bg-light" readonly
-                                       value="<?= htmlspecialchars($showAuthUser['name'] . ' (' . $showAuthUser['role'] . ')') ?>">
+                                       value="<?= htmlspecialchars($showAuthUser['name'] . ' · ' . ui_role_label($showAuthUser['role'] ?? '')) ?>">
                             </div>
-                        <div>
-                            <label class="form-label fw-semibold small">Ön Yazı / Motivasyon</label>
-                            <textarea name="cover_letter" class="form-control" rows="3" placeholder="Neden bu rol için uygunsunuz?..."></textarea>
-                        </div>
-                        <div>
-                            <label class="form-label fw-semibold small">CV / Özgeçmiş Linki (PDF/Drive)</label>
-                            <input type="url" name="resume_url" class="form-control" placeholder="https://drive.google.com/...">
-                        </div>
-                        <div>
-                            <label class="form-label fw-semibold small">Portfolyo / GitHub Linki</label>
-                            <input type="url" name="portfolio_url" class="form-control" placeholder="https://github.com/...">
-                        </div>
-                        <button type="submit" class="btn btn-primary fw-semibold py-2 mt-2">
-                            📥 Başvurumu Gönder (POST /apply)
-                        </button>
-                    </form>
+                            <div>
+                                <label class="form-label fw-semibold small" for="cover_letter">Ön Yazı / Motivasyon</label>
+                                <textarea name="cover_letter" id="cover_letter" class="form-control" rows="3" maxlength="2000" placeholder="Neden bu rol için uygunsunuz?"></textarea>
+                            </div>
+                            <div>
+                                <label class="form-label fw-semibold small" for="resume_url">CV / Özgeçmiş Linki (PDF/Drive)</label>
+                                <input type="url" name="resume_url" id="resume_url" class="form-control" placeholder="https://drive.google.com/...">
+                            </div>
+                            <div>
+                                <label class="form-label fw-semibold small" for="portfolio_url">Portfolyo / GitHub Linki</label>
+                                <input type="url" name="portfolio_url" id="portfolio_url" class="form-control" placeholder="https://github.com/...">
+                            </div>
+                            <button type="submit" class="btn btn-primary fw-semibold py-2 mt-1" data-loading-text="⏳ Başvurunuz gönderiliyor...">
+                                📥 Başvurumu Gönder
+                            </button>
+                        </form>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
     </main>
 
-    <footer class="bg-white border-top py-4 text-muted small text-center">
-        <div class="container">
-            Alumni Tracking System · İstanbul Üniversitesi İktisat Fakültesi YBS · 26-27 Web Programming
-            <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <?php include __DIR__ . '/../partials/ui_motion.php'; ?>

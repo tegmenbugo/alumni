@@ -22,8 +22,12 @@ class JobPostingController
      */
     public function index(): void
     {
+        // ddd.md 8.3: Taslak (draft) ve kapalı (closed) ilanları yalnızca admin listeleyebilir.
+        // Önceden ?status=draft ile herkes görebiliyordu (Hafta 13 düzeltmesi).
+        $statusFilter = AuthMiddleware::hasRole('admin') ? ($_GET['status'] ?? 'active') : 'active';
+
         $filters = [
-            'status'          => $_GET['status'] ?? 'active',
+            'status'          => $statusFilter,
             'employment_type' => $_GET['type'] ?? null,
             'workplace_type'  => $_GET['workplace'] ?? null,
             'q'               => $_GET['q'] ?? null,
@@ -50,21 +54,45 @@ class JobPostingController
         $jobId = (int)$id;
         $job = JobPosting::find($jobId);
 
-        if (!$job) {
-            http_response_code(404);
-            echo "404 - İş ilanı bulunamadı (ID: {$id})";
-            exit;
+        // Yayınlanmamış (draft) ilan yalnızca sahibine ve admin'e görünür
+        if (!$job || (($job['status'] ?? 'active') === 'draft' && !AuthMiddleware::canManageJob($job))) {
+            $this->jobNotFound($id);
         }
 
-        $applications = JobApplication::forPosting($jobId);
-        $users = User::all();
+        AuthMiddleware::startSession();
+        $flash = $_SESSION['job_flash'] ?? null;
+        unset($_SESSION['job_flash']);
+
+        $authUser = AuthMiddleware::user();
+        $allApplications = JobApplication::forPosting($jobId);
+
+        // Hafta 13 gizlilik: Aday listesi (ad, e-posta, ön yazı) yalnızca ilan sahibine ve admin'e gösterilir
+        $canManage = $authUser !== null && AuthMiddleware::canManageJob($job, $authUser);
+        $myApplication = $authUser !== null
+            ? JobApplication::findByJobAndUser($jobId, (int)$authUser['id'])
+            : null;
 
         View::render('jobs/show', [
-            'job'          => $job + ['salary_converted' => ExchangeRateService::convertSalary($job)],
-            'applications' => $applications,
-            'users'        => $users,
-            'message'      => null
+            'job'              => $job + ['salary_converted' => ExchangeRateService::convertSalary($job)],
+            'applications'     => $canManage ? $allApplications : [],
+            'applicationCount' => count($allApplications),
+            'canManage'        => $canManage,
+            'myApplication'    => $myApplication,
+            'flash'            => $flash,
         ]);
+    }
+
+    /**
+     * Bulunamayan ilan için uygulamanın 404 sayfası.
+     */
+    private function jobNotFound(string $id): never
+    {
+        http_response_code(404);
+        View::render('errors/404', [
+            'path'   => '/jobs/' . $id,
+            'reason' => 'Aradığınız iş ilanı bulunamadı, kaldırılmış veya yayından kaldırılmış olabilir.',
+        ]);
+        exit;
     }
 
     /**
@@ -134,40 +162,57 @@ class JobPostingController
         $job = JobPosting::find($jobId);
 
         if (!$job) {
-            http_response_code(404);
-            echo "404 - İş ilanı bulunamadı (ID: {$id})";
-            exit;
+            $this->jobNotFound($id);
         }
 
         // Hafta 09 (Görev 4): AuthMiddleware - Başvuru yetkisi ve çıkar çatışması kontrolü
         $authUser = AuthMiddleware::requireCanApplyJob($job, false);
+        $back = '/jobs/' . $jobId . '#apply-card';
 
-        $applicantId = (int)$authUser['id'];
-        $coverLetter = trim($_POST['cover_letter'] ?? '');
-        $resumeUrl   = trim($_POST['resume_url'] ?? '');
-        $portfolioUrl = trim($_POST['portfolio_url'] ?? '');
+        $flash = static function (string $type, string $text) use ($back): never {
+            $_SESSION['job_flash'] = ['type' => $type, 'text' => $text];
+            header('Location: ' . $back);
+            exit;
+        };
 
-        JobApplication::create([
+        // ddd.md Kural 9.3: Yalnızca aktif ilanlara başvurulabilir
+        if (($job['status'] ?? 'active') !== 'active') {
+            $flash('warning', 'Bu ilan artık başvuruya açık değil.');
+        }
+
+        $data = [
             'job_posting_id'    => $jobId,
-            'applicant_user_id' => $applicantId,
+            'applicant_user_id' => (int)$authUser['id'],
             'status'            => 'applied',
-            'cover_letter'      => $coverLetter,
-            'resume_url'        => $resumeUrl !== '' ? $resumeUrl : null,
-            'portfolio_url'     => $portfolioUrl !== '' ? $portfolioUrl : null,
-        ]);
+            'cover_letter'      => trim($_POST['cover_letter'] ?? ''),
+            'resume_url'        => trim($_POST['resume_url'] ?? ''),
+            'portfolio_url'     => trim($_POST['portfolio_url'] ?? ''),
+        ];
+
+        $errors = JobApplication::validate($data);
+        if (!empty($errors)) {
+            $flash('danger', implode(' ', $errors));
+        }
+
+        // Hafta 13: Mükerrer başvuru önceden veritabanı UNIQUE hatasıyla 500 veriyordu
+        $existing = JobApplication::findByJobAndUser($jobId, (int)$authUser['id']);
+        if ($existing && ($existing['status'] ?? '') !== 'withdrawn') {
+            $flash('info', 'Bu ilana zaten başvurdunuz. Başvurunuzun güncel durumunu aşağıda görebilirsiniz.');
+        }
+
+        if ($existing) {
+            JobApplication::resubmit((int)$existing['id'], $data);
+        } else {
+            JobApplication::create($data);
+        }
 
         // Mailtrap Dış Servisi: Adaya onay ve ilan sahibine bildirim gönder
         $jobOwner = !empty($job['posted_by_user_id']) ? User::find((int)$job['posted_by_user_id']) : null;
         MailtrapService::sendJobApplicationNotification($job, $authUser, $jobOwner);
 
-        $applications = JobApplication::forPosting($jobId);
-        $users = User::all();
-
-        View::render('jobs/show', [
-            'job'          => $job + ['salary_converted' => ExchangeRateService::convertSalary($job)],
-            'applications' => $applications,
-            'users'        => $users,
-            'message'      => "✅ Başvurunuz başarıyla kaydedildi! ({$authUser['name']})"
-        ]);
+        // Post/Redirect/Get: sayfa yenilendiğinde form tekrar gönderilmez
+        $flash('success', $existing
+            ? 'Başvurunuz yeniden gönderildi. İlan sahibine bildirim iletildi.'
+            : 'Başvurunuz alındı! İlan sahibine bildirim iletildi; durumunu "Başvurularım" sayfasından takip edebilirsiniz.');
     }
 }

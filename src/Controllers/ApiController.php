@@ -572,16 +572,24 @@ class ApiController
                                 'application/json' => [
                                     'schema' => [
                                         'type'       => 'object',
-                                        'required'   => ['applicant_user_id'],
+                                        'description' => 'Başvuran kişi oturumdaki kullanıcıdır (applicant_user_id gönderilmez).',
                                         'properties' => [
-                                            'applicant_user_id' => ['type' => 'integer', 'example' => 5],
-                                            'cover_letter'      => ['type' => 'string', 'example' => 'İlana başvurmak istiyorum.']
+                                            'cover_letter'  => ['type' => 'string', 'maxLength' => 2000, 'example' => 'İlana başvurmak istiyorum.'],
+                                            'resume_url'    => ['type' => 'string', 'format' => 'uri', 'example' => 'https://drive.google.com/cv.pdf'],
+                                            'portfolio_url' => ['type' => 'string', 'format' => 'uri', 'example' => 'https://github.com/kullanici']
                                         ]
                                     ]
                                 ]
                             ]
                         ],
-                        'responses'   => ['201' => ['description' => 'Başvuru kaydedildi']]
+                        'responses'   => [
+                            '201' => ['description' => 'Başvuru kaydedildi (geri çekilmiş başvuru varsa yeniden gönderilir)'],
+                            '400' => ['description' => 'İlan aktif değil (ddd.md Kural 9.3.1)'],
+                            '401' => ['description' => 'Oturum gerekli'],
+                            '403' => ['description' => 'Rol başvuramaz veya kendi ilanı'],
+                            '409' => ['description' => 'Bu ilana zaten başvurulmuş (ddd.md Kural 9.3.2)'],
+                            '422' => ['description' => 'Geçersiz CV/portfolyo linki veya çok uzun ön yazı']
+                        ]
                     ]
                 ],
                 '/api/users/{id}/jobs' => [

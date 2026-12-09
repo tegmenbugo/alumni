@@ -516,12 +516,7 @@
         </div>
     </div>
 
-    <footer class="bg-white border-top py-4 text-muted small text-center">
-        <div class="container">
-            Alumni Tracking System · Admin Control Center · İstanbul Üniversitesi
-            <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>

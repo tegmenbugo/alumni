@@ -91,7 +91,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <form method="POST" action="/forgot-password" id="forgotForm" novalidate><?= \App\Core\Security::csrfField() ?>
+                    <form method="POST" action="/forgot-password" id="forgotForm" data-no-submit-guard novalidate><?= \App\Core\Security::csrfField() ?>
                         <div class="mb-4">
                             <label for="email" class="form-label fw-semibold">📧 E-Posta Adresi</label>
                             <input type="email" name="email" id="email"
@@ -122,12 +122,7 @@
         </div>
     </main>
 
-    <footer class="bg-white border-top py-4 text-muted small text-center">
-        <div class="container">
-            Alumni Tracking System · İstanbul Üniversitesi İktisat Fakültesi YBS · 26-27 Web Programming
-            <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
