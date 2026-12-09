@@ -9,7 +9,7 @@ $extraActions = $extraActions ?? '';
 <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="/">
-            <span style="font-size: 1.65rem;">🎓</span>
+            <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
             <div>
                 <div class="lh-1" style="font-size: 1.1rem; color: #1e3a8a;">Alumni Tracking</div>
                 <small class="text-muted d-none d-sm-block" style="font-size: 0.7rem;">İstanbul Üniversitesi YBS</small>
