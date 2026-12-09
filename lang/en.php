@@ -691,4 +691,13 @@ return [
     'Başvuru Bilgisi' => 'Applications',
     'Bu site, YBSB3001 Web Programming dersi kapsamında geliştirilmiş bir öğrenci projesidir. İstanbul Üniversitesi\'nin resmi sitesi değildir.' => 'This site is a student project developed for the YBSB3001 Web Programming course. It is not the official website of Istanbul University.',
     'Durduruldu' => 'Stopped',
+    'Beyazıt Kapısı · İstanbul Üniversitesi' => 'Beyazıt Gate · Istanbul University',
+    'Farklı Şirket' => 'Companies',
+    'Neler Sunuyoruz' => 'What We Offer',
+    'Mezun ağının gücü tek bir yerde' => 'The power of the alumni network in one place',
+    'Öğrenciler, mezunlar ve akademisyenler için kariyer yolculuğunun her adımı' => 'Every step of the career journey for students, alumni and faculty',
+    'Profiller & Mentorluk' => 'Profiles & Mentoring',
+    'Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.' => 'Meet alumni through their bios, LinkedIn and GitHub links; learn from their experience and ask your questions directly.',
+    'Profilini Tamamla ➔' => 'Complete Your Profile ➔',
+    'Profilini Oluştur ➔' => 'Create Your Profile ➔',
 ];

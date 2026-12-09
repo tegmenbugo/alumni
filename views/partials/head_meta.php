@@ -21,8 +21,37 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
     <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
     <link rel="icon" href="/assets/img/favicon-32.png?v=2" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
-    <!-- Bootstrap Icons (Hafta 13 · Feedback 2b): navbar ve footer'da emojiler yerine tutarlı ikonlar -->
+    <!-- Bootstrap Icons: sitedeki tüm ikonlar (emojiler yerine) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Tipografi (Hafta 14 cilası): başlıklar Fraunces (serif), gövde Inter. Fontsource / jsDelivr üzerinden;
+         ziyaretçi verisi Google'a gitmez. İkisi de Türkçe karakterleri (latin-ext) destekler. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5/index.css">
+    <style>
+        :root {
+            --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+            --brand-navy: #1e3a8a;
+            --brand-ink: #0b1630;
+            --brand-gold: #c9a24b;        /* akademik altın vurgu (brand.md) */
+            --brand-gold-soft: #f3e6c4;
+        }
+        /* Sayfaların kendi "body" kurallarından sonra gelse bile geçerli olsun diye "html body" */
+        html body { font-family: var(--font-sans); }
+        h1, h2, h3, .h1, .h2, .h3, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+            font-family: var(--font-display);
+            letter-spacing: -0.015em;
+        }
+        .text-gold { color: var(--brand-gold) !important; }
+        .eyebrow {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+    </style>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">
     <meta property="og:locale" content="<?= \App\Core\Lang::locale() ?>">

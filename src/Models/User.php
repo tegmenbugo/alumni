@@ -173,6 +173,24 @@ class User
     /**
      * Toplam kayıt sayısını döner.
      */
+    /**
+     * Ana sayfa istatistiği (Hafta 14): mezunların çalıştığı şirketler ile aktif ilan veren şirketlerin
+     * büyük/küçük harf duyarsız, tekrarsız sayısı.
+     */
+    public static function companyCount(): int
+    {
+        $db = self::getDb();
+        $names = array_merge(
+            $db->query("SELECT company FROM users WHERE company IS NOT NULL AND TRIM(company) <> ''")->fetchAll(PDO::FETCH_COLUMN),
+            $db->query("SELECT company_name FROM job_postings WHERE status = 'active' AND TRIM(company_name) <> ''")->fetchAll(PDO::FETCH_COLUMN)
+        );
+        $unique = [];
+        foreach ($names as $name) {
+            $unique[mb_strtolower(trim((string)$name))] = true;
+        }
+        return count($unique);
+    }
+
     public static function count(): int
     {
         $db = self::getDb();

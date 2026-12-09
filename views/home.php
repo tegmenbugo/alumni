@@ -23,23 +23,72 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.04);
             border-bottom: 1px solid var(--card-border);
         }
+        /* Hafta 14 cilası: Beyazıt Kapısı fotoğraflı hero; metin solda, koyu geçiş üzerinde */
         .hero-section {
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            position: relative;
             color: #ffffff;
-            padding: 80px 0 90px;
+            min-height: 82vh;
+            display: flex;
+            align-items: center;
+            padding: 110px 0 130px;
+            background:
+                linear-gradient(90deg, rgba(8, 17, 38, 0.92) 0%, rgba(8, 17, 38, 0.72) 42%, rgba(8, 17, 38, 0.18) 78%, rgba(8, 17, 38, 0.05) 100%),
+                linear-gradient(0deg, rgba(8, 17, 38, 0.55) 0%, rgba(8, 17, 38, 0) 35%),
+                url('/assets/img/hero-gate.jpg') 0% 46% / 140% auto no-repeat;
+            background-color: #0b1630;
             border-radius: 0 0 30px 30px;
-            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
+            overflow: hidden;
         }
-        .hero-badge {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(8px);
-            color: #ffffff;
-            padding: 6px 16px;
-            border-radius: 50px;
-            font-size: 0.85rem;
+        .hero-eyebrow {
+            color: var(--brand-gold);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .hero-eyebrow::before {
+            content: "";
+            width: 28px;
+            height: 1px;
+            background: var(--brand-gold);
+        }
+        .hero-title {
             font-weight: 600;
-            display: inline-block;
+            line-height: 1.05;
+            font-size: clamp(2.3rem, 4.6vw, 3.9rem);
         }
+        .hero-title .hero-accent {
+            color: var(--brand-gold);
+            font-style: italic;
+            font-weight: 500;
+        }
+        .hero-lead {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.86);
+            max-width: 560px;
+        }
+        .btn-gold {
+            background: var(--brand-gold);
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-ink);
+        }
+        .btn-gold:hover, .btn-gold:focus {
+            background: #d9b764;
+            border-color: #d9b764;
+            color: var(--brand-ink);
+        }
+        .hero-actions .btn-outline-light { border-color: rgba(255, 255, 255, 0.55); }
+        .hero-actions .btn-outline-light:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+        .hero-caption {
+            position: absolute;
+            right: 22px;
+            bottom: 16px;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: rgba(255, 255, 255, 0.65);
+        }
+        .section-eyebrow { color: #a07d2c; }
+        .stat-card .h2 { font-family: var(--font-display); }
         .hero-signature {
             font-size: 1.05rem;
             letter-spacing: 0.02em;
@@ -128,9 +177,19 @@
             font-size: 0.85rem;
             flex-shrink: 0;
         }
+        @media (max-width: 991.98px) {
+            .hero-section {
+                min-height: auto;
+                padding: 72px 0 104px;
+                background:
+                    linear-gradient(180deg, rgba(8, 17, 38, 0.78) 0%, rgba(8, 17, 38, 0.88) 100%),
+                    url('/assets/img/hero-gate-mobile.jpg') 60% 40% / cover no-repeat;
+            }
+            .hero-caption { display: none; }
+        }
         @media (max-width: 575.98px) {
             .hero-actions .btn { width: 100%; }
-            .hero-section { padding: 56px 0 80px; }
+            .hero-section { padding: 56px 0 96px; }
         }
     </style>
 </head>
@@ -151,67 +210,59 @@
     ?>
 
     <!-- 2. HERO SECTION (KARŞILAMA ALANI) -->
-    <section class="hero-section text-center">
+    <section class="hero-section" aria-label="<?= __('İstanbul Üniversitesi Mezun Ağı') ?>">
         <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-9">
-                    <div class="hero-badge mb-3">
+            <div class="row">
+                <div class="col-lg-7 col-xl-6">
+                    <div class="eyebrow hero-eyebrow mb-3">
                         <?php if ($homeUser): ?>
-                            <i class="bi bi-emoji-smile" aria-hidden="true"></i> <?= __('Tekrar hoş geldin,') ?> <?= htmlspecialchars($homeFirstName) ?>!
+                            <?= __('Tekrar hoş geldin,') ?> <?= htmlspecialchars($homeFirstName) ?>!
                         <?php else: ?>
-                            <i class="bi bi-bank" aria-hidden="true"></i> <?= __('26-27 Web Programming Dönem Projesi · Doç. Dr. Emre Akadal') ?>
-
+                            <?= __('İstanbul Üniversitesi Mezun Ağı') ?>
                         <?php endif; ?>
                     </div>
-                    <h1 class="display-4 fw-bold mb-3">
-                        <?= __('İstanbul Üniversitesi Mezunları') ?> <br class="d-none d-md-block"><?= __('Tek Bir Çatıda Buluşuyor') ?>
-
+                    <h1 class="hero-title mb-4">
+                        <?= __('İstanbul Üniversitesi Mezunları') ?><br>
+                        <span class="hero-accent"><?= __('Tek Bir Çatıda Buluşuyor') ?></span>
                     </h1>
-                    <p class="lead opacity-90 mb-4 px-md-5">
+                    <p class="hero-lead mb-4">
                         <?= __('Kariyer yolculuğunu paylaş, mezunlar ağına katıl, staj ve iş fırsatlarını keşfet. 
                         Öğrenciler ile sektör profesyonelleri arasındaki en güçlü köprü.') ?>
-
                     </p>
-                    <div class="d-flex justify-content-center gap-3 flex-wrap hero-actions">
+                    <div class="d-flex gap-3 flex-wrap hero-actions">
                         <?php if ($homeUser): ?>
                             <!-- Feedback 1a: Giriş yapmış kullanıcıya rolüne uygun eylemler -->
-                            <a href="/dashboard" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
+                            <a href="/dashboard" class="btn btn-gold btn-lg px-4 py-2 fw-semibold">
                                 <i class="bi bi-speedometer2" aria-hidden="true"></i> <?= __('Panelime Git') ?>
-
                             </a>
                             <?php if ($homeCanPost): ?>
                                 <a href="/jobs?new=1" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
                                     <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Yeni İlan Yayınla') ?>
-
                                 </a>
                             <?php endif; ?>
                             <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
                                 <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlanlara Göz At') ?>
-
                             </a>
                         <?php else: ?>
-                            <a href="/register" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary shadow-sm">
+                            <a href="/register" class="btn btn-gold btn-lg px-4 py-2 fw-semibold">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Hemen Kayıt Ol') ?>
-
                             </a>
                             <a href="/users" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
                                 <i class="bi bi-people" aria-hidden="true"></i> <?= __('Mezunları Keşfet') ?>
-
                             </a>
                             <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
                                 <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Kariyer Fırsatları ➔') ?>
-
                             </a>
                         <?php endif; ?>
                     </div>
                     <div class="hero-signature mt-4">
                         <i class="bi bi-stars" aria-hidden="true"></i> <?= __('Designed &amp; Developed by') ?>
-
                         <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener" class="fw-bold"><?= __('Battal Buğra Karataş') ?></a>
                     </div>
                 </div>
             </div>
         </div>
+        <div class="hero-caption" aria-hidden="true"><?= __('Beyazıt Kapısı · İstanbul Üniversitesi') ?></div>
     </section>
 
     <!-- 3. CANLI İSTATİSTİK SAYAÇLARI (STATS) -->
@@ -237,8 +288,8 @@
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-info mb-1"><?= \App\Core\Lang::isEnglish() ? '100%' : '%100' ?></div>
-                    <div class="text-muted small fw-semibold"><?= __('Docker & SQLite Kalıcı') ?></div>
+                    <div class="h2 fw-bold text-info mb-1"><?= isset($stats['companies']) ? (int)$stats['companies'] : '-' ?></div>
+                    <div class="text-muted small fw-semibold"><?= __('Farklı Şirket') ?></div>
                 </div>
             </div>
         </div>
@@ -249,7 +300,7 @@
     <section class="container pt-5">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
             <div>
-                <h6 class="text-primary fw-bold text-uppercase small mb-1"><?= __('Kariyer Fırsatları') ?></h6>
+                <div class="eyebrow section-eyebrow mb-1"><?= __('Kariyer Fırsatları') ?></div>
                 <h2 class="fw-bold h3 mb-0"><?= __('Son Eklenen İlanlar') ?></h2>
             </div>
             <a href="/jobs" class="btn btn-outline-primary btn-sm fw-semibold"><?= __('Tüm İlanlar →') ?></a>
@@ -290,9 +341,9 @@
     <!-- 4. TEMEL SİSTEM ÖZELLİKLERİ (FEATURES) -->
     <section class="container py-5 mt-3">
         <div class="text-center mb-5">
-            <h6 class="text-primary fw-bold text-uppercase tracking-wider"><?= __('Platform Modülleri') ?></h6>
-            <h2 class="fw-bold"><?= __('Alumni Tracking Sistemi Neler Sunar?') ?></h2>
-            <p class="text-muted"><?= __('MVC mimarisi ve ilişkisel veritabanı altyapısıyla geliştirilen temel işlevler') ?></p>
+            <div class="eyebrow section-eyebrow mb-2"><?= __('Neler Sunuyoruz') ?></div>
+            <h2 class="fw-bold"><?= __('Mezun ağının gücü tek bir yerde') ?></h2>
+            <p class="text-muted"><?= __('Öğrenciler, mezunlar ve akademisyenler için kariyer yolculuğunun her adımı') ?></p>
         </div>
 
         <div class="row g-4">
@@ -326,18 +377,18 @@
                 </div>
             </div>
 
-            <!-- Kart 3: REST API & Güvenlik -->
+            <!-- Kart 3: Mezun profilleri ve mentorluk (teknik ayrıntılar Hakkında sayfasında) -->
             <div class="col-md-4">
                 <div class="feature-card">
-                    <div class="feature-icon bg-info-subtle text-info">
-                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <div class="feature-icon bg-warning-subtle text-warning-emphasis">
+                        <i class="bi bi-person-badge" aria-hidden="true"></i>
                     </div>
-                    <h5 class="fw-bold mb-2"><?= __('Hata Bekçileri & API') ?></h5>
+                    <h5 class="fw-bold mb-2"><?= __('Profiller & Mentorluk') ?></h5>
                     <p class="text-muted small mb-4">
-                        <?= __('Swagger UI ile tam senkronize OpenAPI 3.0 dokümantasyonu, Logger Middleware, 404 Guardian ve 5xx Guardian koruma kalkanları.') ?>
+                        <?= __('Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.') ?>
 
                     </p>
-                    <a href="/api/swagger" class="btn btn-sm btn-outline-info fw-semibold" target="_blank"><?= __('Swagger Dokümanı ↗') ?></a>
+                    <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="btn btn-sm btn-outline-warning fw-semibold text-warning-emphasis"><?= $homeUser ? __('Profilini Tamamla ➔') : __('Profilini Oluştur ➔') ?></a>
                 </div>
             </div>
         </div>

@@ -35,7 +35,8 @@ Sistemde kullanılan tüm renkler anlamsal (semantic) rollere ayrılmıştır:
 | :--- | :---: | :---: | :--- |
 | `--brand-primary` | `#1e3a8a` | `rgb(30, 58, 138)` | **IU Deep Navy:** Birincil kurumsal renk; Navbar, Hero başlıkları, resmi logolar. |
 | `--brand-accent` | `#2563eb` | `rgb(37, 99, 235)` | **Royal Blue:** Aksiyon rengi; Birincil butonlar, linkler, aktif durumlar. |
-| `--brand-gold` | `#f59e0b` | `rgb(245, 158, 11)` | **Alumni Gold:** Başarı, mezuniyet yılı vurgusu, öne çıkan etiketler. |
+| `--brand-gold` | `#c9a24b` | `rgb(201, 162, 75)` | **Academic Gold (Hafta 14):** Hero üst başlığı, hero ana butonu (`.btn-gold`), başlık vurgusu, bölüm üst başlıkları (`.eyebrow`). Eski parlak amber (`#f59e0b`) yalnızca uyarı rozetlerinde kalır. |
+| `--brand-ink` | `#0b1630` | `rgb(11, 22, 48)` | **Ink Navy (Hafta 14):** Fotoğraflı hero üzerindeki koyu geçiş ve altın buton üzerindeki metin. |
 | `--brand-success` | `#10b981` | `rgb(16, 185, 129)` | **Emerald Green:** Aktif ilanlar, başarılı işlemler, 200/201 HTTP durumları. |
 | `--brand-danger` | `#ef4444` | `rgb(239, 68, 68)` | **Rose Red:** 404/500 Guardian uyarıları, silme butonları, hata mesajları. |
 | `--brand-warning` | `#f97316` | `rgb(249, 115, 22)` | **Warm Orange:** 422 Doğrulama hataları, beklemedeki başvurular. |
@@ -49,15 +50,17 @@ Sistemde kullanılan tüm renkler anlamsal (semantic) rollere ayrılmıştır:
 
 ## 🔤 4. Tipografi Hiyerarşisi (Typography Hierarchy)
 
-* **Ana Yazı Tipi (Body & UI):**  
-  `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`  
-  *(Yerel sistem fontları kullanılarak sıfır harici gecikme ile anında render sağlanır.)*
+* **Başlık Yazı Tipi (Display · Hafta 14):** `"Fraunces Variable", Georgia, serif`  
+  *(h1–h3 ve `.display-*`. Serifli, editoryal bir karakter verir; hero başlığının ikinci satırı italik ve altın renkte.)*
+* **Ana Yazı Tipi (Body & UI · Hafta 14):** `"Inter Variable", -apple-system, "Segoe UI", Roboto, sans-serif`  
+  *(Gövde metni, menüler, formlar, kart başlıkları (h4–h6). İki font da jsDelivr / Fontsource üzerinden yüklenir, ziyaretçi verisi Google'a gitmez ve Türkçe karakterleri (latin-ext) destekler. Font yüklenemezse sistem fontuna düşülür.)*
+* **Üst Başlık (Eyebrow):** `.eyebrow` sınıfı: 0.75rem, 700, `letter-spacing: 0.14em`, büyük harf, altın renk.
 * **Kod & API Yazı Tipi (Monospace):**  
   `"SF Mono", Menlo, Consolas, "Liberation Mono", monospace`  
   *(HTTP metotları, uç noktalar, JSON verileri ve parametreler için.)*
 
 ### Tipografi Ölçeği:
-* **Display / Hero:** `2.5rem` – `3.0rem` (40px – 48px), `font-weight: 800`, line-height: 1.15
+* **Display / Hero:** `clamp(2.3rem, 4.6vw, 3.9rem)`, Fraunces `font-weight: 600`, line-height: 1.05
 * **H1 / Sayfa Başlığı:** `2.0rem` (32px), `font-weight: 700`, line-height: 1.25
 * **H2 / Bölüm Başlığı:** `1.5rem` (24px), `font-weight: 700`
 * **H3 / Kart Başlığı:** `1.25rem` (20px), `font-weight: 600`
@@ -104,3 +107,13 @@ Sistemde kullanılan tüm renkler anlamsal (semantic) rollere ayrılmıştır:
 ## 🔗 7. Awesome-Design-MD Şartname Referansı
 
 Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) standartlarına uygun olarak modellenmiştir. Yapay zeka ajanlarının proje arayüzlerini otomatik inşa ederken başvuracağı teknik token dökümü için lütfen [DESIGN.md](./DESIGN.md) dosyasını inceleyiniz.
+
+---
+
+## 📸 Hafta 14 · Görsel Kimlik Güncellemesi (Ana Sayfa)
+
+* **Hero fotoğrafı:** Beyazıt Kapısı (`assets/img/hero-gate.jpg` 2000 px, `hero-gate-mobile.jpg` 1100 px; aşamalı JPEG, meta veri içermez). Metin solda, `#081126` tonunda soldan sağa açılan koyu geçiş üzerinde; kapı sağdaki açık alanda kalır. Mobilde fotoğraf tamamen koyu bir katmanın altında durur.
+* **Resmî amblem kullanılmaz:** Üniversitenin resmî logosu ve mührü yerine projeye özel kapı silüeti ve kapının fotoğrafı kullanılır.
+* **Ana sayfa metinleri kullanıcıya hitap eder:** Teknik ayrıntılar (Swagger, Guardian, Docker) Hakkında sayfasında ve yalnızca admin'e görünen geliştirici panelindedir.
+* **Emoji yok:** Tüm ikonlar Bootstrap Icons'tır (her işletim sisteminde aynı görünür).
+
