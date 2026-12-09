@@ -99,10 +99,10 @@
 
                         </p>
 
-                        <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Sistem Rol Yetkileri (RBAC)') ?></h6>
+                        <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap Türleri') ?></h6>
 
                         <div class="rbac-card mb-3">
-                            <div class="fw-bold mb-1"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun (Alumnus)') ?></div>
+                            <div class="fw-bold mb-1"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun') ?></div>
                             <ul class="small mb-0 ps-3 opacity-90">
                                 <li><?= __('Kendi profilini ve şirket bilgisini yönetebilir') ?></li>
                                 <li><?= __('Şirketi adına') ?> <strong><?= __('iş / staj ilanı yayınlayabilir') ?></strong></li>
@@ -112,18 +112,18 @@
                         </div>
 
                         <div class="rbac-card mb-3">
-                            <div class="fw-bold mb-1"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci (Student)') ?></div>
+                            <div class="fw-bold mb-1"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci') ?></div>
                             <ul class="small mb-0 ps-3 opacity-90">
                                 <li><?= __('Mezun rehberini ve kariyer profillerini inceler') ?></li>
                                 <li><?= __('Aktif iş ve staj ilanlarına') ?> <strong><?= __('başvurabilir') ?></strong></li>
                                 <li><?= __('Yaptığı başvuruların durumunu takip edebilir') ?></li>
-                                <li><em><?= __('(Güvenlik kuralı gereği ilan yayınlayamaz)') ?></em></li>
+                                <li><?= __('İlan yayınlayamaz') ?></li>
                             </ul>
                         </div>
                     </div>
 
                     <div class="pt-3 border-top border-white border-opacity-25 small opacity-75">
-                        <i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Parolalar Bcrypt (') ?><code>password_hash</code><?= __(') ile şifrelenir. Yetki yükseltme (admin/faculty) self-register üzerinden kapalıdır.') ?>
+                        <i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Parolanız geri çözülemeyecek biçimde saklanır; yöneticiler dahil kimse göremez. Akademisyen ve yönetici hesapları yalnızca site yöneticisi tarafından tanımlanır.') ?>
 
                     </div>
                 </div>
@@ -195,7 +195,7 @@
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div>
                                     <span class="badge bg-primary-subtle text-primary border px-3 py-1 rounded-pill mb-2">
-                                        <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('POST /register · AuthController') ?>
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Yeni Hesap') ?>
 
                                     </span>
                                     <h2 class="h4 fw-bold mb-0"><?= __('Yeni Hesap Oluştur (Register)') ?></h2>
@@ -227,7 +227,7 @@
                                         <input type="radio" class="btn-check" name="role" id="roleAlumnus" value="alumnus"
                                                <?= ($selectedRole === 'alumnus') ? 'checked' : '' ?> onchange="toggleGradLabel()">
                                         <label class="role-option d-block w-100" for="roleAlumnus">
-                                            <div class="fw-bold text-dark"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun (Alumnus)') ?></div>
+                                            <div class="fw-bold text-dark"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun') ?></div>
                                             <small class="text-muted d-block"><?= __('İlan açabilir & başvurabilir') ?></small>
                                         </label>
                                     </div>
@@ -235,7 +235,7 @@
                                         <input type="radio" class="btn-check" name="role" id="roleStudent" value="student"
                                                <?= ($selectedRole === 'student') ? 'checked' : '' ?> onchange="toggleGradLabel()">
                                         <label class="role-option d-block w-100" for="roleStudent">
-                                            <div class="fw-bold text-dark"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci (Student)') ?></div>
+                                            <div class="fw-bold text-dark"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci') ?></div>
                                             <small class="text-muted d-block"><?= __('Staj & iş ilanlarına başvurur') ?></small>
                                         </label>
                                     </div>
@@ -361,7 +361,7 @@
                                            type="checkbox" value="1" id="regTerms" name="terms"
                                            <?= !empty($old['terms']) ? 'checked' : '' ?> required>
                                     <label class="form-check-label small text-secondary" for="regTerms">
-                                        <?= __('Sistemdeki rol yetkilendirme kurallarını (') ?><code>ddd.md</code> <?= __('Bölüm 8) ve veri gizliliği ilkelerini okudum, kabul ediyorum.') ?> <span class="text-danger">*</span>
+                                        <?= __('Hesap türlerine ilişkin kuralları ve veri gizliliği ilkelerini okudum, kabul ediyorum.') ?> <span class="text-danger">*</span>
                                     </label>
                                     <?php if (!empty($errors['terms'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['terms']) ?></div>
@@ -372,7 +372,7 @@
                             <!-- Gönder Butonu -->
                             <div class="col-12 pt-2">
                                 <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
-                                    <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Hesabı Oluştur ve Kayıt Ol (POST /register)') ?>
+                                    <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Hesabı Oluştur ve Kayıt Ol') ?>
 
                                 </button>
                             </div>

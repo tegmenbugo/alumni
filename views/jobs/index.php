@@ -140,7 +140,7 @@
         <?php if (!$jobsAuthUser): ?>
             <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 shadow-sm rounded-3">
                 <div class="small">
-                    <i class="bi bi-unlock" aria-hidden="true"></i> <strong><?= __('Ziyaretçi (Guest)') ?></strong> <?= __('modundasınız. İş ilanlarına başvurmak veya yeni ilan açmak için giriş yapmalısınız.') ?>
+                    <i class="bi bi-unlock" aria-hidden="true"></i> <strong><?= __('Henüz giriş yapmadınız.') ?></strong> <?= __('İş ilanlarına başvurmak veya yeni ilan açmak için giriş yapın.') ?>
 
                 </div>
                 <a href="/login?from=/jobs" class="btn btn-sm btn-primary fw-semibold"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap') ?></a>
@@ -148,7 +148,7 @@
         <?php elseif (($jobsAuthUser['role'] ?? '') === 'student'): ?>
             <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 shadow-sm rounded-3">
                 <div class="small">
-                    <i class="bi bi-book" aria-hidden="true"></i> <strong><?= htmlspecialchars($jobsAuthUser['name']) ?> <?= __('(student)') ?></strong> <?= __('hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak') ?> <strong><?= __('yeni iş ilanı yayınlayamazlar') ?></strong> (<code>AuthMiddleware: 403 Forbidden</code>).
+                    <i class="bi bi-book" aria-hidden="true"></i> <strong><?= htmlspecialchars($jobsAuthUser['name']) ?></strong> · <?= __('Öğrenci hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak') ?> <strong><?= __('yeni iş ilanı yayınlayamazlar') ?></strong>.
                 </div>
                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning"><?= __('Salt Başvuru Yetkisi') ?></span>
             </div>
@@ -341,14 +341,14 @@
                         <?php if (!$jobsAuthUser): ?>
                             <div class="col-12">
                                 <div class="alert alert-warning mb-0 small">
-                                    <i class="bi bi-key" aria-hidden="true"></i> <?= __('Şu an oturum açmadınız. Formu gönderirseniz') ?> <code>AuthMiddleware</code> <?= __('sizi giriş ekranına (') ?><code>/login</code><?= __(') yönlendirecektir.') ?>
+                                    <i class="bi bi-key" aria-hidden="true"></i> <?= __('Şu an giriş yapmadınız. Formu gönderdiğinizde önce giriş sayfasına yönlendirileceksiniz.') ?>
 
                                 </div>
                             </div>
                         <?php elseif (!$canPostJob): ?>
                             <div class="col-12">
                                 <div class="alert alert-danger mb-0 small">
-                                    <i class="bi bi-slash-circle" aria-hidden="true"></i> <?= __('Mevcut rolünüz:') ?> <strong><?= htmlspecialchars($jobsAuthUser['role']) ?></strong><?= __('. Öğrenci rolü ilan açamaz — gönderdiğinizde') ?> <code>AuthMiddleware</code> <?= __('tarafından') ?> <strong><?= __('403 Forbidden') ?></strong> <?= __('ile engellenirsiniz.') ?>
+                                    <i class="bi bi-slash-circle" aria-hidden="true"></i> <?= __('Öğrenci hesapları ilan yayınlayamaz; bu formu gönderirseniz işlem engellenir.') ?>
 
                                 </div>
                             </div>
@@ -364,7 +364,7 @@
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small"><?= __('Yayınlayan Hesap (Oturum)') ?></label>
                             <input type="text" class="form-control bg-light" readonly
-                                   value="<?= $jobsAuthUser ? htmlspecialchars($jobsAuthUser['name'] . ' (' . $jobsAuthUser['role'] . ')') : __('Oturum Açılmamış (Guest)') ?>">
+                                   value="<?= $jobsAuthUser ? htmlspecialchars($jobsAuthUser['name'] . ' (' . ui_role_label($jobsAuthUser['role'] ?? null) . ')') : __('Giriş yapılmadı') ?>">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold small"><?= __('Çalışma Şekli') ?></label>
@@ -438,7 +438,7 @@
                     </div>
                     <div class="modal-footer p-3 bg-light rounded-bottom-4">
                         <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal"><?= __('İptal') ?></button>
-                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold"><?= __('İlanı Yayınla (POST /jobs)') ?></button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold"><?= __('İlanı Yayınla') ?></button>
                     </div>
                 </form>
             </div>

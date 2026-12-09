@@ -75,6 +75,21 @@ ok "real-company demo jobs carry the (Demo) suffix" "$(echo "$JOBS_HTML" | grep 
 ok "demo job salaries (single monthly value)" "$(echo "$JOBS_HTML" | grep -c '€5.200\|₺110.000\|₺53.450' | awk '{print ($1>=3)?"yes":"no"}')" yes
 ok "single salary is not shown as a range on detail" "$(curl -s $B/jobs/6 | grep -c '€5.200 *–')" 0
 ok "min-w-0 defined on every page (home showcase titles stay inside cards)" "$(curl -s $B/ | grep -c '\.min-w-0 { min-width: 0; }')" 1
+# Kullanıcıya görünen metinde geliştirici notu kalmasın (HTML yorumları hariç): arkadaş geri bildirimi
+JARGON='AuthMiddleware|password_hash|Bcrypt|RBAC|self-register|ddd\.md Bölüm|ddd\.md Section|\((GET|POST|PUT|PATCH|DELETE) /|403 Forbidden|AuthController|\(student\)|\(alumnus\)|\(Guest\)'
+visible(){ perl -0pe 's/<!--.*?-->//gs; s/<script\b.*?<\/script>//gis; s/<style\b.*?<\/style>//gis'; }
+JHITS=""
+for pg in / /jobs /login /register /users /forgot-password; do
+  for lg in tr en; do
+    h=$(curl -s -H "Cookie: lang=$lg" $B$pg | visible | grep -oE "$JARGON" | sort -u | tr '\n' ' ')
+    [ -n "$h" ] && JHITS="$JHITS guest$pg($lg):$h"
+  done
+done
+for pg in /jobs /my-jobs /my-applications /admin; do
+  h=$(curl -s -b $D/u1 $B$pg | visible | grep -oE "$JARGON" | sort -u | tr '\n' ' ')
+  [ -n "$h" ] && JHITS="$JHITS student$pg:$h"
+done
+ok "no developer jargon in user-facing pages${JHITS:+ ->$JHITS}" "${JHITS:-none}" none
 ok "logo ownership note in footer" "$(curl -s $B/ | grep -c 'Şirket logoları ilgili şirketlere aittir')" 1
 
 echo "== English fields on jobs"

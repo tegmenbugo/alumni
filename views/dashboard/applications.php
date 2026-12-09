@@ -45,7 +45,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2">
-                        <i class="bi bi-person" aria-hidden="true"></i> <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role']) ?>)
+                        <i class="bi bi-person" aria-hidden="true"></i> <?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars(ui_role_label($user['role'] ?? null)) ?>)
                     </span>
                     <h1 class="h2 fw-bold mb-1"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('İş & Staj Başvurularım') ?></h1>
                     <p class="mb-0 opacity-75 small"><?= __('Yaptığınız tüm kariyer başvurularının güncel değerlendirme aşamalarını buradan takip edebilirsiniz.') ?></p>

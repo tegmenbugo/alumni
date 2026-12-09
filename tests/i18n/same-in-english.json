@@ -1,7 +1,5 @@
 [
  "$ USD",
- "(student)",
- "403 Forbidden",
  "404 Test",
  "500 Test",
  "@tegmenbugo",
@@ -32,7 +30,6 @@
  "Mailtrap (Out Service)",
  "Mailtrap Out Service",
  "NESTED",
- "POST /register · AuthController",
  "POST API",
  "Panel",
  "Portal",

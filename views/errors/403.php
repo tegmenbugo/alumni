@@ -67,7 +67,6 @@
         <div class="error-header">
             <div class="error-code">403</div>
             <h2 class="h4 fw-bold mt-2 mb-0"><i class="bi bi-slash-circle" aria-hidden="true"></i> <?= __('Yetkisiz Erişim / Erişim Engellendi') ?></h2>
-            <p class="small opacity-75 mb-0 mt-1"><?= __('AuthMiddleware · RBAC Güvenlik Katmanı') ?></p>
         </div>
 
         <!-- Gövde & Açıklama Alanı -->
@@ -85,7 +84,7 @@
             <!-- Rol Karşılaştırması -->
             <div class="card bg-light border-0 rounded-3 p-3 mb-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <span class="text-muted small fw-semibold"><?= __('Mevcut Rolünüz:') ?></span>
+                    <span class="text-muted small fw-semibold"><?= __('Hesap türünüz:') ?></span>
                     <?php 
                         $curr = $currentRole ?? 'guest';
                         $class = match($curr) {
@@ -97,16 +96,16 @@
                         };
                     ?>
                     <span class="role-pill <?= $class ?>">
-                        <i class="bi bi-person" aria-hidden="true"></i> <?= htmlspecialchars(strtoupper($curr)) ?>
+                        <i class="bi bi-person" aria-hidden="true"></i> <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?><?= htmlspecialchars($curr === 'guest' ? __('Ziyaretçi') : ui_role_label($curr)) ?>
                     </span>
                 </div>
 
                 <?php if (!empty($allowedRoles)): ?>
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span class="text-muted small fw-semibold"><?= __('Gerekli Yetkili Roller:') ?></span>
+                        <span class="text-muted small fw-semibold"><?= __('Bu işlem için gereken hesap türü:') ?></span>
                         <div class="d-flex gap-1 flex-wrap">
                             <?php foreach ($allowedRoles as $r): ?>
-                                <span class="badge bg-secondary"><?= htmlspecialchars($r) ?></span>
+                                <span class="badge bg-secondary"><?= htmlspecialchars(ui_role_label($r)) ?></span>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -115,7 +114,7 @@
 
             <!-- Bilgilendirme Notu -->
             <div class="text-muted small mb-4">
-                <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong><?= __('Örnek Yetki Kuralı (ddd.md Bölüm 8):') ?></strong> <?= __('Öğrenci (student) rolündeki kullanıcılar sistemdeki kariyer fırsatlarını inceleyip başvurabilirler; ancak kendi adlarına yeni iş veya staj ilanı yayınlayamazlar. İlan yayınlama yetkisi Mezun (alumnus), Akademisyen (faculty) ve Sistem Yöneticilerine (admin) aittir.') ?>
+                <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong><?= __('Örnek:') ?></strong> <?= __('Öğrenciler kariyer fırsatlarını inceleyip ilanlara başvurabilir; ancak ilan yayınlayamaz. İlan yayınlama yetkisi mezunlara, akademisyenlere ve site yöneticilerine aittir.') ?>
 
             </div>
 

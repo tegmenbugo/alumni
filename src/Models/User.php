@@ -423,7 +423,7 @@ class User
         $role = trim($data['role'] ?? 'alumnus');
         $allowedSelfRoles = ['alumnus', 'student'];
         if (!in_array($role, $allowedSelfRoles, true)) {
-            $errors['role'] = __('Kayıt formundan yalnızca Mezun (alumnus) veya Öğrenci (student) rolü seçilebilir. Admin veya Akademisyen rolleri dışarıdan atanamaz.');
+            $errors['role'] = __('Kayıt formundan yalnızca Mezun veya Öğrenci hesabı açılabilir. Akademisyen ve yönetici hesapları site yöneticisi tarafından tanımlanır.');
         }
 
         // 4. Bölüm

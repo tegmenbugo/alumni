@@ -66,7 +66,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-danger px-3 py-1 rounded-pill mb-2">
-                        <i class="bi bi-person-gear" aria-hidden="true"></i> <?= __('Sistem Yöneticisi Kontrol Merkezi (RBAC: admin)') ?>
+                        <i class="bi bi-person-gear" aria-hidden="true"></i> <?= __('Sistem Yöneticisi Kontrol Merkezi') ?>
 
                     </span>
                     <h1 class="h2 fw-bold mb-1"><i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Alumni Tracking Admin Paneli') ?></h1>
@@ -495,7 +495,7 @@
                                     <textarea name="message" class="form-control" rows="2">İstanbul Üniversitesi Alumni Tracking System MailtrapService entegrasyon testi.</textarea>
                                 </div>
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-primary fw-semibold px-4"><i class="bi bi-send" aria-hidden="true"></i> <?= __('Test E-Postası Gönder (POST /admin/mail/test)') ?></button>
+                                    <button type="submit" class="btn btn-primary fw-semibold px-4"><i class="bi bi-send" aria-hidden="true"></i> <?= __('Test E-Postası Gönder') ?></button>
                                 </div>
                             </form>
                         </div>

@@ -166,7 +166,7 @@
                         <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 rounded-3">
                             <div class="small">
                                 <i class="bi bi-person" aria-hidden="true"></i> <?= __('Şu an') ?> <strong><?= htmlspecialchars($currentUser['name']) ?></strong>
-                                (<span class="badge bg-primary"><?= htmlspecialchars($currentUser['role']) ?></span><?= __(') olarak oturumunuz açık.') ?>
+                                <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?>(<span class="badge bg-primary"><?= htmlspecialchars(ui_role_label($currentUser['role'] ?? null)) ?></span><?= __(') olarak oturumunuz açık.') ?>
 
                             </div>
                             <div class="d-flex gap-2">
@@ -236,17 +236,17 @@
 
                     <!-- Rol Yetki Bilgilendirmesi -->
                     <div class="mt-4 pt-4 border-top">
-                        <h6 class="fw-bold small text-muted mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Giriş Sonrası Rol Yetkileriniz (ddd.md Bölüm 8)') ?></h6>
+                        <h6 class="fw-bold small text-muted mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap Türüne Göre Yetkiler') ?></h6>
                         <div class="row g-2">
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">
-                                    <div class="fw-bold small mb-1"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun (alumnus)') ?></div>
+                                    <div class="fw-bold small mb-1"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun') ?></div>
                                     <div class="small text-muted"><?= __('İş ilanı yayınlayabilir, ilanlara başvurabilir, kendi profilini düzenleyebilir.') ?></div>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">
-                                    <div class="fw-bold small mb-1"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci (student)') ?></div>
+                                    <div class="fw-bold small mb-1"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci') ?></div>
                                     <div class="small text-muted"><?= __('İlanlara başvurabilir, mezun ağını inceleyebilir. İlan') ?> <strong><?= __('açamaz') ?></strong>.</div>
                                 </div>
                             </div>

@@ -323,7 +323,7 @@
                     </div>
                     <div class="modal-footer p-3 bg-light rounded-bottom-4">
                         <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal"><?= __('İptal') ?></button>
-                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold"><?= __('Kaydet (POST /users)') ?></button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold"><?= __('Kaydet') ?></button>
                     </div>
                 </form>
             </div>
