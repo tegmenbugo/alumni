@@ -37,4 +37,7 @@ ok "path traversal rejected" "$(curl -s -b $A "$B/admin/backups/..%2Falumni.sqli
 
 ok "admin: Yönetim menu present" "$(curl -s -b $A $B/users | grep -c '<span>Yönetim</span>')" 1
 ok "admin: add-user button" "$(curl -s -b $A $B/users | grep -c 'data-bs-target="#addUserModal"')" 1
+ADMIN_ID=$(docker exec "$CONTAINER" php -r '$db=new PDO("sqlite:/var/www/html/data/alumni.sqlite"); echo $db->query("SELECT id FROM users WHERE email=\"yedek.admin@example.com\"")->fetchColumn();')
+T=$(tok $A /users/1)
+ok "admin cannot delete own account via web" "$(curl -s -b $A -X POST $B/users/$ADMIN_ID/delete --data-urlencode "_csrf=$T" | grep -c 'Kendi admin hesabınızı silemezsiniz')" 1
 summary

@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\Profile;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 
@@ -25,13 +26,20 @@ class ApiUserController
      */
     public function index(): void
     {
-        $search = trim($_GET['q'] ?? '');
-        $users = !empty($search) ? User::search($search, \App\Middlewares\AuthMiddleware::isAuthenticated()) : User::all();
+        // Hafta 13 (Feedback 4): ?q=&role=&year=&department=&sort= filtreleri (web rehberiyle aynı sorgu)
+        $isMember = AuthMiddleware::isAuthenticated();
+        $users = User::directory([
+            'q'          => $_GET['q'] ?? '',
+            'role'       => $_GET['role'] ?? '',
+            'year'       => $_GET['year'] ?? '',
+            'department' => $_GET['department'] ?? '',
+            'sort'       => $_GET['sort'] ?? 'newest',
+        ], $isMember);
 
-        // ddd.md 8.3 (Hafta 13 güvenlik): Ziyaretçi yalnızca temel listeyi görür, e-posta adresleri gizlenir
-        if (!AuthMiddleware::isAuthenticated()) {
+        // ddd.md 8.3 (Hafta 13 güvenlik): Ziyaretçi yalnızca temel listeyi görür; e-posta ve profil bağlantıları gizlenir
+        if (!$isMember) {
             $users = array_map(static function (array $u): array {
-                unset($u['email']);
+                unset($u['email'], $u['city'], $u['linkedin_url'], $u['github_url']);
                 return $u;
             }, $users);
         }
@@ -54,7 +62,34 @@ class ApiUserController
             Response::json(['error' => "ID {$userId} numaralı kullanıcı bulunamadı."], 404);
         }
 
-        Response::json($user, 200);
+        $profile = Profile::forUser($userId);
+        unset($profile['user_id']);
+        Response::json($user + ['profile' => $profile], 200);
+    }
+
+    /**
+     * Hesap + profil alanlarını doğrular ve kaydeder (PUT ve PATCH ortak).
+     * Profil alanları (bio, city, linkedin_url, github_url) ddd.md Kural 9.9'a göre denetlenir.
+     */
+    private function saveUser(int $userId, array $input, bool $partial): void
+    {
+        if (!User::find($userId)) {
+            Response::json(['error' => "ID {$userId} numaralı kullanıcı bulunamadı."], 404);
+        }
+
+        $errors = User::validateAccountUpdate($input, $userId, $partial);
+        [$profileData, $profileErrors] = Profile::validate(array_intersect_key($input, array_flip(Profile::FIELDS)));
+        $errors += $profileErrors;
+
+        if (!empty($errors)) {
+            Response::json(['error' => 'Doğrulama Hatası (422)', 'errors' => $errors], 422);
+        }
+
+        $updated = $partial ? User::patch($userId, $input) : User::update($userId, $input);
+        $profile = Profile::save($userId, $profileData);
+        unset($profile['user_id']);
+
+        Response::json($updated + ['profile' => $profile], 200);
     }
 
     /**
@@ -98,13 +133,7 @@ class ApiUserController
             Response::json(['error' => "Geçersiz istek. 'name' alanı zorunludur."], 400);
         }
 
-        $updated = User::update($userId, $input);
-
-        if (!$updated) {
-            Response::json(['error' => "ID {$userId} numaralı kullanıcı bulunamadı."], 404);
-        }
-
-        Response::json($updated, 200);
+        $this->saveUser($userId, $input, false);
     }
 
     /**
@@ -121,13 +150,7 @@ class ApiUserController
             Response::json(['error' => 'Güncellenecek geçerli bir JSON gövdesi gönderiniz.'], 400);
         }
 
-        $updated = User::patch($userId, $input);
-
-        if (!$updated) {
-            Response::json(['error' => "ID {$userId} numaralı kullanıcı bulunamadı."], 404);
-        }
-
-        Response::json($updated, 200);
+        $this->saveUser($userId, $input, true);
     }
 
     /**

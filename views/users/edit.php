@@ -22,6 +22,14 @@
             background: #ffffff;
             border-bottom: 1px solid var(--card-border);
         }
+        .form-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #64748b;
+            margin: 8px 0 0;
+        }
         .form-card {
             background: #ffffff;
             border-radius: 20px;
@@ -47,74 +55,133 @@
                 <div class="form-card">
                     <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
                         <div>
-                            <span class="badge bg-warning-subtle text-warning border px-3 py-1 rounded-pill mb-1">
-                                ✏️ Güncelleme Ekranı
+                            <?php $isOwnProfile = (\App\Middlewares\AuthMiddleware::id() === (int)$user['id']); ?>
+                            <span class="badge bg-warning-subtle text-warning-emphasis border px-3 py-1 rounded-pill mb-1">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i> Profil Düzenleme
                             </span>
-                            <h2 class="h4 fw-bold mb-0 text-dark">Mezun Kaydını Güncelle</h2>
+                            <h2 class="h4 fw-bold mb-0 text-dark"><?= $isOwnProfile ? 'Profilimi Düzenle' : 'Mezun Kaydını Güncelle' ?></h2>
                             <small class="text-muted">Kayıt No: #<?= htmlspecialchars((string)$user['id']) ?></small>
                         </div>
                         <a href="/users/<?= $user['id'] ?>" class="btn btn-sm btn-outline-primary">Profil Detayı</a>
                     </div>
 
-                    <?php if (!empty($message)): ?>
-                        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                            🎉 <?= htmlspecialchars($message) ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <?php
+                        $errors  = $errors ?? [];
+                        $profile = $profile ?? [];
+                        $fieldClass = static fn (string $f) => isset($errors[$f]) ? ' is-invalid' : '';
+                        $fieldError = static fn (string $f) => isset($errors[$f])
+                            ? '<div class="invalid-feedback">' . htmlspecialchars($errors[$f]) . '</div>' : '';
+                        $bioLen = mb_strlen((string)($profile['bio'] ?? ''));
+                    ?>
+
+                    <?php if (!empty($errors)): ?>
+                        <div class="alert alert-danger mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                            Kaydedilemedi: lütfen işaretli alanları düzeltin.
                         </div>
                     <?php endif; ?>
 
-                    <form action="/users/<?= $user['id'] ?>/update" method="POST" class="row g-3"><?= \App\Core\Security::csrfField() ?>
+                    <form action="/users/<?= (int)$user['id'] ?>/update" method="POST" class="row g-3" novalidate data-loading-text="⏳ Kaydediliyor..."><?= \App\Core\Security::csrfField() ?>
+                        <div class="col-12"><p class="form-section-title">Hesap Bilgileri</p></div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small">Ad Soyad *</label>
-                            <input type="text" name="name" class="form-control"
-                                   value="<?= htmlspecialchars($user['name']) ?>" required>
+                            <label class="form-label fw-semibold small" for="name">Ad Soyad *</label>
+                            <input type="text" name="name" id="name" class="form-control<?= $fieldClass('name') ?>"
+                                   value="<?= htmlspecialchars($user['name'] ?? '') ?>" required maxlength="150">
+                            <?= $fieldError('name') ?>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small">E-Posta Adresi</label>
-                            <input type="email" name="email" class="form-control"
-                                   value="<?= htmlspecialchars($user['email'] ?? '') ?>">
+                            <label class="form-label fw-semibold small" for="email">E-Posta Adresi *</label>
+                            <input type="email" name="email" id="email" class="form-control<?= $fieldClass('email') ?>"
+                                   value="<?= htmlspecialchars($user['email'] ?? '') ?>" required>
+                            <?= $fieldError('email') ?>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">Mezuniyet Yılı</label>
-                            <input type="number" name="graduationYear" class="form-control"
+                            <label class="form-label fw-semibold small" for="graduationYear">Mezuniyet Yılı</label>
+                            <input type="number" name="graduationYear" id="graduationYear" min="1950" max="2040" class="form-control<?= $fieldClass('graduationYear') ?>"
                                    value="<?= htmlspecialchars((string)($user['graduationYear'] ?? '')) ?>">
+                            <?= $fieldError('graduationYear') ?>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">Bölüm</label>
-                            <input type="text" name="department" class="form-control"
+                            <label class="form-label fw-semibold small" for="department">Bölüm</label>
+                            <input type="text" name="department" id="department" maxlength="150" class="form-control<?= $fieldClass('department') ?>"
                                    value="<?= htmlspecialchars($user['department'] ?? '') ?>">
+                            <?= $fieldError('department') ?>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">Şirket / Kurum</label>
-                            <input type="text" name="company" class="form-control"
+                            <label class="form-label fw-semibold small" for="company">Şirket / Kurum</label>
+                            <input type="text" name="company" id="company" maxlength="150" class="form-control<?= $fieldClass('company') ?>"
                                    value="<?= htmlspecialchars($user['company'] ?? '') ?>">
+                            <?= $fieldError('company') ?>
+                        </div>
+
+                        <!-- Hafta 13 · Feedback 4: profiles tablosu (ddd.md 4.2) -->
+                        <div class="col-12 pt-2"><p class="form-section-title">Mezun Profili</p></div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small" for="city">Şehir</label>
+                            <input type="text" name="city" id="city" maxlength="100" class="form-control<?= $fieldClass('city') ?>"
+                                   placeholder="İstanbul" value="<?= htmlspecialchars((string)($profile['city'] ?? '')) ?>">
+                            <?= $fieldError('city') ?>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small" for="linkedin_url"><i class="bi bi-linkedin text-primary" aria-hidden="true"></i> LinkedIn</label>
+                            <input type="text" name="linkedin_url" id="linkedin_url" inputmode="url" class="form-control<?= $fieldClass('linkedin_url') ?>"
+                                   placeholder="https://www.linkedin.com/in/ad-soyad" value="<?= htmlspecialchars((string)($profile['linkedin_url'] ?? '')) ?>">
+                            <?= $fieldError('linkedin_url') ?>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold small" for="github_url"><i class="bi bi-github" aria-hidden="true"></i> GitHub</label>
+                            <input type="text" name="github_url" id="github_url" inputmode="url" class="form-control<?= $fieldClass('github_url') ?>"
+                                   placeholder="https://github.com/kullanici-adi" value="<?= htmlspecialchars((string)($profile['github_url'] ?? '')) ?>">
+                            <?= $fieldError('github_url') ?>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-end">
+                                <label class="form-label fw-semibold small" for="bio">Hakkında (kısa biyografi)</label>
+                                <small class="text-muted mb-2"><span id="bioCount"><?= $bioLen ?></span>/<?= \App\Models\Profile::BIO_MAX ?></small>
+                            </div>
+                            <textarea name="bio" id="bio" rows="4" maxlength="<?= \App\Models\Profile::BIO_MAX ?>" class="form-control<?= $fieldClass('bio') ?>"
+                                      placeholder="Kariyer yolculuğunuzu, ilgi alanlarınızı veya öğrencilere sunabileceğiniz mentorluk konularını birkaç cümleyle anlatın."><?= htmlspecialchars((string)($profile['bio'] ?? '')) ?></textarea>
+                            <?= $fieldError('bio') ?>
                         </div>
 
                         <div class="col-12 d-flex justify-content-between pt-3 border-top mt-4">
-                            <a href="/users" class="btn btn-secondary px-3">İptal</a>
-                            <button type="submit" class="btn btn-warning fw-semibold px-4">
-                                💾 Değişiklikleri Kaydet
+                            <a href="/users/<?= (int)$user['id'] ?>" class="btn btn-outline-secondary px-3">İptal</a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4" data-loading-text="⏳ Kaydediliyor...">
+                                <i class="bi bi-check2" aria-hidden="true"></i> Değişiklikleri Kaydet
                             </button>
                         </div>
                     </form>
 
-                    <!-- Silme Alanı -->
-                    <div class="alert alert-danger bg-danger-subtle border-danger-subtle mt-5 d-flex justify-content-between align-items-center mb-0">
-                        <div>
-                            <strong class="d-block text-danger">⚠️ Tehlikeli Bölge</strong>
-                            <small class="text-danger-emphasis">Bu mezun kaydını sistemden kalıcı olarak siler.</small>
+                    <?php if (\App\Middlewares\AuthMiddleware::hasRole('admin') && !$isOwnProfile): ?>
+                        <!-- Silme yalnızca admin (ddd.md 8.3); admin kendi hesabını silemez -->
+                        <div class="alert alert-danger bg-danger-subtle border-danger-subtle mt-5 d-flex justify-content-between align-items-center gap-3 flex-wrap mb-0">
+                            <div>
+                                <strong class="d-block text-danger"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Tehlikeli Bölge</strong>
+                                <small class="text-danger-emphasis">Bu mezun kaydını ve profilini sistemden kalıcı olarak siler.</small>
+                            </div>
+                            <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
+                                  onsubmit="return confirm(<?= htmlspecialchars(json_encode($user['name'] . ' kaydını silmek istediğinize emin misiniz?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Mezunu Sil
+                                </button>
+                            </form>
                         </div>
-                        <form action="/users/<?= $user['id'] ?>/delete" method="POST"
-                              onsubmit="return confirm('<?= htmlspecialchars($user['name']) ?> kaydını silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                🗑️ Mezunu Sil
-                            </button>
-                        </form>
-                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </main>
+
+    <script>
+        // Biyografi karakter sayacı
+        (function () {
+            var bio = document.getElementById('bio');
+            var counter = document.getElementById('bioCount');
+            if (bio && counter) {
+                bio.addEventListener('input', function () { counter.textContent = bio.value.length; });
+            }
+        })();
+    </script>
 
     <?php include __DIR__ . '/../partials/footer.php'; ?>
 

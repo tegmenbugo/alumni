@@ -122,31 +122,70 @@
 
         <!-- Arama ve Filtreleme Kartı -->
         <div class="card card-custom p-3 mb-4">
-            <form action="/users" method="GET" class="row g-2 align-items-center">
-                <div class="col-md-5">
+            <?php
+                $filters       = $filters ?? ['q' => '', 'role' => '', 'year' => '', 'department' => '', 'sort' => 'newest'];
+                $filterOptions = $filterOptions ?? ['departments' => [], 'years' => []];
+                $activeFilterCount = count(array_filter([$filters['role'], $filters['year'], $filters['department'], $filters['q']], static fn ($v) => $v !== ''));
+            ?>
+            <!-- Hafta 13 · Feedback 4: Rol, mezuniyet yılı ve bölüm filtreleri (seçim değişince otomatik uygulanır) -->
+            <form action="/users" method="GET" class="row g-2 align-items-center" id="directoryFilters">
+                <div class="col-lg-4">
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0">🔍</span>
-                        <input type="text" name="q" class="form-control border-start-0" 
-                               placeholder="İsim, şirket, bölüm veya mezuniyet yılı ara..." 
-                               value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
+                        <input type="search" name="q" class="form-control border-start-0" aria-label="Mezun ara"
+                               placeholder="İsim, şirket, bölüm veya yıl ara..."
+                               value="<?= htmlspecialchars($filters['q']) ?>">
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <select name="sort" class="form-select">
-                        <option value="newest" <?= (($_GET['sort'] ?? '') === 'newest') ? 'selected' : '' ?>>En Yeni Mezunlar</option>
-                        <option value="name_asc" <?= (($_GET['sort'] ?? '') === 'name_asc') ? 'selected' : '' ?>>İsim (A - Z)</option>
-                        <option value="year_desc" <?= (($_GET['sort'] ?? '') === 'year_desc') ? 'selected' : '' ?>>Mezuniyet Yılı (Azalan)</option>
+                <div class="col-6 col-lg-2">
+                    <select name="role" class="form-select" aria-label="Rol" data-autosubmit>
+                        <option value="">Tüm Roller</option>
+                        <?php foreach (['alumnus' => 'Mezunlar', 'student' => 'Öğrenciler', 'faculty' => 'Akademisyenler'] as $rv => $rl): ?>
+                            <option value="<?= $rv ?>" <?= $filters['role'] === $rv ? 'selected' : '' ?>><?= $rl ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Filtrele</button>
+                <div class="col-6 col-lg-2">
+                    <select name="year" class="form-select" aria-label="Mezuniyet yılı" data-autosubmit>
+                        <option value="">Tüm Yıllar</option>
+                        <?php foreach ($filterOptions['years'] as $yr): ?>
+                            <option value="<?= (int)$yr ?>" <?= $filters['year'] === (string)$yr ? 'selected' : '' ?>><?= (int)$yr ?> Mezunları</option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
-                <div class="col-md-2 text-end">
-                    <span class="badge bg-light text-dark border p-2 w-100">
-                        Toplam: <strong><?= count($users) ?></strong> Mezun
+                <div class="col-6 col-lg-2">
+                    <select name="department" class="form-select" aria-label="Bölüm" data-autosubmit>
+                        <option value="">Tüm Bölümler</option>
+                        <?php foreach ($filterOptions['departments'] as $dep): ?>
+                            <option value="<?= htmlspecialchars($dep) ?>" <?= $filters['department'] === $dep ? 'selected' : '' ?>><?= htmlspecialchars($dep) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <select name="sort" class="form-select" aria-label="Sıralama" data-autosubmit>
+                        <option value="newest" <?= $filters['sort'] === 'newest' ? 'selected' : '' ?>>En Yeni Kayıtlar</option>
+                        <option value="name_asc" <?= $filters['sort'] === 'name_asc' ? 'selected' : '' ?>>İsim (A - Z)</option>
+                        <option value="year_desc" <?= $filters['sort'] === 'year_desc' ? 'selected' : '' ?>>Mezuniyet Yılı (Yeni → Eski)</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-1">
+                    <span class="small text-muted">
+                        <strong class="text-dark"><?= count($users) ?></strong> kişi listeleniyor<?= $activeFilterCount ? ' · ' . $activeFilterCount . ' filtre aktif' : '' ?>
+                        <?= isset($totalCount) && $activeFilterCount ? ' (toplam ' . (int)$totalCount . ')' : '' ?>
                     </span>
+                    <div class="d-flex gap-2">
+                        <?php if ($activeFilterCount): ?>
+                            <a href="/users" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> Filtreleri Temizle</a>
+                        <?php endif; ?>
+                        <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">Filtrele</button>
+                    </div>
                 </div>
             </form>
+            <script>
+                document.querySelectorAll('#directoryFilters [data-autosubmit]').forEach(function (el) {
+                    el.addEventListener('change', function () { el.form.submit(); });
+                });
+            </script>
         </div>
 
         <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?>
@@ -180,6 +219,13 @@
                                                 <div class="small text-muted">
                                                     <?= \App\Middlewares\AuthMiddleware::isAuthenticated() ? htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') : '🔒 E-posta yalnızca üyelere görünür' ?>
                                                 </div>
+                                                <?php if (\App\Middlewares\AuthMiddleware::isAuthenticated() && (!empty($user['city']) || !empty($user['linkedin_url']) || !empty($user['github_url']))): ?>
+                                                    <div class="small text-muted d-flex align-items-center gap-2 mt-1">
+                                                        <?php if (!empty($user['city'])): ?><span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($user['city']) ?></span><?php endif; ?>
+                                                        <?php if (!empty($user['linkedin_url'])): ?><a href="<?= htmlspecialchars($user['linkedin_url']) ?>" target="_blank" rel="noopener noreferrer" class="text-decoration-none" style="color:#0a66c2" title="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a><?php endif; ?>
+                                                        <?php if (!empty($user['github_url'])): ?><a href="<?= htmlspecialchars($user['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-dark" title="GitHub"><i class="bi bi-github" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a><?php endif; ?>
+                                                    </div>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                     </td>
@@ -216,9 +262,11 @@
                                             <a href="/users/<?= $user['id'] ?>" class="btn btn-outline-primary" title="Profili Gör">
                                                 👁️ Profil
                                             </a>
-                                            <a href="/users/<?= $user['id'] ?>/edit" class="btn btn-outline-warning" title="Düzenle">
-                                                ✏️
-                                            </a>
+                                            <?php if (\App\Middlewares\AuthMiddleware::canEditUser((int)$user['id'])): ?>
+                                                <a href="/users/<?= $user['id'] ?>/edit" class="btn btn-outline-warning" title="Düzenle">
+                                                    ✏️
+                                                </a>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>
@@ -228,7 +276,7 @@
                                 <td colspan="6" class="text-center py-5 text-muted users-empty">
                                     <div class="fs-1 mb-2">🔍</div>
                                     <h6>Kriterlere uygun mezun bulunamadı.</h6>
-                                    <p class="small mb-3">Arama filtrenizi temizleyebilir veya yeni mezun ekleyebilirsiniz.</p>
+                                    <p class="small mb-3">Farklı bir arama deneyebilir veya filtreleri temizleyebilirsiniz.</p>
                                     <a href="/users" class="btn btn-sm btn-outline-secondary">Filtreleri Sıfırla</a>
                                 </td>
                             </tr>

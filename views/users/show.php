@@ -45,10 +45,32 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.2rem;
+            font-size: 1.9rem;
             font-weight: 800;
             border: 3px solid #bfdbfe;
+            flex-shrink: 0;
         }
+        .profile-bio {
+            white-space: pre-line;
+            color: #334155;
+            line-height: 1.7;
+        }
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: border-color .15s ease, background .15s ease;
+        }
+        .social-btn:hover { border-color: #93c5fd; background: #eff6ff; color: #1e3a8a; }
+        .social-btn .bi-linkedin { color: #0a66c2; }
         .info-box {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -62,11 +84,16 @@
     <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
         $navbarId = 'userShowNav';
-        $extraActions = '<a href="/users" class="btn btn-outline-secondary btn-sm">← Mezunlar Listesi</a>';
-        if (\App\Middlewares\AuthMiddleware::canEditUser((int)$user['id'])) {
-            $extraActions .= ' <a href="/users/' . (int)$user['id'] . '/edit" class="btn btn-warning btn-sm fw-semibold">✏️ Düzenle</a>';
-        }
+        $extraActions = '';
         include __DIR__ . '/../partials/navbar.php';
+
+        $profile     = $profile ?? [];
+        $canEdit     = \App\Middlewares\AuthMiddleware::canEditUser((int)$user['id']);
+        $isOwn       = \App\Middlewares\AuthMiddleware::id() === (int)$user['id'];
+        $canDelete   = \App\Middlewares\AuthMiddleware::hasRole('admin') && !$isOwn;
+        $hasSocial   = !empty($profile['linkedin_url']) || !empty($profile['github_url']);
+        $profileEmpty = empty($profile['bio']) && empty($profile['city']) && !$hasSocial;
+        [$statusClass, $statusLabel] = ui_status_badge($user['status'] ?? 'active');
     ?>
 
     <!-- Header Bölümü -->
@@ -83,32 +110,64 @@
         <div class="row justify-content-center">
             <div class="col-lg-9">
                 <div class="profile-card">
+                    <?php if (!empty($flash)): ?>
+                        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-check-circle" aria-hidden="true"></i> <?= htmlspecialchars($flash) ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                        </div>
+                    <?php endif; ?>
                     <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom flex-wrap">
-                        <div class="big-avatar">
-                            <?= mb_strtoupper(mb_substr($user['name'], 0, 1)) ?>
+                        <div class="big-avatar" style="<?= ui_avatar_style($user['name']) ?>">
+                            <?= htmlspecialchars(ui_initials($user['name'])) ?>
                         </div>
                         <div class="flex-grow-1">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <h2 class="h3 fw-bold mb-0 text-dark"><?= htmlspecialchars($user['name']) ?></h2>
-                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-                                    🛡️ <?= htmlspecialchars($user['role'] ?? 'alumnus') ?>
-                                </span>
-                                <span class="badge bg-success-subtle text-success">
-                                    ● <?= htmlspecialchars($user['status'] ?? 'active') ?>
-                                </span>
-                                <span class="badge bg-primary-subtle text-primary">
-                                    🎓 <?= htmlspecialchars((string)($user['graduationYear'] ?? 'Mezun')) ?>
-                                </span>
+                                <span class="badge <?= ui_role_badge_class($user['role'] ?? 'alumnus') ?>"><?= ui_role_label($user['role'] ?? 'alumnus') ?></span>
+                                <span class="badge <?= $statusClass ?>"><?= $statusLabel ?></span>
+                                <?php if (!empty($user['graduationYear'])): ?>
+                                    <span class="badge bg-primary-subtle text-primary"><?= (int)$user['graduationYear'] ?></span>
+                                <?php endif; ?>
                             </div>
-                            <div class="text-muted mt-1">
-                                🏢 <?= htmlspecialchars($user['company'] ?? 'Kurum belirtilmedi') ?> · 
-                                📚 <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
+                            <div class="text-muted mt-1 d-flex flex-wrap gap-3">
+                                <span><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company'] ?: 'Kurum belirtilmedi') ?></span>
+                                <span><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= htmlspecialchars($user['department'] ?: 'Bölüm belirtilmedi') ?></span>
+                                <?php if (!empty($profile['city'])): ?>
+                                    <span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($profile['city']) ?></span>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
 
+                    <!-- Hafta 13 · Feedback 4: Mezun profili (biyografi ve sosyal bağlantılar) -->
+                    <?php if (!empty($profile['bio']) || $hasSocial): ?>
+                        <h5 class="fw-bold mb-3 text-secondary">Hakkında</h5>
+                        <?php if (!empty($profile['bio'])): ?>
+                            <p class="profile-bio mb-3"><?= htmlspecialchars($profile['bio']) ?></p>
+                        <?php endif; ?>
+                        <?php if ($hasSocial): ?>
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <?php if (!empty($profile['linkedin_url'])): ?>
+                                    <a class="social-btn" href="<?= htmlspecialchars($profile['linkedin_url']) ?>" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-linkedin" aria-hidden="true"></i> LinkedIn <i class="bi bi-box-arrow-up-right small text-muted" aria-hidden="true"></i>
+                                    </a>
+                                <?php endif; ?>
+                                <?php if (!empty($profile['github_url'])): ?>
+                                    <a class="social-btn" href="<?= htmlspecialchars($profile['github_url']) ?>" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-github" aria-hidden="true"></i> GitHub <i class="bi bi-box-arrow-up-right small text-muted" aria-hidden="true"></i>
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php elseif ($isOwn && $profileEmpty): ?>
+                        <div class="alert alert-info d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
+                            <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Profiliniz henüz boş. Kısa bir biyografi ile LinkedIn ve GitHub bağlantılarınızı ekleyerek mezun ağında öne çıkın.</span>
+                            <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-sm btn-primary fw-semibold">Profili Tamamla</a>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Detay Bilgi Kutuları -->
-                    <h5 class="fw-bold mb-3 text-secondary">📋 Akademik ve İletişim Bilgileri</h5>
+                    <h5 class="fw-bold mb-3 text-secondary">Akademik ve İletişim Bilgileri</h5>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="info-box">
@@ -144,22 +203,28 @@
                         </div>
                     </div>
 
-                    <!-- Aksiyon Barı -->
+                    <!-- Aksiyon Barı: düzenleme yalnızca sahibi/admin, silme yalnızca admin -->
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
                         <a href="/users" class="btn btn-outline-secondary">
-                            ← Listeye Geri Dön
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i> Mezun Rehberi
                         </a>
-                        <div class="d-flex gap-2">
-                            <a href="/users/<?= $user['id'] ?>/edit" class="btn btn-warning fw-semibold">
-                                ✏️ Bilgileri Düzenle
-                            </a>
-                            <form action="/users/<?= $user['id'] ?>/delete" method="POST"
-                                  onsubmit="return confirm('<?= htmlspecialchars($user['name']) ?> isimli mezun kaydını silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
-                                <button type="submit" class="btn btn-outline-danger">
-                                    🗑️ Sil
-                                </button>
-                            </form>
-                        </div>
+                        <?php if ($canEdit || $canDelete): ?>
+                            <div class="d-flex gap-2">
+                                <?php if ($canEdit): ?>
+                                    <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-primary fw-semibold">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> <?= $isOwn ? 'Profilimi Düzenle' : 'Düzenle' ?>
+                                    </a>
+                                <?php endif; ?>
+                                <?php if ($canDelete): ?>
+                                    <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
+                                          onsubmit="return confirm(<?= htmlspecialchars(json_encode($user['name'] . ' isimli mezun kaydını silmek istediğinize emin misiniz?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Sil
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

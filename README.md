@@ -625,13 +625,14 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 
 #### CI (GitHub Actions) · Healthcheck · Yedekleme
 ```text
-git push ─┬─▶ GitHub Actions (CI): php -l  →  Docker imajı (APP_ENV=production, boş DB)  →  111 uçtan uca test
+git push ─┬─▶ GitHub Actions (CI): php -l  →  Docker imajı (APP_ENV=production, boş DB)  →  144 uçtan uca test
           └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
 ```
 * **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
   * `security.sh` (49): yetki kontrolleri, demo parolaları, brute-force kilidi, CSRF, çerez ve başlıklar
   * `ux.sh` (43): başvuru kuralları (mükerrer `409`, geri çekip yeniden gönderme), aday listesi gizliliği, taslak ilanlar, ana sayfa, filtreler, rol bazlı navbar
-  * `ops.sh` (19): healthcheck, yedek alma/indirme, yedeklerin web'den erişilemezliği, admin menüsü
+  * `profile.sh` (32): rehber filtreleri ve sıralama, profil alanlarının doğrulanması (LinkedIn/GitHub alan adı, biyografi sınırı, başkasına ait e-posta), profil sayfası, yetkisiz düzenleme/silme kontrollerinin gizlenmesi
+  * `ops.sh` (20): healthcheck, yedek alma/indirme, yedeklerin web'den erişilemezliği, admin menüsü, admin'in kendi hesabını silememesi
 
   Aynı komut yerelde de çalışır: `bash tests/e2e/run.sh`.
 * **Healthcheck:** `GET /api/health` artık yalnızca "çalışıyorum" demiyor; veritabanına `SELECT 1` gönderir ve `data/` klasörünün yazılabilir olduğunu kontrol eder, sorun varsa `503` döner. Dockerfile'daki `HEALTHCHECK` her 30 saniyede bir bunu çağırır. Coolify yeni sürümü ancak *healthy* olduğunda trafiğe alır: deploy sırasındaki kısa `502`'ler biter ve bozuk bir sürüm canlıya çıkmaz.
@@ -675,6 +676,11 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * **Navbar sadeleştirildi:** Admin hesabında 11 öğe iki satıra taşıyordu. Artık tek satırda ana sayfalar (Ana Sayfa, Mezunlar, Kariyer & İlanlar, Hakkında), admin için **⚙ Yönetim** açılır menüsü (Admin Paneli, Migrasyonlar, Swagger), **İlan Yayınla** butonu ve **kullanıcı menüsü** (Panelim, Profilim, İlanlarım, Başvurularım, Çıkış) var. 992–1199 px arasında yalnızca simgeler gösteriliyor; mobilde menüler satır olarak açılıyor.
   * Navbar ve footer'da emojiler yerine **Bootstrap Icons** kullanılıyor; her işletim sisteminde aynı görünüyor.
   * "Yeni Mezun Kaydı" butonu yalnızca admin'e gösteriliyor (önceden herkese görünüyordu, form ise yalnızca admin için çalışıyordu).
+* **Mezun profilleri ve rehber (dış geri bildirim 4):**
+  * Veritabanında 2. haftadan beri duran `profiles` tablosu arayüze bağlandı. Kullanıcılar profil düzenleme ekranından **kısa biyografi, şehir, LinkedIn ve GitHub** bilgilerini ekleyebiliyor. Profil sayfasında "Hakkında" bölümü ve LinkedIn/GitHub butonları görünüyor; profili boş olan kullanıcıya "Profili Tamamla" çağrısı çıkıyor.
+  * Mezun rehberine **rol** (Mezunlar / Öğrenciler / Akademisyenler), **mezuniyet yılı** ve **bölüm** filtreleri eklendi; seçim değişince filtre hemen uygulanıyor. Daha önce görünüp çalışmayan **sıralama** (en yeni, isim A–Z, mezuniyet yılı) artık çalışıyor. Aynı filtreler `GET /api/users?role=&year=&department=&sort=` ile API'de de kullanılabiliyor.
+  * Bağlantılar doğrulanıyor: LinkedIn alanına yalnızca `linkedin.com`, GitHub alanına yalnızca `github.com` adresi girilebiliyor.
+  * Profilde e-postayı başka birinin adresiyle değiştirmek artık `500` yerine anlaşılır bir hata veriyor. Düzenle ve sil butonları yalnızca yetkisi olana görünüyor; admin kendi hesabını silemiyor.
 * **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
 * **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.
 * **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).

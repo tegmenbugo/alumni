@@ -2,7 +2,7 @@
 # Tüm uçtan uca testleri çalıştırır (yerelde ve GitHub Actions'ta aynı komut):
 #   bash tests/e2e/run.sh
 # 1. Docker imajını oluşturur  2. Canlıyla aynı ayarlarla (APP_ENV=production) boş veritabanıyla başlatır
-# 3. Healthcheck "healthy" olana kadar bekler  4. security, ux ve ops testlerini koşar  5. Konteyneri siler
+# 3. Healthcheck "healthy" olana kadar bekler  4. security, ux, profile ve ops testlerini koşar  5. Konteyneri siler
 set -u
 cd "$(dirname "$0")/../.."
 
@@ -36,7 +36,7 @@ for i in $(seq 1 60); do
 done
 
 status=0
-for suite in security ux ops; do
+for suite in security ux profile ops; do
     echo
     echo "═══════════ $suite ═══════════"
     bash "tests/e2e/$suite.sh" || status=1

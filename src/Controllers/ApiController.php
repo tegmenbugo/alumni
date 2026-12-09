@@ -407,7 +407,14 @@ class ApiController
                 '/api/users' => [
                     'get' => [
                         'tags'      => ['ApiUserController'],
-                        'summary'   => 'Tüm mezunları listele (Read All) - ApiUserController::index · Ziyaretçiye e-posta adresleri gösterilmez',
+                        'summary'   => 'Mezun rehberi (Read All + filtreler) - ApiUserController::index · Ziyaretçiye e-posta ve profil bağlantıları gösterilmez',
+                        'parameters' => [
+                            ['name' => 'q', 'in' => 'query', 'schema' => ['type' => 'string'], 'description' => 'İsim, şirket, bölüm veya yıl araması'],
+                            ['name' => 'role', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['alumnus', 'student', 'faculty', 'admin']]],
+                            ['name' => 'year', 'in' => 'query', 'schema' => ['type' => 'integer', 'example' => 2024], 'description' => 'Mezuniyet yılı'],
+                            ['name' => 'department', 'in' => 'query', 'schema' => ['type' => 'string'], 'description' => 'Bölüm (tam eşleşme)'],
+                            ['name' => 'sort', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['newest', 'name_asc', 'year_desc'], 'default' => 'newest']],
+                        ],
                         'responses' => [
                             '200' => ['description' => 'Mezun kullanıcı listesi (JSON)']
                         ]
@@ -497,15 +504,22 @@ class ApiController
                                         'properties' => [
                                             'company'        => ['type' => 'string', 'example' => 'Yeni Şirket A.Ş.'],
                                             'email'          => ['type' => 'string', 'example' => 'yeni.eposta@alumni.iu.edu.tr'],
-                                            'graduationYear' => ['type' => 'integer', 'example' => 2025]
+                                            'graduationYear' => ['type' => 'integer', 'example' => 2025],
+                                            'bio'            => ['type' => 'string', 'maxLength' => 500, 'example' => 'Veri analitiği alanında çalışıyorum; öğrencilere mentorluk yapabilirim.'],
+                                            'city'           => ['type' => 'string', 'maxLength' => 100, 'example' => 'İstanbul'],
+                                            'linkedin_url'   => ['type' => 'string', 'example' => 'https://www.linkedin.com/in/ad-soyad'],
+                                            'github_url'     => ['type' => 'string', 'example' => 'https://github.com/kullanici-adi']
                                         ]
                                     ]
                                 ]
                             ]
                         ],
                         'responses' => [
-                            '200' => ['description' => 'Mezun kısmen güncellendi'],
-                            '404' => ['description' => 'Mezun bulunamadı']
+                            '200' => ['description' => 'Mezun ve profil kısmen güncellendi (yanıtta "profile" nesnesi)'],
+                            '401' => ['description' => 'Oturum gerekli'],
+                            '403' => ['description' => 'Yalnızca kendi kaydı veya admin'],
+                            '404' => ['description' => 'Mezun bulunamadı'],
+                            '422' => ['description' => 'Doğrulama hatası (geçersiz/başkasına ait e-posta, linkedin.com/github.com dışı bağlantı, çok uzun biyografi)']
                         ]
                     ],
                     'delete' => [

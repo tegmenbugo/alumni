@@ -47,6 +47,130 @@ class User
     }
 
     /**
+     * Mezun Rehberi sorgusu (Hafta 13 · Feedback 4): arama + rol / mezuniyet yılı / bölüm filtreleri ve sıralama.
+     * Profil bilgileri (şehir, LinkedIn, GitHub) LEFT JOIN ile eklenir.
+     *
+     * @param array $filters q, role, year, department, sort (newest | name_asc | year_desc)
+     * @param bool  $includeEmail Ziyaretçiler e-posta ile arama yapamaz (Hafta 13 güvenlik)
+     */
+    public static function directory(array $filters = [], bool $includeEmail = true): array
+    {
+        self::ensureAuthColumns();
+        $db = self::getDb();
+
+        $where = [];
+        $params = [];
+
+        $q = trim((string)($filters['q'] ?? ''));
+        if ($q !== '') {
+            $emailClause = $includeEmail ? ' OR u.email LIKE :q' : '';
+            $where[] = "(u.name LIKE :q OR u.company LIKE :q OR u.department LIKE :q OR CAST(u.graduationYear AS TEXT) LIKE :q{$emailClause})";
+            $params[':q'] = '%' . $q . '%';
+        }
+
+        $role = (string)($filters['role'] ?? '');
+        if (in_array($role, ['student', 'alumnus', 'faculty', 'admin'], true)) {
+            $where[] = 'u.role = :role';
+            $params[':role'] = $role;
+        }
+
+        $year = (string)($filters['year'] ?? '');
+        if ($year !== '' && ctype_digit($year)) {
+            $where[] = 'u.graduationYear = :year';
+            $params[':year'] = (int)$year;
+        }
+
+        $department = trim((string)($filters['department'] ?? ''));
+        if ($department !== '') {
+            $where[] = 'u.department = :department';
+            $params[':department'] = $department;
+        }
+
+        $order = match ($filters['sort'] ?? 'newest') {
+            'name_asc'  => 'u.name COLLATE NOCASE ASC',
+            'year_desc' => 'u.graduationYear IS NULL, u.graduationYear DESC, u.name COLLATE NOCASE ASC',
+            default     => 'u.id DESC',
+        };
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
+            $order = str_replace([' COLLATE NOCASE', 'AS TEXT'], ['', 'AS CHAR'], $order);
+        }
+
+        $sql = "SELECT u.id, u.name, u.email, u.graduationYear, u.department, u.company, u.role, u.status, u.created_at,
+                       p.city, p.linkedin_url, p.github_url
+                FROM users u
+                LEFT JOIN profiles p ON p.user_id = u.id"
+             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+             . " ORDER BY {$order}";
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
+            $sql = str_replace('AS TEXT', 'AS CHAR', $sql);
+        }
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+
+        return array_map([self::class, 'formatRow'], $stmt->fetchAll());
+    }
+
+    /**
+     * Rehber filtre seçenekleri: kayıtlı bölümler ve mezuniyet yılları.
+     */
+    public static function directoryFilterOptions(): array
+    {
+        $db = self::getDb();
+        $departments = $db->query("SELECT DISTINCT department FROM users WHERE department IS NOT NULL AND TRIM(department) <> '' ORDER BY department")
+                          ->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        $years = $db->query("SELECT DISTINCT graduationYear FROM users WHERE graduationYear IS NOT NULL ORDER BY graduationYear DESC")
+                    ->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
+        return ['departments' => $departments, 'years' => array_map('intval', $years)];
+    }
+
+    /**
+     * Profil düzenlemede hesap bilgilerinin doğrulanması (web formu ve PUT/PATCH /api/users/{id}).
+     * $partial = true ise yalnızca gönderilen alanlar denetlenir (PATCH).
+     * @return array alan => hata mesajı
+     */
+    public static function validateAccountUpdate(array $data, int $userId, bool $partial = false): array
+    {
+        $errors = [];
+        $has = static fn (string $k) => !$partial || array_key_exists($k, $data);
+
+        if ($has('name')) {
+            $name = trim((string)($data['name'] ?? ''));
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
+                $errors['name'] = 'Ad Soyad 2 ile 150 karakter arasında olmalıdır.';
+            }
+        }
+
+        if ($has('email')) {
+            $email = trim((string)($data['email'] ?? ''));
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = 'Geçerli bir e-posta adresi giriniz.';
+            } else {
+                $owner = self::findByEmail($email);
+                if ($owner !== null && (int)$owner['id'] !== $userId) {
+                    $errors['email'] = 'Bu e-posta adresi başka bir hesapta kayıtlı.';
+                }
+            }
+        }
+
+        if ($has('graduationYear')) {
+            $year = trim((string)($data['graduationYear'] ?? ''));
+            if ($year !== '' && (!ctype_digit($year) || (int)$year < 1950 || (int)$year > 2040)) {
+                $errors['graduationYear'] = 'Mezuniyet yılı 1950 ile 2040 arasında olmalıdır.';
+            }
+        }
+
+        foreach (['department' => 'Bölüm', 'company' => 'Şirket / Kurum'] as $field => $label) {
+            if ($has($field) && mb_strlen(trim((string)($data[$field] ?? ''))) > 150) {
+                $errors[$field] = "{$label} en fazla 150 karakter olabilir.";
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
      * Toplam kayıt sayısını döner.
      */
     public static function count(): int
@@ -543,7 +667,7 @@ class User
         }
         if (array_key_exists('graduationYear', $data)) {
             $fields[] = "graduationYear = :graduationYear";
-            $params[':graduationYear'] = $data['graduationYear'] !== null ? (int)$data['graduationYear'] : null;
+            $params[':graduationYear'] = ($data['graduationYear'] !== null && $data['graduationYear'] !== '') ? (int)$data['graduationYear'] : null;
         }
         if (array_key_exists('department', $data)) {
             $fields[] = "department = :department";

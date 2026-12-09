@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\Profile;
 use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
@@ -29,14 +30,23 @@ class UserController
      */
     public function index(): void
     {
-        $search = trim($_GET['q'] ?? '');
-        $users = !empty($search) ? User::search($search, \App\Middlewares\AuthMiddleware::isAuthenticated()) : User::all();
-        $totalCount = User::count();
+        // Hafta 13 (Feedback 4): Arama + rol / mezuniyet yılı / bölüm filtreleri ve sıralama
+        $filters = [
+            'q'          => trim((string)($_GET['q'] ?? '')),
+            'role'       => (string)($_GET['role'] ?? ''),
+            'year'       => (string)($_GET['year'] ?? ''),
+            'department' => trim((string)($_GET['department'] ?? '')),
+            'sort'       => (string)($_GET['sort'] ?? 'newest'),
+        ];
+
+        $users = User::directory($filters, AuthMiddleware::isAuthenticated());
 
         View::render('users/index', [
-            'users'      => $users,
-            'totalCount' => $totalCount,
-            'search'     => $search
+            'users'         => $users,
+            'totalCount'    => User::count(),
+            'search'        => $filters['q'],
+            'filters'       => $filters,
+            'filterOptions' => User::directoryFilterOptions(),
         ]);
     }
 
@@ -54,12 +64,18 @@ class UserController
         $user = User::find((int)$id);
 
         if (!$user) {
-            http_response_code(404);
-            echo "404 — Mezun bulunamadı (ID: " . htmlspecialchars($id) . ")";
-            exit;
+            $this->userNotFound($id);
         }
 
-        View::render('users/show', ['user' => $user]);
+        AuthMiddleware::startSession();
+        $flash = $_SESSION['profile_flash'] ?? null;
+        unset($_SESSION['profile_flash']);
+
+        View::render('users/show', [
+            'user'    => $user,
+            'profile' => Profile::forUser((int)$user['id']),
+            'flash'   => $flash,
+        ]);
     }
 
     // -------------------------------------------------------------------------
@@ -76,12 +92,14 @@ class UserController
         $user = User::find((int)$id);
 
         if (!$user) {
-            http_response_code(404);
-            echo "404 — Mezun bulunamadı (ID: " . htmlspecialchars($id) . ")";
-            exit;
+            $this->userNotFound($id);
         }
 
-        View::render('users/edit', ['user' => $user, 'message' => null]);
+        View::render('users/edit', [
+            'user'    => $user,
+            'profile' => Profile::forUser((int)$user['id']),
+            'errors'  => [],
+        ]);
     }
 
     // -------------------------------------------------------------------------
@@ -130,39 +148,65 @@ class UserController
      */
     public function update(string $id): void
     {
-        $userId  = (int)$id;
+        $userId = (int)$id;
         // Hafta 09 (Görev 4): Sahiplik kontrolü (auth.id === target.id veya admin)
         AuthMiddleware::requireCanEditUser($userId, false);
 
-        $name    = trim($_POST['name'] ?? '');
-        $email   = trim($_POST['email'] ?? '');
-        $year    = !empty($_POST['graduationYear']) ? (int)$_POST['graduationYear'] : null;
-        $dept    = trim($_POST['department'] ?? '');
-        $company = trim($_POST['company'] ?? '');
-
-        $message = null;
-
-        if (!empty($name)) {
-            User::update($userId, [
-                'name'           => $name,
-                'email'          => $email,
-                'graduationYear' => $year,
-                'department'     => $dept,
-                'company'        => $company,
-            ]);
-            $message = "✅ Mezun bilgileri başarıyla güncellendi! (POST /users/{$userId}/update → UserController::update)";
-        }
-
-        // View Layer: güncellenmiş kayıtla edit formunu tekrar render et
         $user = User::find($userId);
         if (!$user) {
-            Response::redirect('/users');
+            $this->userNotFound($id);
         }
 
-        View::render('users/edit', [
-            'user'    => $user,
-            'message' => $message,
+        $account = [
+            'name'           => trim($_POST['name'] ?? ''),
+            'email'          => trim($_POST['email'] ?? ''),
+            'graduationYear' => trim((string)($_POST['graduationYear'] ?? '')),
+            'department'     => trim($_POST['department'] ?? ''),
+            'company'        => trim($_POST['company'] ?? ''),
+        ];
+
+        // Hafta 13: Hesap bilgileri doğrulanır (önceden başka birinin e-postası girilince 500 oluşuyordu)
+        $errors = User::validateAccountUpdate($account, $userId);
+        [$profileData, $profileErrors] = Profile::validate(array_intersect_key($_POST, array_flip(Profile::FIELDS)));
+        $errors += $profileErrors;
+
+        if (!empty($errors)) {
+            http_response_code(422);
+            View::render('users/edit', [
+                'user'    => array_merge($user, $account),
+                'profile' => array_merge(Profile::forUser($userId), array_intersect_key($_POST, array_flip(Profile::FIELDS))),
+                'errors'  => $errors,
+            ]);
+            return;
+        }
+
+        User::update($userId, $account);
+        Profile::save($userId, $profileData);
+
+        // Oturumdaki ad/e-posta kendi profilinde güncellendiyse navbar da güncel görünsün
+        $authUser = AuthMiddleware::user();
+        if ($authUser && (int)$authUser['id'] === $userId) {
+            $_SESSION['user']['name']  = $account['name'];
+            $_SESSION['user']['email'] = $account['email'];
+        }
+
+        // Post/Redirect/Get
+        $_SESSION['profile_flash'] = 'Profil bilgileri güncellendi.';
+        header('Location: /users/' . $userId);
+        exit;
+    }
+
+    /**
+     * Bulunamayan kullanıcı için uygulamanın 404 sayfası.
+     */
+    private function userNotFound(string $id): never
+    {
+        http_response_code(404);
+        View::render('errors/404', [
+            'path'   => '/users/' . $id,
+            'reason' => 'Aradığınız mezun profili bulunamadı veya kaldırılmış olabilir.',
         ]);
+        exit;
     }
 
     // -------------------------------------------------------------------------
@@ -174,9 +218,12 @@ class UserController
     public function destroy(string $id): void
     {
         // Hafta 09 (Görev 4): Kullanıcı silme yalnızca admin yetkisindedir (ddd.md Bölüm 8.3)
-        AuthMiddleware::requireRole(['admin'], false);
+        $admin = AuthMiddleware::requireRole(['admin'], false);
 
         $userId = (int)$id;
+        if ($userId === (int)$admin['id']) {
+            AuthMiddleware::denyForbidden('Kendi admin hesabınızı silemezsiniz.', ['admin'], false, 'İşlem Engellendi (403)');
+        }
         $user   = User::find($userId);
         $name   = $user ? $user['name'] : "ID #{$userId}";
 
