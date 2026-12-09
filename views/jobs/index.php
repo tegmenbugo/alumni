@@ -97,10 +97,7 @@
     <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
         $navbarId = 'jobsNav';
-        $extraActions = '';
-        if (\App\Middlewares\AuthMiddleware::canPostJob()) {
-            $extraActions = '<button class="btn btn-primary btn-sm px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#newJobModal">+ Yeni İlan Yayınla</button>';
-        }
+        $extraActions = ''; // "İlan Yayınla" butonu artık navbar'da (tüm sayfalarda) gösteriliyor
         include __DIR__ . '/../partials/navbar.php';
     ?>
 

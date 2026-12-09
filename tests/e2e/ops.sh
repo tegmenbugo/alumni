@@ -35,4 +35,6 @@ ok "manual backup listed" "$(curl -s -b $A $B/admin | grep -c -- '-manual.sqlite
 ok "admin download returns SQLite file" "$(curl -s -b $A $B/admin/backups/$FILE | head -c 15 | grep -c 'SQLite format')" 1
 ok "path traversal rejected" "$(curl -s -b $A "$B/admin/backups/..%2Falumni.sqlite" | head -c 15 | grep -c 'SQLite format')" 0
 
+ok "admin: Yönetim menu present" "$(curl -s -b $A $B/users | grep -c '<span>Yönetim</span>')" 1
+ok "admin: add-user button" "$(curl -s -b $A $B/users | grep -c 'data-bs-target="#addUserModal"')" 1
 summary

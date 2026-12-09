@@ -1,12 +1,64 @@
 <?php
+/**
+ * Ortak Üst Menü (Navbar) - Rol tabanlı dinamik navigasyon (Hafta 09 · Görev 6)
+ *
+ * Hafta 13 (Feedback 2a / 2b): Menü tek satıra sığacak şekilde gruplandı.
+ *   - Ana bağlantılar (herkes): Ana Sayfa, Mezunlar, Kariyer & İlanlar, Hakkında
+ *   - "Yönetim" açılır menüsü (yalnızca admin): Admin Paneli, Migrasyonlar, Swagger API
+ *   - "İlan Yayınla" butonu (alumnus, faculty, admin)
+ *   - Kullanıcı açılır menüsü: Panelim, Profilim, İlanlarım, Başvurularım, Çıkış Yap
+ * Emojiler yerine Bootstrap Icons kullanılır (her işletim sisteminde aynı görünür).
+ *
+ * Değişkenler: $navbarId (collapse id), $extraActions (sayfaya özel ek buton, isteğe bağlı)
+ */
 use App\Middlewares\AuthMiddleware;
+
+include_once __DIR__ . '/ui_helpers.php';
 
 $menuItems    = AuthMiddleware::getNavigationMenu();
 $currentPath  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $navbarId     = $navbarId ?? 'dynamicNavbar';
 $extraActions = $extraActions ?? '';
+$navUser      = AuthMiddleware::user();
+
+$navGroups = ['main' => [], 'cta' => [], 'user' => [], 'admin' => []];
+foreach ($menuItems as $item) {
+    $navGroups[$item['group'] ?? 'main'][] = $item;
+}
+
+$navIsActive = static function (array $item) use ($currentPath): bool {
+    $hrefPath = parse_url($item['href'], PHP_URL_PATH) ?: '/';
+    if ($hrefPath === '/') {
+        return $currentPath === '/';
+    }
+    return $currentPath === $hrefPath || str_starts_with($currentPath, rtrim($hrefPath, '/') . '/');
+};
+$adminActive = (bool)array_filter($navGroups['admin'], $navIsActive);
+$userActive  = (bool)array_filter($navGroups['user'], $navIsActive);
+
+$navRoleBadge = match ($navUser['role'] ?? 'guest') {
+    'admin'   => 'bg-danger-subtle text-danger',
+    'faculty' => 'bg-warning-subtle text-warning-emphasis',
+    'alumnus' => 'bg-success-subtle text-success',
+    'student' => 'bg-info-subtle text-info-emphasis',
+    default   => 'bg-secondary-subtle text-secondary',
+};
+$navRoleLabel = match ($navUser['role'] ?? 'guest') {
+    'admin'   => 'Admin',
+    'faculty' => 'Akademisyen',
+    'alumnus' => 'Mezun',
+    'student' => 'Öğrenci',
+    default   => 'Ziyaretçi',
+};
+// Görünen ad: unvanlar (Dr., Prof., Doç. ...) atlanarak ilk isim
+$navFirstName = '';
+if ($navUser) {
+    $nameParts = preg_split('/\s+/u', trim((string)$navUser['name'])) ?: [];
+    $nameParts = array_values(array_filter($nameParts, static fn ($p) => !preg_match('/^(dr|prof|doç|doc|öğr|ogr|arş|ars|gör|gor|üyesi|uyesi)\.?$/iu', $p)));
+    $navFirstName = $nameParts[0] ?? trim((string)$navUser['name']);
+}
 ?>
-<nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+<nav class="navbar navbar-expand-lg navbar-custom site-navbar sticky-top">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
@@ -16,49 +68,179 @@ $extraActions = $extraActions ?? '';
                 <small class="d-none d-sm-block brand-tagline">İstanbul Üniversitesi</small>
             </div>
         </a>
-        <style>
-            .brand-tagline {
-                font-size: 9.5px;
-                font-weight: 600;
-                line-height: 1;
-                margin-top: 4px;
-                margin-right: -0.085em; /* son harften sonraki aralığı telafi eder */
-                letter-spacing: 0.085em;
-                text-transform: uppercase;
-                color: #64748b;
-            }
-        </style>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>">
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>"
+                aria-controls="<?= htmlspecialchars($navbarId) ?>" aria-expanded="false" aria-label="Menüyü aç/kapat">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="<?= htmlspecialchars($navbarId) ?>">
-            <ul class="navbar-nav me-auto ms-lg-3 mb-2 mb-lg-0 flex-wrap align-items-center" style="font-size: 0.86rem;">
-                <?php foreach ($menuItems as $item): ?>
-                    <?php
-                        $hrefPath = parse_url($item['href'], PHP_URL_PATH) ?: '/';
-                        $isActive = ($item['id'] !== 'post_job') && (
-                            ($hrefPath === '/' && $currentPath === '/') ||
-                            ($hrefPath !== '/' && str_starts_with($currentPath, $hrefPath))
-                        );
-                    ?>
+            <!-- Ana bağlantılar -->
+            <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0 align-items-lg-center">
+                <?php foreach ($navGroups['main'] as $item): ?>
+                    <?php $active = $navIsActive($item); ?>
                     <li class="nav-item">
-                        <a class="nav-link text-nowrap px-2 fw-semibold <?= $isActive ? 'active text-primary' : 'text-dark' ?>"
-                           href="<?= htmlspecialchars($item['href']) ?>"
-                           target="<?= htmlspecialchars($item['target']) ?>">
-                            <?= $item['icon'] ?> <?= htmlspecialchars($item['label']) ?>
-                            <?php if (!empty($item['badge'])): ?>
-                                <span class="badge bg-danger ms-1" style="font-size: 0.65rem;"><?= htmlspecialchars($item['badge']) ?></span>
-                            <?php endif; ?>
+                        <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>"<?= $active ? ' aria-current="page"' : '' ?>>
+                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span><?= htmlspecialchars($item['label']) ?></span>
                         </a>
                     </li>
                 <?php endforeach; ?>
-            </ul>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-                <?php if ($extraActions !== ''): ?>
-                    <?= $extraActions ?>
+
+                <?php if (!empty($navGroups['admin'])): ?>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle<?= $adminActive ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-gear" aria-hidden="true"></i><span>Yönetim</span>
+                        </a>
+                        <ul class="dropdown-menu shadow-sm border-0">
+                            <?php foreach ($navGroups['admin'] as $item): ?>
+                                <li>
+                                    <a class="dropdown-item<?= $navIsActive($item) ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>"
+                                       <?= $item['target'] === '_blank' ? 'target="_blank" rel="noopener"' : '' ?>>
+                                        <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars($item['label']) ?>
+                                        <?php if ($item['target'] === '_blank'): ?><i class="bi bi-box-arrow-up-right ms-auto small text-muted" aria-hidden="true"></i><?php endif; ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
                 <?php endif; ?>
-                <?php include __DIR__ . '/auth_nav.php'; ?>
+            </ul>
+
+            <!-- Sağ taraf: sayfa butonu, İlan Yayınla, kullanıcı menüsü / giriş -->
+            <div class="d-flex flex-column flex-lg-row gap-2 align-items-lg-center pb-3 pb-lg-0">
+                <?php if ($extraActions !== ''): ?>
+                    <div class="d-none d-xl-flex"><?= $extraActions ?></div>
+                <?php endif; ?>
+
+                <?php foreach ($navGroups['cta'] as $item): ?>
+                    <?php if ($currentPath === '/jobs'): ?>
+                        <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" data-bs-toggle="modal" data-bs-target="#newJobModal" title="<?= htmlspecialchars($item['label']) ?>">
+                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span class="nav-hide-lg"> <?= htmlspecialchars($item['label']) ?></span>
+                        </button>
+                    <?php else: ?>
+                        <a href="<?= htmlspecialchars($item['href']) ?>" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" title="<?= htmlspecialchars($item['label']) ?>">
+                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span class="nav-hide-lg"> <?= htmlspecialchars($item['label']) ?></span>
+                        </a>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+
+                <?php if ($navUser): ?>
+                    <div class="dropdown">
+                        <button class="btn nav-user-toggle dropdown-toggle d-flex align-items-center gap-2<?= $userActive ? ' is-active' : '' ?>"
+                                type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="Hesap menüsü">
+                            <span class="nav-avatar" style="<?= ui_avatar_style($navUser['name'] ?? '') ?>"><?= htmlspecialchars(ui_initials($navUser['name'] ?? '')) ?></span>
+                            <span class="fw-semibold nav-hide-lg"><?= htmlspecialchars($navFirstName) ?></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm border-0 nav-user-menu">
+                            <li class="px-3 pt-2 pb-2">
+                                <div class="fw-bold text-dark text-truncate"><?= htmlspecialchars($navUser['name'] ?? '') ?></div>
+                                <div class="small text-muted text-truncate"><?= htmlspecialchars($navUser['email'] ?? '') ?></div>
+                                <span class="badge <?= $navRoleBadge ?> mt-1"><?= $navRoleLabel ?></span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <?php foreach ($navGroups['user'] as $item): ?>
+                                <li>
+                                    <a class="dropdown-item<?= $navIsActive($item) ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>">
+                                        <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars($item['label']) ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="/logout">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Çıkış Yap
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                <?php else: ?>
+                    <a href="/login" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap
+                    </a>
+                    <a href="/register" class="btn btn-primary btn-sm px-3 fw-semibold">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i> Kayıt Ol
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
 </nav>
+<style>
+    .brand-tagline {
+        font-size: 9.5px;
+        font-weight: 600;
+        line-height: 1;
+        margin-top: 4px;
+        margin-right: -0.085em; /* son harften sonraki aralığı telafi eder */
+        letter-spacing: 0.085em;
+        text-transform: uppercase;
+        color: #64748b;
+    }
+    .site-navbar .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px !important;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #334155;
+        white-space: nowrap;
+    }
+    .site-navbar .nav-link .bi { font-size: 1rem; color: #64748b; }
+    .site-navbar .nav-link:hover { color: #1e3a8a; background: #f1f5f9; }
+    .site-navbar .nav-link:hover .bi,
+    .site-navbar .nav-link.active .bi { color: #1e3a8a; }
+    .site-navbar .nav-link.active { color: #1e3a8a; background: #eff6ff; }
+    .site-navbar .dropdown-menu { border-radius: 12px; padding: 6px; min-width: 220px; }
+    .site-navbar .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+    .site-navbar .dropdown-item .bi { color: #64748b; width: 16px; }
+    .site-navbar .dropdown-item.active,
+    .site-navbar .dropdown-item:active { background: #eff6ff; color: #1e3a8a; }
+    .site-navbar .dropdown-item.active .bi { color: #1e3a8a; }
+    .site-navbar .dropdown-item.text-danger .bi { color: inherit; }
+    .site-navbar .nav-cta { white-space: nowrap; }
+    .nav-user-toggle {
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 3px 12px 3px 3px;
+        background: #ffffff;
+        color: #1e293b;
+        font-size: 0.9rem;
+    }
+    .nav-user-toggle:hover, .nav-user-toggle.show, .nav-user-toggle.is-active { border-color: #93c5fd; background: #f8fafc; }
+    .nav-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        font-weight: 800;
+    }
+    .nav-user-menu { min-width: 240px; }
+    /* 992–1199 px: menü tek satıra sığsın diye buton yazısı ve isim gizlenir, simgeler kalır */
+    @media (min-width: 992px) and (max-width: 1199.98px) {
+        .nav-hide-lg { display: none; }
+        .site-navbar .navbar-nav.ms-lg-4 { margin-left: 1rem !important; }
+        .site-navbar .nav-link { padding: 6px 8px !important; }
+        .nav-user-toggle { padding-right: 8px; }
+    }
+    @media (max-width: 991.98px) {
+        .site-navbar .navbar-collapse { padding-top: 8px; }
+        .site-navbar .navbar-nav .nav-link { width: 100%; padding: 10px 12px !important; }
+        .site-navbar .dropdown-menu { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+        .site-navbar .nav-user-menu { position: static; width: 100%; margin-top: 6px; }
+        .nav-user-toggle { width: 100%; justify-content: flex-start; padding: 6px 12px 6px 6px; border-radius: 12px; }
+        .site-navbar .btn { width: 100%; }
+    }
+</style>

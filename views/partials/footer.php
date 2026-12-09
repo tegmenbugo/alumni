@@ -39,7 +39,7 @@
 
         <div class="site-footer-bottom">
             <span>Designed &amp; Developed by <strong>Battal Buğra Karataş</strong> · <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener">@tegmenbugo</a></span>
-            <span>🚀 DigitalOcean + Coolify · her push'ta otomatik deploy</span>
+            <span><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> DigitalOcean + Coolify · her push'ta otomatik deploy</span>
         </div>
         <?php include __DIR__ . '/disclaimer.php'; ?>
     </div>

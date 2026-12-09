@@ -48,4 +48,16 @@ echo "== chips + footer"
 ok "chips rendered" "$(curl -s $B/jobs | grep -c 'class="quick-chip')" 7
 ok "Staj chip active when filtered" "$(curl -s "$B/jobs?type=Staj" | grep -c 'quick-chip active')" 1
 for p in / /jobs /users /about /login /register /forgot-password /jobs/2; do ok "shared footer on $p" "$(curl -s $B$p | grep -c 'class="site-footer"')" 1; done
+echo "== navbar (dropdowns, role-aware, icons)"
+G=$(curl -s $B/users)
+ok "guest: 4 main links" "$(echo "$G" | grep -c 'class="nav-link[^"]*" href="/\(users\|jobs\|about\)\?"')" 4
+ok "guest: no Yönetim menu" "$(echo "$G" | grep -c '<span>Yönetim</span>')" 0
+ok "guest: no add-user button" "$(echo "$G" | grep -c 'Yeni Mezun Kaydı$')" 0
+ok "bootstrap icons loaded" "$(echo "$G" | grep -c 'bootstrap-icons')" 1
+SN=$(curl -s -b $D/u1 $B/users)
+ok "student: user menu present" "$(echo "$SN" | grep -c 'class="btn nav-user-toggle')" 1
+ok "student: Başvurularım in user menu" "$(echo "$SN" | grep -c 'href="/my-applications"')" 1
+ok "student: no İlan Yayınla" "$(echo "$SN" | grep -c 'fw-semibold nav-cta"')" 0
+ok "student: no Yönetim menu" "$(echo "$SN" | grep -c '<span>Yönetim</span>')" 0
+ok "student: no add-user button" "$(echo "$SN" | grep -c 'data-bs-target="#addUserModal"')" 0
 summary

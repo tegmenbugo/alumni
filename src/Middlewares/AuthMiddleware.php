@@ -337,121 +337,36 @@ class AuthMiddleware
     {
         $user = self::user();
         $role = $user['role'] ?? 'guest';
+        $all  = ['guest', 'student', 'alumnus', 'faculty', 'admin'];
+        $auth = ['student', 'alumnus', 'faculty', 'admin'];
 
+        // Hafta 13 (Feedback 2a): Öğeler gruplara ayrılır; navbar tek satırda kalır.
+        //   main  -> üst menüde herkesin gördüğü ana sayfalar
+        //   cta   -> öne çıkan eylem butonu (İlan Yayınla)
+        //   user  -> sağ üstteki kullanıcı açılır menüsü (Panelim, Profilim, İlanlarım, Başvurularım)
+        //   admin -> "Yönetim" açılır menüsü (yalnızca admin)
+        // icon: Bootstrap Icons sınıfı (işletim sistemine göre değişen emojiler yerine tutarlı ikonlar)
         $items = [
-            [
-                'id'     => 'home',
-                'label'  => 'Ana Sayfa',
-                'icon'   => '🏠',
-                'href'   => '/',
-                'roles'  => ['guest', 'student', 'alumnus', 'faculty', 'admin'],
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'users',
-                'label'  => 'Mezunlar',
-                'icon'   => '👥',
-                'href'   => '/users',
-                'roles'  => ['guest', 'student', 'alumnus', 'faculty', 'admin'],
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'jobs',
-                'label'  => 'Kariyer & İlanlar',
-                'icon'   => '💼',
-                'href'   => '/jobs',
-                'roles'  => ['guest', 'student', 'alumnus', 'faculty', 'admin'],
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'dashboard',
-                'label'  => 'Panelim',
-                'icon'   => '📊',
-                'href'   => '/dashboard',
-                'roles'  => ['student', 'alumnus', 'faculty', 'admin'], // Sadece giriş yapanlar
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'my_applications',
-                'label'  => 'Başvurularım',
-                'icon'   => '📥',
-                'href'   => '/my-applications',
-                'roles'  => ['student', 'alumnus'], // Başvuru yapabilen roller
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'my_jobs',
-                'label'  => 'İlanlarım',
-                'icon'   => '📋',
-                'href'   => '/my-jobs',
-                'roles'  => ['alumnus', 'faculty', 'admin'], // İlan açabilen roller (öğrenci göremez)
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'post_job',
-                'label'  => 'İlan Yayınla',
-                'icon'   => '➕',
-                'href'   => '/jobs?new=1',
-                'roles'  => ['alumnus', 'faculty', 'admin'], // student ve guest göremez!
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'profile',
-                'label'  => 'Profilim',
-                'icon'   => '👤',
-                'href'   => $user ? ('/users/' . (int)$user['id']) : '/login',
-                'roles'  => ['student', 'alumnus', 'faculty', 'admin'], // Sadece giriş yapmış kullanıcılar
-                'target' => '_self',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'admin',
-                'label'  => 'Admin Paneli',
-                'icon'   => '🛡️',
-                'href'   => '/admin',
-                'roles'  => ['admin'], // Yalnızca Sistem Yöneticisi görür!
-                'target' => '_self',
-                'badge'  => 'ADMIN',
-            ],
-            [
-                'id'     => 'migrations',
-                'label'  => 'Migrasyonlar',
-                'icon'   => '⚙️',
-                'href'   => '/api/migrations',
-                'roles'  => ['admin'], // Yalnızca Sistem Yöneticisi görür!
-                'target' => '_blank',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'swagger',
-                'label'  => 'Swagger API',
-                'icon'   => '📚',
-                'href'   => '/api/swagger',
-                'roles'  => ['alumnus', 'faculty', 'admin'], // Geliştirici & yetkili roller
-                'target' => '_blank',
-                'badge'  => null,
-            ],
-            [
-                'id'     => 'about',
-                'label'  => 'Hakkında',
-                'icon'   => 'ℹ️',
-                'href'   => '/about',
-                'roles'  => ['guest', 'student', 'alumnus', 'faculty', 'admin'],
-                'target' => '_self',
-                'badge'  => null,
-            ],
+            ['id' => 'home',            'group' => 'main',  'label' => 'Ana Sayfa',         'icon' => 'bi-house',          'href' => '/',               'roles' => $all],
+            ['id' => 'users',           'group' => 'main',  'label' => 'Mezunlar',          'icon' => 'bi-people',         'href' => '/users',          'roles' => $all],
+            ['id' => 'jobs',            'group' => 'main',  'label' => 'Kariyer & İlanlar', 'icon' => 'bi-briefcase',      'href' => '/jobs',           'roles' => $all],
+            ['id' => 'about',           'group' => 'main',  'label' => 'Hakkında',          'icon' => 'bi-info-circle',    'href' => '/about',          'roles' => $all],
+
+            ['id' => 'post_job',        'group' => 'cta',   'label' => 'İlan Yayınla',      'icon' => 'bi-plus-lg',        'href' => '/jobs?new=1',     'roles' => ['alumnus', 'faculty', 'admin']], // student ve guest göremez!
+
+            ['id' => 'dashboard',       'group' => 'user',  'label' => 'Panelim',           'icon' => 'bi-speedometer2',   'href' => '/dashboard',      'roles' => $auth],
+            ['id' => 'profile',         'group' => 'user',  'label' => 'Profilim',          'icon' => 'bi-person',         'href' => $user ? ('/users/' . (int)$user['id']) : '/login', 'roles' => $auth],
+            ['id' => 'my_jobs',         'group' => 'user',  'label' => 'İlanlarım',         'icon' => 'bi-card-checklist', 'href' => '/my-jobs',        'roles' => ['alumnus', 'faculty', 'admin']], // öğrenci göremez
+            ['id' => 'my_applications', 'group' => 'user',  'label' => 'Başvurularım',      'icon' => 'bi-send',           'href' => '/my-applications', 'roles' => ['student', 'alumnus']],
+
+            ['id' => 'admin',           'group' => 'admin', 'label' => 'Admin Paneli',      'icon' => 'bi-shield-lock',    'href' => '/admin',          'roles' => ['admin']],
+            ['id' => 'migrations',      'group' => 'admin', 'label' => 'Migrasyonlar',      'icon' => 'bi-database-gear',  'href' => '/api/migrations', 'roles' => ['admin'], 'target' => '_blank'],
+            ['id' => 'swagger',         'group' => 'admin', 'label' => 'Swagger API',       'icon' => 'bi-braces',         'href' => '/api/swagger',    'roles' => ['admin'], 'target' => '_blank'],
         ];
 
-        return array_values(array_filter($items, function (array $item) use ($role) {
-            return in_array($role, $item['roles'], true);
-        }));
+        $visible = array_filter($items, static fn (array $item) => in_array($role, $item['roles'], true));
+
+        return array_values(array_map(static fn (array $item) => $item + ['target' => '_self', 'badge' => null], $visible));
     }
 
     /**

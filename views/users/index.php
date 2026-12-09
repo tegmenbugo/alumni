@@ -81,9 +81,7 @@
     <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
         $navbarId = 'userNav';
-        $extraActions = \App\Middlewares\AuthMiddleware::hasRole('admin')
-            ? '<button class="btn btn-primary btn-sm px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#addUserModal">➕ Yeni Mezun Ekle</button>'
-            : '';
+        $extraActions = ''; // "Yeni Mezun Kaydı" butonu sayfa başlığında (yalnızca admin)
         include __DIR__ . '/../partials/navbar.php';
     ?>
 
@@ -98,11 +96,14 @@
                     <h1 class="h2 fw-bold mb-1">Mezunlar Portföyü & Ağ Rehberi</h1>
                     <p class="mb-0 opacity-75 small">Kayıtlı mezunların sektör, şirket ve mezuniyet yıllarına göre detaylı listesi.</p>
                 </div>
-                <div>
-                    <button class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">
-                        + Yeni Mezun Kaydı
-                    </button>
-                </div>
+                <?php if (\App\Middlewares\AuthMiddleware::hasRole('admin')): ?>
+                    <!-- POST /users yalnızca admin'e açık; buton da yalnızca admin'e gösterilir -->
+                    <div>
+                        <button class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                            + Yeni Mezun Kaydı
+                        </button>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </header>

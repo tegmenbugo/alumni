@@ -190,7 +190,6 @@ alumni/
 │   │   └── 404.php                     # Generic 404 sayfası ve otomatik geri sayımlı redirect
 │   ├── partials/                       # [ORTAK BİLEŞENLER - Hafta 09]
 │   │   ├── navbar.php                  # Kullanıcı rolüne göre dinamik menü öğeleri (Dynamic Navigation)
-│   │   └── auth_nav.php                # Oturum durumuna göre Giriş/Kayıt veya Profil/Çıkış navbar bileşeni
 │   ├── users/                          # Mezun web arayüz şablonları (index, show, edit)
 │   └── jobs/                           # [Hafta 06 UI] İlan portalı ve detay/başvuru ekranları (index, show)
 │
@@ -626,13 +625,13 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 
 #### CI (GitHub Actions) · Healthcheck · Yedekleme
 ```text
-git push ─┬─▶ GitHub Actions (CI): php -l  →  Docker imajı (APP_ENV=production, boş DB)  →  100 uçtan uca test
+git push ─┬─▶ GitHub Actions (CI): php -l  →  Docker imajı (APP_ENV=production, boş DB)  →  111 uçtan uca test
           └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
 ```
 * **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
   * `security.sh` (49): yetki kontrolleri, demo parolaları, brute-force kilidi, CSRF, çerez ve başlıklar
-  * `ux.sh` (34): başvuru kuralları (mükerrer `409`, geri çekip yeniden gönderme), aday listesi gizliliği, taslak ilanlar, ana sayfa, filtreler
-  * `ops.sh` (17): healthcheck, yedek alma/indirme ve yedeklerin web'den erişilemezliği
+  * `ux.sh` (43): başvuru kuralları (mükerrer `409`, geri çekip yeniden gönderme), aday listesi gizliliği, taslak ilanlar, ana sayfa, filtreler, rol bazlı navbar
+  * `ops.sh` (19): healthcheck, yedek alma/indirme, yedeklerin web'den erişilemezliği, admin menüsü
 
   Aynı komut yerelde de çalışır: `bash tests/e2e/run.sh`.
 * **Healthcheck:** `GET /api/health` artık yalnızca "çalışıyorum" demiyor; veritabanına `SELECT 1` gönderir ve `data/` klasörünün yazılabilir olduğunu kontrol eder, sorun varsa `503` döner. Dockerfile'daki `HEALTHCHECK` her 30 saniyede bir bunu çağırır. Coolify yeni sürümü ancak *healthy* olduğunda trafiğe alır: deploy sırasındaki kısa `502`'ler biter ve bozuk bir sürüm canlıya çıkmaz.
@@ -673,6 +672,9 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * Ana sayfada giriş yapan kullanıcıya rolüne göre butonlar (*Panelime Git*, *Yeni İlan Yayınla*) ve **son eklenen 3 ilan** vitrini gösteriliyor.
   * İlanlarda tek tıkla **hızlı filtre etiketleri** var (Staj, Tam Zamanlı, Uzaktan...).
   * Tüm sayfalarda **ortak footer** kullanılıyor (`views/partials/footer.php`).
+  * **Navbar sadeleştirildi:** Admin hesabında 11 öğe iki satıra taşıyordu. Artık tek satırda ana sayfalar (Ana Sayfa, Mezunlar, Kariyer & İlanlar, Hakkında), admin için **⚙ Yönetim** açılır menüsü (Admin Paneli, Migrasyonlar, Swagger), **İlan Yayınla** butonu ve **kullanıcı menüsü** (Panelim, Profilim, İlanlarım, Başvurularım, Çıkış) var. 992–1199 px arasında yalnızca simgeler gösteriliyor; mobilde menüler satır olarak açılıyor.
+  * Navbar ve footer'da emojiler yerine **Bootstrap Icons** kullanılıyor; her işletim sisteminde aynı görünüyor.
+  * "Yeni Mezun Kaydı" butonu yalnızca admin'e gösteriliyor (önceden herkese görünüyordu, form ise yalnızca admin için çalışıyordu).
 * **Canlıya özel kısıtlamalar** (`APP_ENV=production`): ana sayfadaki *Geliştirici & Mimari Kontrol Paneli* yalnızca admin'e görünür; `/api/test-500` ve `/api/migrations` ziyaretçiye `401` döner (ddd.md Bölüm 8.3). Yerel geliştirmede hepsi açıktır.
 * **Gerçek veriler:** Ana sayfa istatistikleri (kullanıcı sayısı, aktif ilan sayısı, mezuniyet yılı aralığı) sabit metin yerine veritabanından okunur. Canlı tanıtım için `013_seed_demo_job_postings.sql` ile 4 örnek ilan (kurgusal şirketler, TRY / USD / EUR maaşlı) eklenir.
 * **Maliyet:** Droplet aylık ~6 $, DigitalOcean'ın 5 $ başlangıç kredisiyle karşılanır. Dönem sonunda Droplet **silinir** (kapatmak ücretlendirmeyi durdurmaz).

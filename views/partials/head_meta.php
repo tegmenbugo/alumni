@@ -21,6 +21,8 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
     <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
     <link rel="icon" href="/assets/img/favicon-32.png?v=2" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+    <!-- Bootstrap Icons (Hafta 13 · Feedback 2b): navbar ve footer'da emojiler yerine tutarlı ikonlar -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">
     <meta property="og:locale" content="tr_TR">
