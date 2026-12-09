@@ -350,6 +350,10 @@
                     </div>
                 </div>
             </div>
+            <!-- Hafta 13 (Deployment & CI/CD): GitHub'a push -> Coolify otomatik deploy -->
+            <div class="text-center small text-muted border-top mt-3 pt-3">
+                🚀 Canlı sürüm · DigitalOcean + Coolify · GitHub'a her push'ta otomatik deploy (CI/CD)
+            </div>
         </div>
     </footer>
 
