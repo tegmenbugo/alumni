@@ -95,7 +95,7 @@
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        🏛️ İstanbul Üniversitesi YBS Ağı
+                        🏛️ İstanbul Üniversitesi Mezun Ağı
                     </span>
                     <h1 class="h3 fw-bold mb-3">Sisteme Giriş Yapın</h1>
                     <p class="small opacity-90 mb-4">

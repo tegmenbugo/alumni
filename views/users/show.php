@@ -102,7 +102,7 @@
                             </div>
                             <div class="text-muted mt-1">
                                 🏢 <?= htmlspecialchars($user['company'] ?? 'Kurum belirtilmedi') ?> · 
-                                📚 <?= htmlspecialchars($user['department'] ?? 'YBS') ?>
+                                📚 <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
                             </div>
                         </div>
                     </div>
@@ -130,7 +130,7 @@
                             <div class="info-box">
                                 <small class="text-muted d-block mb-1">Bölüm / Fakülte</small>
                                 <strong class="text-dark">
-                                    <?= htmlspecialchars($user['department'] ?? 'YBS') ?>
+                                    <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
                                 </strong>
                             </div>
                         </div>

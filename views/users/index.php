@@ -93,7 +93,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        🏛️ İstanbul Üniversitesi YBS Mezun Veritabanı
+                        🏛️ İstanbul Üniversitesi Mezun Veritabanı
                     </span>
                     <h1 class="h2 fw-bold mb-1">Mezunlar Portföyü & Ağ Rehberi</h1>
                     <p class="mb-0 opacity-75 small">Kayıtlı mezunların sektör, şirket ve mezuniyet yıllarına göre detaylı listesi.</p>
@@ -184,7 +184,7 @@
                                     </td>
                                     <td data-label="Bölüm">
                                         <span class="small fw-semibold text-secondary">
-                                            <?= htmlspecialchars($user['department'] ?? 'YBS') ?>
+                                            <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
                                         </span>
                                     </td>
                                     <td data-label="Şirket / Kurum">

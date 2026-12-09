@@ -433,7 +433,7 @@
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label small fw-semibold">Mesaj İçeriği</label>
-                                    <textarea name="message" class="form-control" rows="2">İstanbul Üniversitesi YBS Alumni Tracking System MailtrapService entegrasyon testi.</textarea>
+                                    <textarea name="message" class="form-control" rows="2">İstanbul Üniversitesi Alumni Tracking System MailtrapService entegrasyon testi.</textarea>
                                 </div>
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-primary fw-semibold px-4">📤 Test E-Postası Gönder (POST /admin/mail/test)</button>
@@ -518,7 +518,7 @@
 
     <footer class="bg-white border-top py-4 text-muted small text-center">
         <div class="container">
-            Alumni Tracking System · Admin Control Center · İstanbul Üniversitesi YBS
+            Alumni Tracking System · Admin Control Center · İstanbul Üniversitesi
             <?php include __DIR__ . '/../partials/disclaimer.php'; ?>
         </div>
     </footer>

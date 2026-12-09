@@ -144,7 +144,7 @@ class MailtrapService
         $html = self::wrapHtmlLayout(
             '🎓 Alumni Tracking System\'e Hoş Geldiniz!',
             "<p>Merhaba <strong>{$name}</strong>,</p>
-             <p>İstanbul Üniversitesi YBS Mezun Takip Sistemi'ne kaydınız <strong>{$role}</strong> rolüyle başarıyla tamamlandı.</p>
+             <p>İstanbul Üniversitesi Mezun Takip Sistemi'ne kaydınız <strong>{$role}</strong> rolüyle başarıyla tamamlandı.</p>
              <p>{$roleDesc}</p>
              <p style=\"margin-top:20px;\">
                 <a href=\"{$appUrl}/dashboard\" style=\"background:#2563eb;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
@@ -296,7 +296,7 @@ class MailtrapService
     public static function sendTestEmail(string $toEmail, string $subject = '', string $message = ''): array
     {
         $subject = trim($subject) !== '' ? trim($subject) : '🧪 Mailtrap Entegrasyon Testi · Alumni Tracking System';
-        $message = trim($message) !== '' ? trim($message) : 'Bu e-posta İstanbul Üniversitesi YBS Mezun Takip Sistemi MailtrapService üzerinden başarıyla gönderilmiştir.';
+        $message = trim($message) !== '' ? trim($message) : 'Bu e-posta İstanbul Üniversitesi Mezun Takip Sistemi MailtrapService üzerinden başarıyla gönderilmiştir.';
 
         $html = self::wrapHtmlLayout(
             '🧪 Mailtrap Bağlantı Testi Başarılı!',
@@ -539,7 +539,7 @@ class MailtrapService
             . "<body style=\"margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;\">"
             . "<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;\">"
             . "<div style=\"background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);padding:24px;color:#ffffff;\">"
-            . "<div style=\"font-size:12px;opacity:0.85;margin-bottom:4px;\">🏛️ İstanbul Üniversitesi YBS · Alumni Tracking System</div>"
+            . "<div style=\"font-size:12px;opacity:0.85;margin-bottom:4px;\">🏛️ İstanbul Üniversitesi · Alumni Tracking System</div>"
             . "<h2 style=\"margin:0;font-size:20px;\">{$title}</h2>"
             . "</div>"
             . "<div style=\"padding:24px;line-height:1.6;font-size:15px;\">{$content}</div>"

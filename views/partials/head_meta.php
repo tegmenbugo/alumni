@@ -11,9 +11,9 @@ use App\Core\Env;
 $metaAppUrl      = rtrim((string)Env::get('APP_URL', ''), '/');
 $metaPath        = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $metaDescription = $metaDescription
-    ?? 'İstanbul Üniversitesi YBS öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı. YBSB3001 Web Programming ders projesidir, üniversitenin resmi sitesi değildir.';
-$metaTitle       = 'Alumni Tracking System · İstanbul Üniversitesi YBS Mezun Takip Portalı';
-$metaImage       = $metaAppUrl . '/assets/img/og-image.png';
+    ?? 'İstanbul Üniversitesi öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı. YBSB3001 Web Programming ders projesidir, üniversitenin resmi sitesi değildir.';
+$metaTitle       = 'Alumni Tracking System · İstanbul Üniversitesi Mezun Takip Portalı';
+$metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
 ?>
     <meta name="description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="author" content="Battal Buğra Karataş">

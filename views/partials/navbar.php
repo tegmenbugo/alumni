@@ -12,7 +12,7 @@ $extraActions = $extraActions ?? '';
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
             <div>
                 <div class="lh-1" style="font-size: 1.1rem; color: #1e3a8a;">Alumni Tracking</div>
-                <small class="text-muted d-none d-sm-block" style="font-size: 0.7rem;">İstanbul Üniversitesi YBS</small>
+                <small class="text-muted d-none d-sm-block" style="font-size: 0.7rem;">İstanbul Üniversitesi</small>
             </div>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>">

@@ -90,7 +90,7 @@
                 <div class="brand-panel d-flex flex-column justify-content-between">
                     <div>
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3">
-                            🏛️ İstanbul Üniversitesi YBS Ağı
+                            🏛️ İstanbul Üniversitesi Mezun Ağı
                         </span>
                         <h1 class="h3 fw-bold mb-3">Mezun ve Öğrenci Ağına Katılın</h1>
                         <p class="small opacity-90 mb-4">
