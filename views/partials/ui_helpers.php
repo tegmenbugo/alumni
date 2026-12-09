@@ -118,6 +118,10 @@ if (!function_exists('ui_initials')) {
             'hepsiburada'           => 'hepsiburada',
             'istanbul universitesi' => 'istanbul-universitesi',
             'akadal'                => 'akadal-technology',
+            'microsoft'             => 'microsoft',
+            'is bankasi'            => 'is-bankasi',
+            'isbank'                => 'is-bankasi',
+            'tumosan'               => 'tumosan',
         ];
         $name = trim((string)$name);
         if ($name === '') {

@@ -69,6 +69,9 @@ echo "== Company logos (data-bound, initials fallback)"
 ok "logo file served" "$(code $B/assets/img/logos/trendyol.png)" 200
 ok "directory shows a real company logo" "$(curl -s -b $D/u1 $B/users | grep -q 'class="company-inline-logo"' && echo yes)" yes
 ok "fictional demo company keeps initials" "$(curl -s $B/jobs | grep -q 'class="company-logo" style=' && echo yes)" yes
+JOBS_HTML=$(curl -s $B/jobs)
+ok "demo jobs show Microsoft, Is Bankasi, Tumosan logos" "$(echo "$JOBS_HTML" | grep -o 'logos/\(microsoft\|is-bankasi\|tumosan\)\.png' | sort -u | wc -l | tr -d ' ')" 3
+ok "real-company demo jobs carry the (Demo) suffix" "$(echo "$JOBS_HTML" | grep -c 'Microsoft (Demo)\|Türkiye İş Bankası (Demo)\|Tümosan (Demo)' | awk '{print ($1>=3)?"yes":"no"}')" yes
 ok "logo ownership note in footer" "$(curl -s $B/ | grep -c 'Şirket logoları ilgili şirketlere aittir')" 1
 
 echo "== English fields on jobs"
