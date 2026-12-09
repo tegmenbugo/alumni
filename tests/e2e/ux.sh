@@ -72,6 +72,8 @@ ok "fictional demo company keeps initials" "$(curl -s $B/jobs | grep -q 'class="
 JOBS_HTML=$(curl -s $B/jobs)
 ok "demo jobs show Microsoft, Is Bankasi, Tumosan logos" "$(echo "$JOBS_HTML" | grep -o 'logos/\(microsoft\|is-bankasi\|tumosan\)\.png' | sort -u | wc -l | tr -d ' ')" 3
 ok "real-company demo jobs carry the (Demo) suffix" "$(echo "$JOBS_HTML" | grep -c 'Microsoft (Demo)\|Türkiye İş Bankası (Demo)\|Tümosan (Demo)' | awk '{print ($1>=3)?"yes":"no"}')" yes
+ok "demo job salaries (single monthly value)" "$(echo "$JOBS_HTML" | grep -c '€5.200\|₺110.000\|₺53.450' | awk '{print ($1>=3)?"yes":"no"}')" yes
+ok "single salary is not shown as a range on detail" "$(curl -s $B/jobs/6 | grep -c '€5.200 *–')" 0
 ok "logo ownership note in footer" "$(curl -s $B/ | grep -c 'Şirket logoları ilgili şirketlere aittir')" 1
 
 echo "== English fields on jobs"

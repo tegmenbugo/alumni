@@ -363,7 +363,7 @@
                         <div class="d-flex justify-content-between align-items-center small">
                             <span class="text-muted"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($lj['location'] ?? 'İstanbul')) ?></span>
                             <?php if (!empty($lj['salary_min'])): ?>
-                                <span class="fw-semibold text-success"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?>+</span>
+                                <span class="fw-semibold text-success"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?><?= (empty($lj['salary_max']) || $lj['salary_max'] != $lj['salary_min']) ? '+' : '' ?></span>
                             <?php endif; ?>
                         </div>
                     </a>

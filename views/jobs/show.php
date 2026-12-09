@@ -120,7 +120,10 @@
                             <small class="text-muted d-block"><?= __('Maaş Skalası') ?></small>
                             <strong class="text-success">
                                 <?php if (!empty($job['salary_min'])): ?>
-                                    <?= number_format($job['salary_min']) ?> - <?= number_format($job['salary_max'] ?? $job['salary_min']) ?> <?= htmlspecialchars($job['salary_currency'] ?? 'TRY') ?>
+                                    <?= htmlspecialchars(ui_money($job['salary_min'], $job['salary_currency'] ?? 'TRY')) ?>
+                                    <?php if (!empty($job['salary_max']) && $job['salary_max'] != $job['salary_min']): ?>
+                                        – <?= htmlspecialchars(ui_money($job['salary_max'], $job['salary_currency'] ?? 'TRY')) ?>
+                                    <?php endif; ?>
                                 <?php else: ?>
                                     <?= __('Belirtilmedi / Görüşmede') ?>
 

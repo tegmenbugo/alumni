@@ -910,7 +910,8 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 | `013_seed_demo_job_postings.sql` | (Hafta 13) Canlı tanıtım için 4 örnek aktif ilan (kurgusal şirketler, TRY / USD / EUR maaşlı). İlan sahibi kullanıcı yoksa veya aynı başlıklı ilan varsa eklenmez. | `job_postings` |
 | `014_create_login_attempts_table.sql` | (Hafta 13) Başarısız giriş denemeleri tablosu (brute-force koruması, [Bölüm 9.7](#login-throttle-rules)). `LoginAttempt::ensureTable()` ile ilk kullanımda da otomatik oluşturulur. | `login_attempts` |
 | `015_add_english_fields_to_job_postings.sql` | (Hafta 14) İlanlara isteğe bağlı İngilizce alanlar (`title_en`, `description_en`, `requirements_en`) ve demo ilanların İngilizce metinleri. `JobPosting::ensureEnglishColumns()` ile ilk kullanımda da otomatik eklenir. | `job_postings` |
-| `016_seed_more_demo_job_postings.sql` | (Hafta 14) Gerçek şirket logolu 3 örnek ilan: Microsoft (Dublin), Türkiye İş Bankası (Kartal Dragos Şubesi), Tümosan (Konya). Şirket adında "(Demo)" eki ve açıklamada "ilgili şirketle bağlantısı yoktur" notu bulunur, maaş yazılmaz. Türkçe ve İngilizce metinlidir. | `job_postings` |
+| `016_seed_more_demo_job_postings.sql` | (Hafta 14) Gerçek şirket logolu 3 örnek ilan: Microsoft (Dublin), Türkiye İş Bankası (Kartal Dragos Şubesi), Tümosan (Konya). Şirket adında "(Demo)" eki ve açıklamada "ilgili şirketle bağlantısı yoktur" notu bulunur. Türkçe ve İngilizce metinlidir. | `job_postings` |
+| `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:
 ```bash
