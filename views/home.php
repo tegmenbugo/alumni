@@ -40,6 +40,20 @@
             font-weight: 600;
             display: inline-block;
         }
+        .hero-signature {
+            font-size: 1.05rem;
+            letter-spacing: 0.02em;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        .hero-signature a {
+            color: #ffffff;
+            text-decoration: none;
+            border-bottom: 2px solid #f59e0b;
+            padding-bottom: 1px;
+        }
+        .hero-signature a:hover {
+            color: #fde68a;
+        }
         .stat-card {
             background: #ffffff;
             border-radius: 16px;
@@ -127,6 +141,10 @@
                         <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
                             💼 Kariyer Fırsatları ➔
                         </a>
+                    </div>
+                    <div class="hero-signature mt-4">
+                        ✨ Designed &amp; Developed by
+                        <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener" class="fw-bold">Battal Buğra Karataş</a>
                     </div>
                 </div>
             </div>
