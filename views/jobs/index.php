@@ -377,5 +377,6 @@
             }
         });
     </script>
+    <?php include __DIR__ . '/../partials/ui_motion.php'; ?>
 </body>
 </html>
