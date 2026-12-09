@@ -58,7 +58,7 @@ if ($navUser) {
     $navFirstName = $nameParts[0] ?? trim((string)$navUser['name']);
 }
 ?>
-<nav class="navbar navbar-expand-lg navbar-custom site-navbar sticky-top">
+<nav class="navbar navbar-expand-lg navbar-custom site-navbar sticky-top<?= !empty($navGroups['admin']) ? ' nav-has-admin' : '' ?>">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
@@ -136,7 +136,7 @@ if ($navUser) {
                         <button class="btn nav-user-toggle dropdown-toggle d-flex align-items-center gap-2<?= $userActive ? ' is-active' : '' ?>"
                                 type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="<?= __('Hesap menüsü') ?>">
                             <span class="nav-avatar" style="<?= ui_avatar_style($navUser['name'] ?? '') ?>"><?= htmlspecialchars(ui_initials($navUser['name'] ?? '')) ?></span>
-                            <span class="fw-semibold nav-hide-lg"><?= htmlspecialchars($navFirstName) ?></span>
+                            <span class="fw-semibold nav-hide-lg nav-user-name" title="<?= htmlspecialchars($navUser['name'] ?? '') ?>"><?= htmlspecialchars($navFirstName) ?></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm border-0 nav-user-menu">
                             <li class="px-3 pt-2 pb-2">
@@ -162,11 +162,11 @@ if ($navUser) {
                         </ul>
                     </div>
                 <?php else: ?>
-                    <a href="/login" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+                    <a href="/login" class="btn btn-outline-primary btn-sm px-3 fw-semibold text-nowrap">
                         <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> <?= __('Giriş Yap') ?>
 
                     </a>
-                    <a href="/register" class="btn btn-primary btn-sm px-3 fw-semibold">
+                    <a href="/register" class="btn btn-primary btn-sm px-3 fw-semibold text-nowrap">
                         <i class="bi bi-person-plus" aria-hidden="true"></i> <?= __('Kayıt Ol') ?>
 
                     </a>
@@ -226,6 +226,8 @@ if ($navUser) {
         font-size: 0.9rem;
     }
     .nav-user-toggle:hover, .nav-user-toggle.show, .nav-user-toggle.is-active { border-color: #93c5fd; background: #f8fafc; }
+    /* Navbar'da yalnızca ilk isim: çok uzun isimler "…" ile kısalır (tam ad hesap menüsünde) */
+    .nav-user-name { max-width: 5.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .nav-avatar {
         width: 30px;
         height: 30px;
@@ -238,12 +240,17 @@ if ($navUser) {
         font-weight: 800;
     }
     .nav-user-menu { min-width: 240px; }
-    /* 992–1199 px: menü tek satıra sığsın diye buton yazısı ve isim gizlenir, simgeler kalır */
+    /* 992–1199 px: menü tek satıra sığsın diye buton yazısı, isim ve menü bağlantılarının simgeleri gizlenir */
     @media (min-width: 992px) and (max-width: 1199.98px) {
         .nav-hide-lg { display: none; }
+        .site-navbar .navbar-nav .nav-link > .bi { display: none; }
         .site-navbar .navbar-nav.ms-lg-4 { margin-left: 1rem !important; }
         .site-navbar .nav-link { padding: 6px 8px !important; }
         .nav-user-toggle { padding-right: 8px; }
+    }
+    /* 1200–1399 px: Yönetim menüsü olan hesapta (admin) bir menü fazla, simgeler gizlenir ki taşmasın */
+    @media (min-width: 1200px) and (max-width: 1399.98px) {
+        .site-navbar.nav-has-admin .navbar-nav .nav-link > .bi { display: none; }
     }
     /* Küçük telefonlar: logo + bayraklar + ☰ tek satıra sığsın */
     @media (max-width: 389.98px) {

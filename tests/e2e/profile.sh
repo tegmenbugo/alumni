@@ -42,7 +42,7 @@ ok "profile page: success flash" "$(echo "$S" | grep -c 'Profil bilgileri günce
 ok "profile page: bio shown" "$(echo "$S" | grep -c 'Mentorluk yapabilirim.')" 1
 ok "profile page: LinkedIn button" "$(echo "$S" | grep -c 'class="social-btn" href="https://www.linkedin.com/in/profil-test"')" 1
 ok "profile page: city shown" "$(echo "$S" | grep -c 'bi-geo-alt.*Ankara\|Ankara</span>')" 1
-ok "navbar name updated in session" "$(echo "$S" | grep -c 'nav-hide-lg">Profil<')" 1
+ok "navbar name updated in session" "$(echo "$S" | grep -c 'nav-user-name"[^>]*>Profil<')" 1
 ok "flash shown once" "$(curl -s -b $P $B/users/$ME | grep -c 'Profil bilgileri güncellendi')" 0
 
 echo "== 4. Other users' pages (no foreign edit/delete controls)"
