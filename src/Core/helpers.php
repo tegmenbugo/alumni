@@ -15,3 +15,15 @@ if (!function_exists('__')) {
         return Lang::t($text, $params);
     }
 }
+
+if (!function_exists('__js')) {
+    /**
+     * __() çevirisini tek tırnaklı bir JavaScript metninin içine güvenle yerleştirir: '<?= __js("Metin") ?>'
+     * Yalnızca ters bölü, tek tırnak, satır sonu ve </script kaçırılır (Türkçe çıktı değişmez).
+     */
+    function __js(string $text, array $params = []): string
+    {
+        $escaped = strtr(__($text, $params), ['\\' => '\\\\', "'" => "\\'", "\n" => '\\n']);
+        return str_ireplace('</script', '<\\/script', $escaped);
+    }
+}

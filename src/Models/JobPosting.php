@@ -104,11 +104,11 @@ class JobPosting
         if (!$isUpdate || array_key_exists('title', $data)) {
             $title = trim($data['title'] ?? '');
             if ($title === '') {
-                $errors['title'] = 'İlan başlığı (title) zorunludur.';
+                $errors['title'] = __('İlan başlığı (title) zorunludur.');
             } elseif (mb_strlen($title) < 3) {
-                $errors['title'] = 'İlan başlığı (title) en az 3 karakter olmalıdır.';
+                $errors['title'] = __('İlan başlığı (title) en az 3 karakter olmalıdır.');
             } elseif (mb_strlen($title) > 120) {
-                $errors['title'] = 'İlan başlığı (title) en fazla 120 karakter olabilir. (Girilen: ' . mb_strlen($title) . ')';
+                $errors['title'] = __('İlan başlığı (title) en fazla 120 karakter olabilir. (Girilen: {length})', ['length' => mb_strlen($title)]);
             }
         }
 
@@ -116,9 +116,9 @@ class JobPosting
         if (!$isUpdate || array_key_exists('company_name', $data) || array_key_exists('company', $data)) {
             $company = trim($data['company_name'] ?? ($data['company'] ?? ''));
             if ($company === '') {
-                $errors['company_name'] = 'Şirket / kurum adı (company_name) zorunludur.';
+                $errors['company_name'] = __('Şirket / kurum adı (company_name) zorunludur.');
             } elseif (mb_strlen($company) > 120) {
-                $errors['company_name'] = 'Şirket adı en fazla 120 karakter olabilir. (Girilen: ' . mb_strlen($company) . ')';
+                $errors['company_name'] = __('Şirket adı en fazla 120 karakter olabilir. (Girilen: {length})', ['length' => mb_strlen($company)]);
             }
         }
 
@@ -126,7 +126,7 @@ class JobPosting
         $location = $data['location'] ?? ($data['city'] ?? null);
         if ($location !== null && trim($location) !== '') {
             if (mb_strlen(trim($location)) > 100) {
-                $errors['location'] = 'Şehir / lokasyon bilgisi en fazla 100 karakter olabilir.';
+                $errors['location'] = __('Şehir / lokasyon bilgisi en fazla 100 karakter olabilir.');
             }
         }
 
@@ -138,61 +138,61 @@ class JobPosting
         $hasMax = isset($data['salary_max']) && $data['salary_max'] !== '' && $data['salary_max'] !== null;
 
         if ($hasMin && (float)$data['salary_min'] < 0) {
-            $errors['salary_min'] = 'Asgari maaş (salary_min) 0 veya pozitif bir değer olmalıdır.';
+            $errors['salary_min'] = __('Asgari maaş (salary_min) 0 veya pozitif bir değer olmalıdır.');
         }
         if ($hasMax && (float)$data['salary_max'] < 0) {
-            $errors['salary_max'] = 'Azami maaş (salary_max) 0 veya pozitif bir değer olmalıdır.';
+            $errors['salary_max'] = __('Azami maaş (salary_max) 0 veya pozitif bir değer olmalıdır.');
         }
         if ($hasMin && $hasMax && (float)$data['salary_min'] > (float)$data['salary_max']) {
-            $errors['salary_range'] = 'Asgari maaş (salary_min), azami maaştan (salary_max) büyük olamaz.';
+            $errors['salary_range'] = __('Asgari maaş (salary_min), azami maaştan (salary_max) büyük olamaz.');
         }
 
         // 5b. salary_currency enum kontrolü (ddd.md Bölüm 9.2 - Kural 3: yalnızca TRY, USD, EUR)
         if (isset($data['salary_currency']) && $data['salary_currency'] !== '') {
             if (!in_array($data['salary_currency'], ['TRY', 'USD', 'EUR'], true)) {
-                $errors['salary_currency'] = 'Geçersiz para birimi (salary_currency). Yalnızca TRY, USD veya EUR seçilebilir.';
+                $errors['salary_currency'] = __('Geçersiz para birimi (salary_currency). Yalnızca TRY, USD veya EUR seçilebilir.');
             }
         }
 
         // 6. contact_email kontrolü (Sistem Kuralı)
         if (!empty($data['contact_email'])) {
             if (!filter_var($data['contact_email'], FILTER_VALIDATE_EMAIL)) {
-                $errors['contact_email'] = 'İletişim e-posta adresi (contact_email) geçerli bir e-posta formatında olmalıdır.';
+                $errors['contact_email'] = __('İletişim e-posta adresi (contact_email) geçerli bir e-posta formatında olmalıdır.');
             }
         }
 
         // 7. application_url kontrolü (Sistem Kuralı)
         if (!empty($data['application_url'])) {
             if (!filter_var($data['application_url'], FILTER_VALIDATE_URL)) {
-                $errors['application_url'] = 'Başvuru bağlantısı (application_url) geçerli bir URL formatında olmalıdır (örn: https://...).';
+                $errors['application_url'] = __('Başvuru bağlantısı (application_url) geçerli bir URL formatında olmalıdır (örn: https://...).');
             }
         }
 
         // 8. employment_type enum kontrolü
         $allowedEmployment = ['Tam Zamanlı', 'Yarı Zamanlı', 'Staj', 'Sözleşmeli', 'Freelance'];
         if (!empty($data['employment_type']) && !in_array($data['employment_type'], $allowedEmployment, true)) {
-            $errors['employment_type'] = 'Geçersiz çalışma biçimi. İzin verilenler: ' . implode(', ', $allowedEmployment);
+            $errors['employment_type'] = __('Geçersiz çalışma biçimi. İzin verilenler: {list}', ['list' => implode(', ', $allowedEmployment)]);
         }
 
         // 9. workplace_type enum kontrolü
         $allowedWorkplace = ['Ofisten', 'Hibrit', 'Uzaktan / Remote'];
         if (!empty($data['workplace_type']) && !in_array($data['workplace_type'], $allowedWorkplace, true)) {
-            $errors['workplace_type'] = 'Geçersiz çalışma ortamı. İzin verilenler: ' . implode(', ', $allowedWorkplace);
+            $errors['workplace_type'] = __('Geçersiz çalışma ortamı. İzin verilenler: {list}', ['list' => implode(', ', $allowedWorkplace)]);
         }
 
         // 10. status enum kontrolü
         $allowedStatus = ['active', 'closed', 'draft', 'archived'];
         if (!empty($data['status']) && !in_array($data['status'], $allowedStatus, true)) {
-            $errors['status'] = 'Geçersiz ilan durumu. İzin verilenler: ' . implode(', ', $allowedStatus);
+            $errors['status'] = __('Geçersiz ilan durumu. İzin verilenler: {list}', ['list' => implode(', ', $allowedStatus)]);
         }
 
         // 11. deadline tarih kontrolü
         if (!empty($data['deadline'])) {
             $deadlineTime = strtotime($data['deadline']);
             if ($deadlineTime === false) {
-                $errors['deadline'] = 'Son başvuru tarihi geçerli bir tarih formatında (YYYY-MM-DD) olmalıdır.';
+                $errors['deadline'] = __('Son başvuru tarihi geçerli bir tarih formatında (YYYY-MM-DD) olmalıdır.');
             } elseif (date('Y-m-d', $deadlineTime) < date('Y-m-d')) {
-                $errors['deadline'] = 'Son başvuru tarihi geçmiş bir tarih olamaz.';
+                $errors['deadline'] = __('Son başvuru tarihi geçmiş bir tarih olamaz.');
             }
         }
 

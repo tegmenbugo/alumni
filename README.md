@@ -625,13 +625,14 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 
 #### CI (GitHub Actions) · Healthcheck · Yedekleme
 ```text
-git push ─┬─▶ GitHub Actions (CI): php -l  →  Docker imajı (APP_ENV=production, boş DB)  →  144 uçtan uca test
+git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  171 uçtan uca test
           └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
 ```
 * **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
   * `security.sh` (49): yetki kontrolleri, demo parolaları, brute-force kilidi, CSRF, çerez ve başlıklar
   * `ux.sh` (43): başvuru kuralları (mükerrer `409`, geri çekip yeniden gönderme), aday listesi gizliliği, taslak ilanlar, ana sayfa, filtreler, rol bazlı navbar
   * `profile.sh` (32): rehber filtreleri ve sıralama, profil alanlarının doğrulanması (LinkedIn/GitHub alan adı, biyografi sınırı, başkasına ait e-posta), profil sayfası, yetkisiz düzenleme/silme kontrollerinin gizlenmesi
+  * `i18n.sh` (27): Türkçe varsayılan, TR/EN geçişi ve çerez, parametrelerin korunması, İngilizce sayfalar ve hata/doğrulama mesajları, çerezsiz API'nin Türkçe kalması
   * `ops.sh` (20): healthcheck, yedek alma/indirme, yedeklerin web'den erişilemezliği, admin menüsü, admin'in kendi hesabını silememesi
 
   Aynı komut yerelde de çalışır: `bash tests/e2e/run.sh`.
@@ -676,6 +677,12 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * **Navbar sadeleştirildi:** Admin hesabında 11 öğe iki satıra taşıyordu. Artık tek satırda ana sayfalar (Ana Sayfa, Mezunlar, Kariyer & İlanlar, Hakkında), admin için **⚙ Yönetim** açılır menüsü (Admin Paneli, Migrasyonlar, Swagger), **İlan Yayınla** butonu ve **kullanıcı menüsü** (Panelim, Profilim, İlanlarım, Başvurularım, Çıkış) var. 992–1199 px arasında yalnızca simgeler gösteriliyor; mobilde menüler satır olarak açılıyor.
   * Navbar ve footer'da emojiler yerine **Bootstrap Icons** kullanılıyor; her işletim sisteminde aynı görünüyor.
   * "Yeni Mezun Kaydı" butonu yalnızca admin'e gösteriliyor (önceden herkese görünüyordu, form ise yalnızca admin için çalışıyordu).
+* **Türkçe / İngilizce arayüz (dış geri bildirim 7):**
+  * Navbar'daki **TR | EN** seçici ile tüm arayüz İngilizceye geçiyor: 18 sayfa, navbar ve footer, rozetler, filtreler, bildirimler, form doğrulama hataları ve 403/404 sayfaları. Seçim bir yıl boyunca çerezde hatırlanıyor; hiçbir sayfa adresi değişmedi (`?lang=en` yalnızca geçiş için kullanılıyor, ardından adres temizleniyor).
+  * **Türkçe hiç değişmedi:** Çeviri anahtarı Türkçe metnin kendisi (`__('Mezun Rehberi')`). Dil Türkçeyken metin olduğu gibi döner; çevirisi olmayan bir metin İngilizcede Türkçe görünür, sayfa asla bozulmaz. Geliştirme sırasında 83 Türkçe sayfanın HTML çıktısı (5 rol) değişiklik öncesiyle **bayt bayt karşılaştırıldı: fark yok.**
+  * Varsayılan dil Türkçe; tarayıcı dili otomatik algılanmıyor. Kullanıcı içeriği (ilan metinleri, biyografiler) ve veritabanı değerleri yazıldığı dilde kalıyor; "Tam Zamanlı", "Hibrit" gibi sabit değerler ise gösterimde çevriliyor.
+  * API JSON yanıtları ve e-postalar Türkçe. Ortak doğrulama mesajları, tarayıcıda dil çerezi varsa İngilizce dönüyor.
+  * Altyapı: [`App\Core\Lang`](./src/Core/Lang.php), `__()` / `__js()` ([`src/Core/helpers.php`](./src/Core/helpers.php)), sözlük [`lang/en.php`](./lang/en.php) (700 metin). [`tests/i18n/check.php`](./tests/i18n/check.php) CI'da çalışıyor: kodda işaretlenip sözlükte karşılığı olmayan bir metin kalırsa build başarısız oluyor.
 * **Mezun profilleri ve rehber (dış geri bildirim 4):**
   * Veritabanında 2. haftadan beri duran `profiles` tablosu arayüze bağlandı. Kullanıcılar profil düzenleme ekranından **kısa biyografi, şehir, LinkedIn ve GitHub** bilgilerini ekleyebiliyor. Profil sayfasında "Hakkında" bölümü ve LinkedIn/GitHub butonları görünüyor; profili boş olan kullanıcıya "Profili Tamamla" çağrısı çıkıyor.
   * Mezun rehberine **rol** (Mezunlar / Öğrenciler / Akademisyenler), **mezuniyet yılı** ve **bölüm** filtreleri eklendi; seçim değişince filtre hemen uygulanıyor. Daha önce görünüp çalışmayan **sıralama** (en yeni, isim A–Z, mezuniyet yılı) artık çalışıyor. Aynı filtreler `GET /api/users?role=&year=&department=&sort=` ile API'de de kullanılabiliyor.

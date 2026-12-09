@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">

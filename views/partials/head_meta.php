@@ -11,8 +11,8 @@ use App\Core\Env;
 $metaAppUrl      = rtrim((string)Env::get('APP_URL', ''), '/');
 $metaPath        = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $metaDescription = $metaDescription
-    ?? 'İstanbul Üniversitesi öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı. YBSB3001 Web Programming ders projesidir, üniversitenin resmi sitesi değildir.';
-$metaTitle       = 'Alumni Tracking System · İstanbul Üniversitesi Mezun Takip Portalı';
+    ?? __('İstanbul Üniversitesi öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı. YBSB3001 Web Programming ders projesidir, üniversitenin resmi sitesi değildir.');
+$metaTitle       = __('Alumni Tracking System · İstanbul Üniversitesi Mezun Takip Portalı');
 $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
 ?>
     <meta name="description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">
@@ -32,7 +32,7 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
     <meta property="og:image" content="<?= htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Alumni Tracking System - kapı silüeti logosu">
+    <meta property="og:image:alt" content="<?= __('Alumni Tracking System - kapı silüeti logosu') ?>">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">

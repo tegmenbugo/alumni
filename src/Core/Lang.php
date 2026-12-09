@@ -76,7 +76,8 @@ class Lang
     {
         if (self::current() !== self::DEFAULT) {
             $dictionary = self::dictionary();
-            if (isset($dictionary[$text]) && $dictionary[$text] !== '') {
+            // Boş çeviri bilinçli olabilir (cümle parçası diğer dilde gereksizse); yalnızca anahtar yoksa Türkçe kalır
+            if (array_key_exists($text, $dictionary)) {
                 $text = $dictionary[$text];
             }
         }

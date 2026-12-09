@@ -138,18 +138,18 @@ class User
         if ($has('name')) {
             $name = trim((string)($data['name'] ?? ''));
             if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
-                $errors['name'] = 'Ad Soyad 2 ile 150 karakter arasında olmalıdır.';
+                $errors['name'] = __('Ad Soyad 2 ile 150 karakter arasında olmalıdır.');
             }
         }
 
         if ($has('email')) {
             $email = trim((string)($data['email'] ?? ''));
             if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors['email'] = 'Geçerli bir e-posta adresi giriniz.';
+                $errors['email'] = __('Geçerli bir e-posta adresi giriniz.');
             } else {
                 $owner = self::findByEmail($email);
                 if ($owner !== null && (int)$owner['id'] !== $userId) {
-                    $errors['email'] = 'Bu e-posta adresi başka bir hesapta kayıtlı.';
+                    $errors['email'] = __('Bu e-posta adresi başka bir hesapta kayıtlı.');
                 }
             }
         }
@@ -157,13 +157,13 @@ class User
         if ($has('graduationYear')) {
             $year = trim((string)($data['graduationYear'] ?? ''));
             if ($year !== '' && (!ctype_digit($year) || (int)$year < 1950 || (int)$year > 2040)) {
-                $errors['graduationYear'] = 'Mezuniyet yılı 1950 ile 2040 arasında olmalıdır.';
+                $errors['graduationYear'] = __('Mezuniyet yılı 1950 ile 2040 arasında olmalıdır.');
             }
         }
 
-        foreach (['department' => 'Bölüm', 'company' => 'Şirket / Kurum'] as $field => $label) {
+        foreach (['department' => __('Bölüm'), 'company' => __('Şirket / Kurum')] as $field => $label) {
             if ($has($field) && mb_strlen(trim((string)($data[$field] ?? ''))) > 150) {
-                $errors[$field] = "{$label} en fazla 150 karakter olabilir.";
+                $errors[$field] = __('{label} en fazla 150 karakter olabilir.', ['label' => $label]);
             }
         }
 
@@ -384,9 +384,9 @@ class User
         // 1. Ad Soyad
         $name = trim($data['name'] ?? '');
         if ($name === '') {
-            $errors['name'] = 'Ad ve Soyad alanı zorunludur.';
+            $errors['name'] = __('Ad ve Soyad alanı zorunludur.');
         } elseif (mb_strlen($name) < 2) {
-            $errors['name'] = 'Ad Soyad en az 2 karakter olmalıdır.';
+            $errors['name'] = __('Ad Soyad en az 2 karakter olmalıdır.');
         } elseif (mb_strlen($name) > 150) {
             $errors['name'] = 'Ad Soyad en fazla 150 karakter olabilir.';
         }
@@ -396,40 +396,40 @@ class User
         if ($email === '') {
             $errors['email'] = 'E-posta adresi zorunludur.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Geçerli bir e-posta adresi giriniz (örn: ad.soyad@alumni.iu.edu.tr).';
+            $errors['email'] = __('Geçerli bir e-posta adresi giriniz (örn: ad.soyad@alumni.iu.edu.tr).');
         } elseif (self::findByEmail($email) !== null) {
-            $errors['email'] = 'Bu e-posta adresi sistemde zaten kayıtlıdır.';
+            $errors['email'] = __('Bu e-posta adresi sistemde zaten kayıtlıdır.');
         }
 
         // 3. Rol Denetimi (ddd.md Bölüm 8.4 - Anti-Privilege Escalation)
         $role = trim($data['role'] ?? 'alumnus');
         $allowedSelfRoles = ['alumnus', 'student'];
         if (!in_array($role, $allowedSelfRoles, true)) {
-            $errors['role'] = 'Kayıt formundan yalnızca Mezun (alumnus) veya Öğrenci (student) rolü seçilebilir. Admin veya Akademisyen rolleri dışarıdan atanamaz.';
+            $errors['role'] = __('Kayıt formundan yalnızca Mezun (alumnus) veya Öğrenci (student) rolü seçilebilir. Admin veya Akademisyen rolleri dışarıdan atanamaz.');
         }
 
         // 4. Bölüm
         $department = trim($data['department'] ?? '');
         if ($department === '') {
-            $errors['department'] = 'Bölüm bilgisi zorunludur.';
+            $errors['department'] = __('Bölüm bilgisi zorunludur.');
         } elseif (mb_strlen($department) > 150) {
-            $errors['department'] = 'Bölüm adı en fazla 150 karakter olabilir.';
+            $errors['department'] = __('Bölüm adı en fazla 150 karakter olabilir.');
         }
 
         // 5. Mezuniyet / Beklenen Mezuniyet Yılı
         $yearRaw = trim((string)($data['graduationYear'] ?? ''));
         if ($role === 'alumnus' && $yearRaw === '') {
-            $errors['graduationYear'] = 'Mezun rolü için mezuniyet yılı zorunludur.';
+            $errors['graduationYear'] = __('Mezun rolü için mezuniyet yılı zorunludur.');
         } elseif ($yearRaw !== '') {
             if (!is_numeric($yearRaw) || (int)$yearRaw < 1950 || (int)$yearRaw > 2040) {
-                $errors['graduationYear'] = 'Mezuniyet yılı 1950 ile 2040 arasında geçerli bir yıl olmalıdır.';
+                $errors['graduationYear'] = __('Mezuniyet yılı 1950 ile 2040 arasında geçerli bir yıl olmalıdır.');
             }
         }
 
         // 6. Şirket (Opsiyonel)
         $company = trim($data['company'] ?? '');
         if ($company !== '' && mb_strlen($company) > 150) {
-            $errors['company'] = 'Şirket / Kurum adı en fazla 150 karakter olabilir.';
+            $errors['company'] = __('Şirket / Kurum adı en fazla 150 karakter olabilir.');
         }
 
         // 7. Parola Güçlülük Kontrolü
@@ -443,13 +443,13 @@ class User
         if ($requireTerms || array_key_exists('password_confirm', $data)) {
             $passwordConfirm = (string)($data['password_confirm'] ?? '');
             if ($password !== $passwordConfirm) {
-                $errors['password_confirm'] = 'Girilen parolalar birbiriyle eşleşmiyor.';
+                $errors['password_confirm'] = __('Girilen parolalar birbiriyle eşleşmiyor.');
             }
         }
 
         // 9. Kullanım Koşulları Onayı
         if ($requireTerms && empty($data['terms'])) {
-            $errors['terms'] = 'Devam etmek için kullanım koşullarını ve rol yetkilendirme kurallarını onaylamalısınız.';
+            $errors['terms'] = __('Devam etmek için kullanım koşullarını ve rol yetkilendirme kurallarını onaylamalısınız.');
         }
 
         return $errors;
@@ -462,16 +462,16 @@ class User
     public static function validatePasswordStrength(string $password): ?string
     {
         if ($password === '') {
-            return 'Parola alanı zorunludur.';
+            return __('Parola alanı zorunludur.');
         }
         if (mb_strlen($password) < 6) {
-            return 'Parola en az 6 karakter uzunluğunda olmalıdır.';
+            return __('Parola en az 6 karakter uzunluğunda olmalıdır.');
         }
         if (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            return 'Parola güvenlik kuralı gereği en az 1 harf ve 1 rakam içermelidir.';
+            return __('Parola güvenlik kuralı gereği en az 1 harf ve 1 rakam içermelidir.');
         }
         if (in_array($password, self::PUBLIC_DEMO_PASSWORDS, true)) {
-            return 'Bu parola proje dokümanlarında herkese açık yayınlandığı için kullanılamaz. Lütfen size özel bir parola seçiniz.';
+            return __('Bu parola proje dokümanlarında herkese açık yayınlandığı için kullanılamaz. Lütfen size özel bir parola seçiniz.');
         }
         return null;
     }

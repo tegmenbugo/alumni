@@ -9,7 +9,7 @@
  */
 $gateLogoHeight = (int)($gateLogoHeight ?? 36);
 ?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" height="<?= $gateLogoHeight ?>" style="width: auto; display: block;" role="img" aria-label="Tarihi kapı silüeti">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" height="<?= $gateLogoHeight ?>" style="width: auto; display: block;" role="img" aria-label="<?= __('Tarihi kapı silüeti') ?>">
     <defs>
         <mask id="gateLogoMask">
             <rect x="0" y="0" width="120" height="80" fill="#fff"/>

@@ -44,11 +44,11 @@ $navRoleBadge = match ($navUser['role'] ?? 'guest') {
     default   => 'bg-secondary-subtle text-secondary',
 };
 $navRoleLabel = match ($navUser['role'] ?? 'guest') {
-    'admin'   => 'Admin',
-    'faculty' => 'Akademisyen',
-    'alumnus' => 'Mezun',
-    'student' => 'Öğrenci',
-    default   => 'Ziyaretçi',
+    'admin'   => __('Admin'),
+    'faculty' => __('Akademisyen'),
+    'alumnus' => __('Mezun'),
+    'student' => __('Öğrenci'),
+    default   => __('Ziyaretçi'),
 };
 // Görünen ad: unvanlar (Dr., Prof., Doç. ...) atlanarak ilk isim
 $navFirstName = '';
@@ -81,7 +81,7 @@ if ($navUser) {
                     <?php $active = $navIsActive($item); ?>
                     <li class="nav-item">
                         <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>"<?= $active ? ' aria-current="page"' : '' ?>>
-                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span><?= htmlspecialchars($item['label']) ?></span>
+                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span><?= htmlspecialchars(__($item['label'])) ?></span>
                         </a>
                     </li>
                 <?php endforeach; ?>
@@ -96,7 +96,7 @@ if ($navUser) {
                                 <li>
                                     <a class="dropdown-item<?= $navIsActive($item) ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>"
                                        <?= $item['target'] === '_blank' ? 'target="_blank" rel="noopener"' : '' ?>>
-                                        <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars($item['label']) ?>
+                                        <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars(__($item['label'])) ?>
                                         <?php if ($item['target'] === '_blank'): ?><i class="bi bi-box-arrow-up-right ms-auto small text-muted" aria-hidden="true"></i><?php endif; ?>
                                     </a>
                                 </li>
@@ -130,12 +130,12 @@ if ($navUser) {
 
                 <?php foreach ($navGroups['cta'] as $item): ?>
                     <?php if ($currentPath === '/jobs'): ?>
-                        <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" data-bs-toggle="modal" data-bs-target="#newJobModal" title="<?= htmlspecialchars($item['label']) ?>">
-                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span class="nav-hide-lg"> <?= htmlspecialchars($item['label']) ?></span>
+                        <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" data-bs-toggle="modal" data-bs-target="#newJobModal" title="<?= htmlspecialchars(__($item['label'])) ?>">
+                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span class="nav-hide-lg"> <?= htmlspecialchars(__($item['label'])) ?></span>
                         </button>
                     <?php else: ?>
-                        <a href="<?= htmlspecialchars($item['href']) ?>" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" title="<?= htmlspecialchars($item['label']) ?>">
-                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span class="nav-hide-lg"> <?= htmlspecialchars($item['label']) ?></span>
+                        <a href="<?= htmlspecialchars($item['href']) ?>" class="btn btn-primary btn-sm px-3 fw-semibold nav-cta" title="<?= htmlspecialchars(__($item['label'])) ?>">
+                            <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span class="nav-hide-lg"> <?= htmlspecialchars(__($item['label'])) ?></span>
                         </a>
                     <?php endif; ?>
                 <?php endforeach; ?>
@@ -157,7 +157,7 @@ if ($navUser) {
                             <?php foreach ($navGroups['user'] as $item): ?>
                                 <li>
                                     <a class="dropdown-item<?= $navIsActive($item) ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>">
-                                        <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars($item['label']) ?>
+                                        <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars(__($item['label'])) ?>
                                     </a>
                                 </li>
                             <?php endforeach; ?>

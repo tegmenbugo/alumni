@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -72,7 +71,7 @@
                 <div class="flex-grow-1">
                     <h6 class="alert-heading fw-bold mb-1"><?= __('404 Guardian Gerekçesi (Reason):') ?></h6>
                     <p class="mb-1 small text-dark">
-                        <?= !empty($reason) ? htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') : 'Bu adrese ait hiçbir yönlendirme kuralı veya sayfa bulunmamaktadır.' ?>
+                        <?= !empty($reason) ? htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') : __('Bu adrese ait hiçbir yönlendirme kuralı veya sayfa bulunmamaktadır.') ?>
                     </p>
                     <?php if (!empty($path)): ?>
                         <div class="small text-muted mt-2 pt-2 border-top">

@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -174,7 +173,7 @@
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0">🔍</span>
                         <input type="text" name="q" class="form-control border-start-0" 
-                               placeholder="Pozisyon, şirket veya anahtar kelime..." 
+                               placeholder="<?= __('Pozisyon, şirket veya anahtar kelime...') ?>" 
                                value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
                     </div>
                 </div>
@@ -208,12 +207,12 @@
                     'workplace' => $_GET['workplace'] ?? '',
                 ], static fn ($v) => $v !== '');
                 $quickChips = [
-                    ['type', 'Staj', '🎓 Staj'],
-                    ['type', 'Tam Zamanlı', '💼 Tam Zamanlı'],
-                    ['type', 'Yarı Zamanlı', '⏱️ Yarı Zamanlı'],
-                    ['workplace', 'Uzaktan / Remote', '🌍 Uzaktan'],
-                    ['workplace', 'Hibrit', '🔀 Hibrit'],
-                    ['workplace', 'Ofisten', '🏢 Ofisten'],
+                    ['type', 'Staj', __('🎓 Staj')],
+                    ['type', 'Tam Zamanlı', __('💼 Tam Zamanlı')],
+                    ['type', 'Yarı Zamanlı', __('⏱️ Yarı Zamanlı')],
+                    ['workplace', 'Uzaktan / Remote', __('🌍 Uzaktan')],
+                    ['workplace', 'Hibrit', __('🔀 Hibrit')],
+                    ['workplace', 'Ofisten', __('🏢 Ofisten')],
                 ];
                 $chipUrl = static function (array $params): string {
                     return '/jobs' . ($params ? '?' . http_build_query($params) : '');
@@ -234,7 +233,7 @@
                     ?>
                     <a href="<?= htmlspecialchars($chipUrl($chipParams)) ?>"
                        class="quick-chip <?= $isActiveChip ? 'active' : '' ?>"
-                       <?= $isActiveChip ? 'aria-current="true" title="Filtreyi kaldır"' : '' ?>>
+                       <?= $isActiveChip ? 'aria-current="true" title="' . __('Filtreyi kaldır') . '"' : '' ?>>
                         <?= $chipLabel ?><?= $isActiveChip ? ' <span aria-hidden="true">×</span>' : '' ?>
                     </a>
                 <?php endforeach; ?>
@@ -259,7 +258,7 @@
                                     </div>
                                     <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
                                         <span class="badge <?= ui_employment_badge_class($job['employment_type'] ?? 'Tam Zamanlı') ?>">
-                                            <?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?>
+                                            <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?>
                                         </span>
                                         <?php if (ui_is_new($job['created_at'] ?? null)): ?>
                                             <span class="badge bg-warning text-dark"><?= __('✨ Yeni') ?></span>
@@ -273,10 +272,10 @@
                                 </h5>
                                 <p class="text-muted small mb-2">
                                     📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul, Türkiye') ?>
-                                    · <?= ui_workplace_icon($job['workplace_type'] ?? 'Hibrit') ?> <?= htmlspecialchars($job['workplace_type'] ?? 'Hibrit') ?>
+                                    · <?= ui_workplace_icon($job['workplace_type'] ?? 'Hibrit') ?> <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                                 </p>
                                 <p class="text-secondary small mb-3 line-clamp-2">
-                                    <?= htmlspecialchars($job['description'] ?: 'Detaylı ilan açıklaması için tıklayın.') ?>
+                                    <?= htmlspecialchars($job['description'] ?: __('Detaylı ilan açıklaması için tıklayın.')) ?>
                                 </p>
                             </div>
 
@@ -298,7 +297,7 @@
                                                         . ($fxRange['max'] !== null && $fxRange['max'] != $fxRange['min'] ? '–' . \App\Services\ExchangeRateService::format($fxRange['max'], $fxCode) : '');
                                                 }
                                             ?>
-                                            <div class="text-muted" style="font-size: 0.75rem;" title="ECB kurları (<?= htmlspecialchars($job['salary_converted']['rate_date'] ?? '') ?>) · Frankfurter API">
+                                            <div class="text-muted" style="font-size: 0.75rem;" title="<?= htmlspecialchars(__('ECB kurları ({date}) · Frankfurter API', ['date' => $job['salary_converted']['rate_date'] ?? ''])) ?>">
                                                 💱 ≈ <?= htmlspecialchars(implode(' · ', $fxParts)) ?>
                                             </div>
                                         <?php endif; ?>
@@ -368,7 +367,7 @@
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small"><?= __('Yayınlayan Hesap (Oturum)') ?></label>
                             <input type="text" class="form-control bg-light" readonly
-                                   value="<?= $jobsAuthUser ? htmlspecialchars($jobsAuthUser['name'] . ' (' . $jobsAuthUser['role'] . ')') : 'Oturum Açılmamış (Guest)' ?>">
+                                   value="<?= $jobsAuthUser ? htmlspecialchars($jobsAuthUser['name'] . ' (' . $jobsAuthUser['role'] . ')') : __('Oturum Açılmamış (Guest)') ?>">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold small"><?= __('Çalışma Şekli') ?></label>

@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -131,8 +130,8 @@
                                 <?php endif; ?>
                             </div>
                             <div class="text-muted mt-1 d-flex flex-wrap gap-3">
-                                <span><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company'] ?: 'Kurum belirtilmedi') ?></span>
-                                <span><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= htmlspecialchars($user['department'] ?: 'Bölüm belirtilmedi') ?></span>
+                                <span><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($user['company'] ?: __('Kurum belirtilmedi')) ?></span>
+                                <span><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= htmlspecialchars($user['department'] ?: __('Bölüm belirtilmedi')) ?></span>
                                 <?php if (!empty($profile['city'])): ?>
                                     <span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($profile['city']) ?></span>
                                 <?php endif; ?>
@@ -174,7 +173,7 @@
                             <div class="info-box">
                                 <small class="text-muted d-block mb-1"><?= __('E-Posta Adresi') ?></small>
                                 <strong class="text-dark">
-                                    <?= htmlspecialchars($user['email'] ?? 'Kayıtlı e-posta yok') ?>
+                                    <?= htmlspecialchars($user['email'] ?? __('Kayıtlı e-posta yok')) ?>
                                 </strong>
                             </div>
                         </div>
@@ -190,7 +189,7 @@
                             <div class="info-box">
                                 <small class="text-muted d-block mb-1"><?= __('Bölüm / Fakülte') ?></small>
                                 <strong class="text-dark">
-                                    <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
+                                    <?= htmlspecialchars($user['department'] ?? __('Bölüm belirtilmedi')) ?>
                                 </strong>
                             </div>
                         </div>
@@ -214,12 +213,12 @@
                             <div class="d-flex gap-2">
                                 <?php if ($canEdit): ?>
                                     <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-primary fw-semibold">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> <?= $isOwn ? 'Profilimi Düzenle' : 'Düzenle' ?>
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> <?= $isOwn ? __('Profilimi Düzenle') : __('Düzenle') ?>
                                     </a>
                                 <?php endif; ?>
                                 <?php if ($canDelete): ?>
                                     <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
-                                          onsubmit="return confirm(<?= htmlspecialchars(json_encode($user['name'] . ' isimli mezun kaydını silmek istediğinize emin misiniz?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
+                                          onsubmit="return confirm(<?= htmlspecialchars(json_encode(__('{name} isimli mezun kaydını silmek istediğinize emin misiniz?', ['name' => $user['name']]), JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
                                         <button type="submit" class="btn btn-outline-danger">
                                             <i class="bi bi-trash" aria-hidden="true"></i> <?= __('Sil') ?>
 

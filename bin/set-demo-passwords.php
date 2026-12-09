@@ -35,6 +35,9 @@ spl_autoload_register(function ($class) use ($root) {
     }
 });
 
+// __() çeviri yardımcısı (modeller doğrulama mesajlarında kullanır)
+require_once dirname(__DIR__) . '/src/Core/helpers.php';
+
 use App\Core\Env;
 use App\Core\Database;
 use App\Models\User;

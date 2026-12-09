@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -280,7 +279,7 @@
         document.getElementById('loginForm').addEventListener('submit', function() {
             const btn = document.getElementById('loginBtn');
             btn.disabled = true;
-            btn.innerHTML = '⏳ Giriş yapılıyor...';
+            btn.innerHTML = '<?= __js('⏳ Giriş yapılıyor...') ?>';
         });
     </script>
 </body>

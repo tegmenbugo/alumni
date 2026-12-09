@@ -52,10 +52,10 @@ if (!function_exists('ui_initials')) {
     function ui_role_label(?string $role): string
     {
         return match ($role) {
-            'admin'   => '👑 Admin',
-            'faculty' => '🏫 Akademisyen',
-            'student' => '📚 Öğrenci',
-            default   => '🎓 Mezun',
+            'admin'   => __('👑 Admin'),
+            'faculty' => __('🏫 Akademisyen'),
+            'student' => __('📚 Öğrenci'),
+            default   => __('🎓 Mezun'),
         };
     }
 
@@ -63,9 +63,9 @@ if (!function_exists('ui_initials')) {
     function ui_status_badge(?string $status): array
     {
         return match ($status) {
-            'pending'   => ['bg-warning-subtle text-warning-emphasis', '⏳ Onay Bekliyor'],
-            'suspended' => ['bg-danger-subtle text-danger', '⛔ Askıda'],
-            default     => ['bg-success-subtle text-success', '● Aktif'],
+            'pending'   => ['bg-warning-subtle text-warning-emphasis', __('⏳ Onay Bekliyor')],
+            'suspended' => ['bg-danger-subtle text-danger', __('⛔ Askıda')],
+            default     => ['bg-success-subtle text-success', __('● Aktif')],
         };
     }
 
@@ -73,12 +73,12 @@ if (!function_exists('ui_initials')) {
     function ui_application_status(?string $status): array
     {
         return match ($status) {
-            'reviewing' => ['bg-warning-subtle text-warning-emphasis', '🔎 İnceleniyor'],
-            'interview' => ['bg-primary-subtle text-primary', '🗓️ Mülakat Aşamasında'],
-            'accepted'  => ['bg-success-subtle text-success', '🎉 Kabul Edildi'],
-            'rejected'  => ['bg-danger-subtle text-danger', 'Olumsuz Sonuçlandı'],
-            'withdrawn' => ['bg-secondary-subtle text-secondary', '↩️ Geri Çekildi'],
-            default     => ['bg-info-subtle text-info-emphasis', '📨 Başvuru Alındı'],
+            'reviewing' => ['bg-warning-subtle text-warning-emphasis', __('🔎 İnceleniyor')],
+            'interview' => ['bg-primary-subtle text-primary', __('🗓️ Mülakat Aşamasında')],
+            'accepted'  => ['bg-success-subtle text-success', __('🎉 Kabul Edildi')],
+            'rejected'  => ['bg-danger-subtle text-danger', __('Olumsuz Sonuçlandı')],
+            'withdrawn' => ['bg-secondary-subtle text-secondary', __('↩️ Geri Çekildi')],
+            default     => ['bg-info-subtle text-info-emphasis', __('📨 Başvuru Alındı')],
         };
     }
 
@@ -134,7 +134,7 @@ if (!function_exists('ui_initials')) {
         }
         $days = (int)round(($end - $today) / 86400);
         return [
-            'label'  => $days === 0 ? 'Bugün son gün' : "{$days} gün kaldı",
+            'label'  => $days === 0 ? __('Bugün son gün') : __('{days} gün kaldı', ['days' => $days]),
             'urgent' => $days <= 7,
         ];
     }

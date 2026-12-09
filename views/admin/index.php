@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -112,7 +111,7 @@
                     <div class="text-muted small fw-semibold"><?= __('👥 Toplam Kullanıcı') ?></div>
                     <div class="display-6 fw-bold text-primary mt-1"><?= count($users) ?></div>
                     <div class="small text-muted mt-1">
-                        👑 <?= $roleStats['admin'] ?? 0 ?> <?= __('Admin · 🎓') ?> <?= $roleStats['alumnus'] ?? 0 ?> <?= __('Mezun · 📚') ?> <?= $roleStats['student'] ?? 0 ?> <?= __('Öğrenci') ?>
+                        👑 <?= $roleStats['admin'] ?? 0 ?> <?= __('Admin · 🎓') ?> <?= $roleStats['alumnus'] ?? 0 ?> <?= __('Mezun · 📚') ?> <?= $roleStats['student'] ?? 0 ?> <?= \App\Core\Lang::isEnglish() ? 'Students' : 'Öğrenci' ?>
 
                     </div>
                 </div>
@@ -289,7 +288,7 @@
                                         </td>
                                         <td class="small">
                                             <div>📍 <?= htmlspecialchars($j['location'] ?? '—') ?></div>
-                                            <div class="text-muted"><?= htmlspecialchars($j['employment_type'] ?? '—') ?> · <?= htmlspecialchars($j['workplace_type'] ?? '—') ?></div>
+                                            <div class="text-muted"><?= htmlspecialchars(__($j['employment_type'] ?? '—')) ?> · <?= htmlspecialchars(__($j['workplace_type'] ?? '—')) ?></div>
                                         </td>
                                         <td>
                                             <form action="/admin/jobs/<?= (int)$j['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
@@ -452,12 +451,12 @@
                                     <code><?= htmlspecialchars($mailStatus['driver'] ?? 'log-fallback') ?></code>
                                 </li>
                                 <li class="list-group-item px-0 d-flex justify-content-between gap-3">
-                                    <span class="text-muted text-nowrap"><?= str_contains($mailStatus['driver'] ?? '', 'api') ? 'API Uç Noktası:' : (($mailStatus['driver'] ?? '') === 'mailtrap-smtp' ? 'SMTP Host & Port:' : 'Hedef:') ?></span>
+                                    <span class="text-muted text-nowrap"><?= str_contains($mailStatus['driver'] ?? '', 'api') ? __('API Uç Noktası:') : (($mailStatus['driver'] ?? '') === 'mailtrap-smtp' ? __('SMTP Host & Port:') : __('Hedef:')) ?></span>
                                     <code class="text-end text-break"><?= htmlspecialchars($mailStatus['endpoint'] ?? '') ?></code>
                                 </li>
                                 <li class="list-group-item px-0 d-flex justify-content-between gap-3">
                                     <span class="text-muted text-nowrap"><?= __('Kimlik Bilgisi:') ?></span>
-                                    <code class="text-end text-break"><?= htmlspecialchars($mailStatus['credential'] ?? 'Tanımsız (.env)') ?></code>
+                                    <code class="text-end text-break"><?= htmlspecialchars($mailStatus['credential'] ?? __('Tanımsız (.env)')) ?></code>
                                 </li>
                                 <li class="list-group-item px-0 d-flex justify-content-between">
                                     <span class="text-muted"><?= __('Gönderici (From):') ?></span>

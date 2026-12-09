@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -82,7 +81,7 @@
                                             <?= htmlspecialchars($job['title']) ?>
                                         </a>
                                     </h5>
-                                    <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?></span>
+                                    <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                 </div>
                                 <div class="small text-muted">
                                     🏢 <?= htmlspecialchars($job['company_name']) ?> · 📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul') ?> ·

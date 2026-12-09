@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -50,7 +49,7 @@
                     <div class="display-6 mb-3">⌛</div>
                     <h2 class="h4 fw-bold mb-2"><?= __('Bağlantı geçersiz veya süresi dolmuş') ?></h2>
                     <p class="text-muted small mb-4">
-                        <?= htmlspecialchars($message ?? 'Şifre sıfırlama bağlantıları 60 dakika geçerlidir ve yalnızca bir kez kullanılabilir.') ?>
+                        <?= htmlspecialchars($message ?? __('Şifre sıfırlama bağlantıları 60 dakika geçerlidir ve yalnızca bir kez kullanılabilir.')) ?>
                     </p>
                     <a href="/forgot-password" class="btn btn-primary fw-bold px-4"><?= __('📨 Yeni Bağlantı Talep Et') ?></a>
                     <div class="mt-3">
@@ -110,7 +109,7 @@
             resetForm.addEventListener('submit', function () {
                 const btn = document.getElementById('resetBtn');
                 btn.disabled = true;
-                btn.innerHTML = '⏳ Güncelleniyor...';
+                btn.innerHTML = '<?= __js('⏳ Güncelleniyor...') ?>';
             });
         }
     </script>

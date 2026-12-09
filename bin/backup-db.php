@@ -26,6 +26,9 @@ spl_autoload_register(function ($class) use ($root) {
     }
 });
 
+// __() çeviri yardımcısı (modeller doğrulama mesajlarında kullanır)
+require_once dirname(__DIR__) . '/src/Core/helpers.php';
+
 App\Core\Env::load();
 
 $result = App\Services\BackupService::create($argv[1] ?? 'manual');

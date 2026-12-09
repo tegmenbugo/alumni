@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -45,7 +44,7 @@
     <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
         $navbarId = 'userEditNav';
-        $extraActions = '<a href="/users/' . (int)$user['id'] . '" class="btn btn-outline-secondary btn-sm">← Profile Dön</a>';
+        $extraActions = '<a href="/users/' . (int)$user['id'] . '" class="btn btn-outline-secondary btn-sm">' . __('← Profile Dön') . '</a>';
         include __DIR__ . '/../partials/navbar.php';
     ?>
     <div class="mb-4"></div>
@@ -61,7 +60,7 @@
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Profil Düzenleme') ?>
 
                             </span>
-                            <h2 class="h4 fw-bold mb-0 text-dark"><?= $isOwnProfile ? 'Profilimi Düzenle' : 'Mezun Kaydını Güncelle' ?></h2>
+                            <h2 class="h4 fw-bold mb-0 text-dark"><?= $isOwnProfile ? __('Profilimi Düzenle') : __('Mezun Kaydını Güncelle') ?></h2>
                             <small class="text-muted"><?= __('Kayıt No: #') ?><?= htmlspecialchars((string)$user['id']) ?></small>
                         </div>
                         <a href="/users/<?= $user['id'] ?>" class="btn btn-sm btn-outline-primary"><?= __('Profil Detayı') ?></a>
@@ -164,7 +163,7 @@
                                 <small class="text-danger-emphasis"><?= __('Bu mezun kaydını ve profilini sistemden kalıcı olarak siler.') ?></small>
                             </div>
                             <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
-                                  onsubmit="return confirm(<?= htmlspecialchars(json_encode($user['name'] . ' kaydını silmek istediğinize emin misiniz?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
+                                  onsubmit="return confirm(<?= htmlspecialchars(json_encode(__('{name} kaydını silmek istediğinize emin misiniz?', ['name' => $user['name']]), JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
                                 <button type="submit" class="btn btn-danger btn-sm">
                                     <i class="bi bi-trash" aria-hidden="true"></i> <?= __('Mezunu Sil') ?>
 

@@ -92,14 +92,14 @@ class DashboardController
         $app = JobApplication::find($appId);
         if (!$app) {
             http_response_code(404);
-            echo "404 - Başvuru bulunamadı (ID: {$appId})";
+            echo __('404 - Başvuru bulunamadı (ID: {appId})', ['appId' => $appId]);
             exit;
         }
 
         // Sahiplik Kontrolü: Başkasına ait başvuruyu geri çekemez!
         if ((int)$app['applicant_user_id'] !== $userId) {
             AuthMiddleware::denyForbidden(
-                '🚫 Sahiplik Kuralı: Yalnızca kendi yaptığınız başvuruları geri çekebilirsiniz.',
+                __('🚫 Sahiplik Kuralı: Yalnızca kendi yaptığınız başvuruları geri çekebilirsiniz.'),
                 ['owner (applicant)'],
                 false,
                 'Yetkisiz Başvuru İşlemi (403 Forbidden)'
@@ -111,7 +111,7 @@ class DashboardController
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
         }
-        $_SESSION['user_flash_success'] = "✅ #{$appId} numaralı başvurunuz geri çekildi (withdrawn).";
+        $_SESSION['user_flash_success'] = __('✅ #{appId} numaralı başvurunuz geri çekildi (withdrawn).', ['appId' => $appId]);
         header('Location: /my-applications');
         exit;
     }
@@ -155,7 +155,7 @@ class DashboardController
         $job = JobPosting::find($jId);
         if (!$job) {
             http_response_code(404);
-            echo "404 - İş ilanı bulunamadı (ID: {$jId})";
+            echo __('404 - İş ilanı bulunamadı (ID: {jId})', ['jId' => $jId]);
             exit;
         }
 
@@ -169,10 +169,10 @@ class DashboardController
         }
 
         if (!in_array($status, $allowed, true)) {
-            $_SESSION['user_flash_error'] = '⚠️ Geçersiz ilan durumu seçildi.';
+            $_SESSION['user_flash_error'] = __('⚠️ Geçersiz ilan durumu seçildi.');
         } else {
             JobPosting::update($jId, ['status' => $status]);
-            $_SESSION['user_flash_success'] = "✅ '{$job['title']}' ilanı '{$status}' durumuna güncellendi.";
+            $_SESSION['user_flash_success'] = __('✅ \'{title}\' ilanı \'{status}\' durumuna güncellendi.', ['title' => $job['title'], 'status' => $status]);
         }
 
         header('Location: /my-jobs');
@@ -190,7 +190,7 @@ class DashboardController
         $job = JobPosting::find($jId);
         if (!$job) {
             http_response_code(404);
-            echo "404 - İş ilanı bulunamadı (ID: {$jId})";
+            echo __('404 - İş ilanı bulunamadı (ID: {jId})', ['jId' => $jId]);
             exit;
         }
 
@@ -199,7 +199,7 @@ class DashboardController
         $app = JobApplication::find($aId);
         if (!$app || (int)$app['job_posting_id'] !== $jId) {
             http_response_code(404);
-            echo "404 - Bu ilana ait başvuru bulunamadı.";
+            echo __('404 - Bu ilana ait başvuru bulunamadı.');
             exit;
         }
 
@@ -211,10 +211,10 @@ class DashboardController
         }
 
         if (!in_array($status, $allowed, true)) {
-            $_SESSION['user_flash_error'] = '⚠️ Geçersiz değerlendirme durumu.';
+            $_SESSION['user_flash_error'] = __('⚠️ Geçersiz değerlendirme durumu.');
         } else {
             JobApplication::updateStatus($aId, $status);
-            $_SESSION['user_flash_success'] = "✅ Aday '{$app['applicant_name']}' başvurusu '{$status}' aşamasına alındı.";
+            $_SESSION['user_flash_success'] = __('✅ Aday \'{applicant_name}\' başvurusu \'{status}\' aşamasına alındı.', ['applicant_name' => $app['applicant_name'], 'status' => $status]);
         }
 
         header('Location: /my-jobs');

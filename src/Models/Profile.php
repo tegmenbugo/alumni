@@ -64,7 +64,7 @@ class Profile
         if (array_key_exists('bio', $data)) {
             $bio = trim((string)$data['bio']);
             if (mb_strlen($bio) > self::BIO_MAX) {
-                $errors['bio'] = 'Biyografi en fazla ' . self::BIO_MAX . ' karakter olabilir.';
+                $errors['bio'] = __('Biyografi en fazla {max} karakter olabilir.', ['max' => self::BIO_MAX]);
             }
             $clean['bio'] = $bio !== '' ? $bio : null;
         }
@@ -72,7 +72,7 @@ class Profile
         if (array_key_exists('city', $data)) {
             $city = trim((string)$data['city']);
             if (mb_strlen($city) > self::CITY_MAX) {
-                $errors['city'] = 'Şehir en fazla ' . self::CITY_MAX . ' karakter olabilir.';
+                $errors['city'] = __('Şehir en fazla {max} karakter olabilir.', ['max' => self::CITY_MAX]);
             }
             $clean['city'] = $city !== '' ? $city : null;
         }
@@ -93,7 +93,7 @@ class Profile
             $urlHost = strtolower((string)parse_url($url, PHP_URL_HOST));
             $hostOk = $urlHost === $host || str_ends_with($urlHost, '.' . $host);
             if (!filter_var($url, FILTER_VALIDATE_URL) || !$hostOk || mb_strlen($url) > 255) {
-                $errors[$field] = "{$label} adresi geçerli bir {$host} bağlantısı olmalıdır (örn: {$example}).";
+                $errors[$field] = __('{label} adresi geçerli bir {host} bağlantısı olmalıdır (örn: {example}).', ['label' => $label, 'host' => $host, 'example' => $example]);
             }
             $clean[$field] = $url;
         }

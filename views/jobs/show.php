@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -49,21 +48,21 @@
         $canManage      = $canManage ?? false;
         $applicationCount = $applicationCount ?? count($applications ?? []);
         $statusLabel = match ($job['status'] ?? 'active') {
-            'active' => ['bg-success', '● Başvuruya Açık'],
-            'closed' => ['bg-secondary', '● Başvurulara Kapandı'],
-            default  => ['bg-warning text-dark', '● Taslak'],
+            'active' => ['bg-success', __('● Başvuruya Açık')],
+            'closed' => ['bg-secondary', __('● Başvurulara Kapandı')],
+            default  => ['bg-warning text-dark', __('● Taslak')],
         };
         $mobileCta = match (true) {
-            $hasLiveApplication => '📨 Başvuru Durumum',
-            $canManage          => '📥 Başvuruları Gör',
-            default             => '🚀 Başvuruya Git',
+            $hasLiveApplication => __('📨 Başvuru Durumum'),
+            $canManage          => __('📥 Başvuruları Gör'),
+            default             => __('🚀 Başvuruya Git'),
         };
     ?>
 
     <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
         $navbarId = 'jobShowNav';
-        $extraActions = '<a href="/jobs" class="btn btn-outline-secondary btn-sm">← Tüm İlanlar</a>';
+        $extraActions = '<a href="/jobs" class="btn btn-outline-secondary btn-sm">' . __('← Tüm İlanlar') . '</a>';
         include __DIR__ . '/../partials/navbar.php';
     ?>
 
@@ -83,8 +82,8 @@
                     <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars($job['title']) ?></h1>
                     <p class="mb-0 opacity-75 small">
                         📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul') ?> · 
-                        💼 <?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?> · 
-                        🏢 <?= htmlspecialchars($job['workplace_type'] ?? 'Hibrit') ?>
+                        💼 <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?> · 
+                        🏢 <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                     </p>
                     <!-- Feedback 3d: Mobilde başvuru kartı sayfanın en altına düştüğü için kısayol -->
                     <a href="<?= $canManage ? '#applications-card' : '#apply-card' ?>" class="btn btn-light fw-semibold mt-3 w-100 d-lg-none">
@@ -109,7 +108,7 @@
             <div class="col-lg-7">
                 <div class="card card-custom p-4 mb-4">
                     <h5 class="fw-bold mb-3 text-secondary"><?= __('📋 Pozisyon Tanımı ve Sorumluluklar') ?></h5>
-                    <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim($job['description'] ?? '') ?: 'Detaylı bir iş tanımı girilmedi.') ?></p>
+                    <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim($job['description'] ?? '') ?: __('Detaylı bir iş tanımı girilmedi.')) ?></p>
 
                     <?php if (!empty($job['requirements'])): ?>
                         <h5 class="fw-bold mb-3 text-secondary"><?= __('🎯 Aranan Nitelikler & Yetkinlikler') ?></h5>
@@ -141,7 +140,7 @@
                                     <div class="text-muted mt-1" style="font-size: 0.72rem;">
                                         <?= __('ECB referans kurları') ?><?= !empty($fx['rate_date']) ? ' · ' . htmlspecialchars(date('d.m.Y', strtotime($fx['rate_date']))) : '' ?>
                                         · <a href="https://frankfurter.dev" target="_blank" rel="noopener" class="text-muted"><?= __('Frankfurter API') ?></a>
-                                        <?= $fx['source'] === 'stale-cache' ? ' · ⚠️ servis geçici olarak erişilemiyor, son bilinen kur' : '' ?>
+                                        <?= $fx['source'] === 'stale-cache' ? __(' · ⚠️ servis geçici olarak erişilemiyor, son bilinen kur') : '' ?>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -221,7 +220,7 @@
                         <?php [$myBadge, $myLabel] = ui_application_status($myApplication['status'] ?? 'applied'); ?>
                         <h5 class="fw-bold mb-2"><?= __('✅ Bu ilana başvurdunuz') ?></h5>
                         <p class="text-muted small mb-3">
-                            <?= date('d.m.Y H:i', strtotime($myApplication['applied_at'] ?? 'now')) ?> <?= __('tarihinde başvurdunuz.') ?>
+                            <?= __('{date} tarihinde başvurdunuz.', ['date' => date('d.m.Y H:i', strtotime($myApplication['applied_at'] ?? 'now'))]) ?>
 
                         </p>
                         <div class="d-flex align-items-center justify-content-between p-3 bg-light border rounded-3 mb-3">
@@ -265,7 +264,7 @@
                     <?php else: ?>
                         <h5 class="fw-bold mb-2"><?= __('🚀 Hemen Başvuru Yap') ?></h5>
                         <p class="text-muted small mb-3">
-                            <?= $myApplication ? 'Daha önce geri çektiğiniz başvurunuzu yeniden gönderebilirsiniz.' : 'Mezun profilinizle bu ilana başvurun.' ?>
+                            <?= $myApplication ? __('Daha önce geri çektiğiniz başvurunuzu yeniden gönderebilirsiniz.') : __('Mezun profilinizle bu ilana başvurun.') ?>
                         </p>
                         <form action="/jobs/<?= (int)$job['id'] ?>/apply" method="POST" class="d-flex flex-column gap-3" data-single-submit><?= \App\Core\Security::csrfField() ?>
                             <div>

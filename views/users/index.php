@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -135,15 +134,15 @@
                 <div class="col-lg-4">
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
-                        <input type="search" name="q" class="form-control border-start-0" aria-label="Mezun ara"
-                               placeholder="İsim, şirket, bölüm veya yıl ara..."
+                        <input type="search" name="q" class="form-control border-start-0" aria-label="<?= __('Mezun ara') ?>"
+                               placeholder="<?= __('İsim, şirket, bölüm veya yıl ara...') ?>"
                                value="<?= htmlspecialchars($filters['q']) ?>">
                     </div>
                 </div>
                 <div class="col-6 col-lg-2">
                     <select name="role" class="form-select" aria-label="<?= __('Rol') ?>" data-autosubmit>
                         <option value=""><?= __('Tüm Roller') ?></option>
-                        <?php foreach (['alumnus' => 'Mezunlar', 'student' => 'Öğrenciler', 'faculty' => 'Akademisyenler'] as $rv => $rl): ?>
+                        <?php foreach (['alumnus' => __('Mezunlar'), 'student' => __('Öğrenciler'), 'faculty' => __('Akademisyenler')] as $rv => $rl): ?>
                             <option value="<?= $rv ?>" <?= $filters['role'] === $rv ? 'selected' : '' ?>><?= $rl ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -220,7 +219,7 @@
                                                     <?= htmlspecialchars($user['name']) ?>
                                                 </a>
                                                 <div class="small text-muted">
-                                                    <?= \App\Middlewares\AuthMiddleware::isAuthenticated() ? htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') : '🔒 E-posta yalnızca üyelere görünür' ?>
+                                                    <?= \App\Middlewares\AuthMiddleware::isAuthenticated() ? htmlspecialchars($user['email'] ?? 'E-posta eklenmedi') : __('🔒 E-posta yalnızca üyelere görünür') ?>
                                                 </div>
                                                 <?php if (\App\Middlewares\AuthMiddleware::isAuthenticated() && (!empty($user['city']) || !empty($user['linkedin_url']) || !empty($user['github_url']))): ?>
                                                     <div class="small text-muted d-flex align-items-center gap-2 mt-1">
@@ -234,7 +233,7 @@
                                     </td>
                                     <td data-label="Bölüm">
                                         <span class="small fw-semibold text-secondary">
-                                            <?= htmlspecialchars($user['department'] ?? 'Bölüm belirtilmedi') ?>
+                                            <?= htmlspecialchars($user['department'] ?? __('Bölüm belirtilmedi')) ?>
                                         </span>
                                     </td>
                                     <td data-label="Şirket / Kurum">

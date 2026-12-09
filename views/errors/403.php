@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -78,7 +77,7 @@
                 <div>
                     <div class="fw-bold"><?= __('Bu İşlem İçin Yetkiniz Bulunmamaktadır') ?></div>
                     <div class="small opacity-90 mt-1">
-                        <?= htmlspecialchars($reason ?? 'Bu kaynağa veya özelliğe erişim izniniz bulunmuyor.') ?>
+                        <?= htmlspecialchars($reason ?? __('Bu kaynağa veya özelliğe erişim izniniz bulunmuyor.')) ?>
                     </div>
                 </div>
             </div>

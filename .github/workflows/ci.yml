@@ -1,7 +1,7 @@
 # Alumni Tracking System - Sürekli Entegrasyon (CI) · Hafta 13 (Deployment & CI/CD)
 #
 # Her push ve pull request'te:
-#   1. lint : Tüm PHP dosyalarında sözdizimi kontrolü (php -l)
+#   1. lint : Tüm PHP dosyalarında sözdizimi kontrolü (php -l) ve eksik İngilizce çeviri denetimi
 #   2. e2e  : Docker imajını canlıyla aynı ayarlarla (APP_ENV=production, boş veritabanı) başlatıp
 #             uçtan uca testleri koşar: güvenlik, iş kuralları/kullanıcı deneyimi, navbar, healthcheck ve yedekler.
 #
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   lint:
-    name: PHP sözdizimi (php -l)
+    name: PHP sözdizimi ve çeviri denetimi
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,6 +33,8 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/app -w /app php:8.3-cli sh -c \
             'find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l > /tmp/lint.txt 2>&1; status=$?; grep -v "^No syntax errors" /tmp/lint.txt; exit $status'
+      - name: Eksik çeviri denetimi (lang/en.php)
+        run: docker run --rm -v "$PWD":/app -w /app php:8.3-cli php tests/i18n/check.php
 
   e2e:
     name: Uçtan uca testler (Docker, production modu)

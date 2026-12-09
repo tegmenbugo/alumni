@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -46,11 +45,11 @@
     <?php
         $role = $user['role'] ?? 'alumnus';
         $roleTitle = match ($role) {
-            'admin'   => '👑 Sistem Yöneticisi Çalışma Alanı',
-            'faculty' => '🏫 Akademisyen Kariyer & İlan Alanı',
-            'alumnus' => '🎓 Mezun Kariyer & Ağ Alanı',
-            'student' => '📚 Öğrenci Staj & Kariyer Alanı',
-            default   => '👤 Kullanıcı Paneli',
+            'admin'   => __('👑 Sistem Yöneticisi Çalışma Alanı'),
+            'faculty' => __('🏫 Akademisyen Kariyer & İlan Alanı'),
+            'alumnus' => __('🎓 Mezun Kariyer & Ağ Alanı'),
+            'student' => __('📚 Öğrenci Staj & Kariyer Alanı'),
+            default   => __('👤 Kullanıcı Paneli'),
         };
     ?>
 
@@ -154,7 +153,7 @@
                                     <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                                         <div>
                                             <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                                <?= htmlspecialchars($app['job_title'] ?? ('İlan #' . $app['job_posting_id'])) ?>
+                                                <?= htmlspecialchars($app['job_title'] ?? (__('İlan #') . $app['job_posting_id'])) ?>
                                             </a>
                                             <div class="small text-muted">🏢 <?= htmlspecialchars($app['job_company'] ?? '') ?></div>
                                         </div>
@@ -210,7 +209,7 @@
                                         <a href="/jobs/<?= (int)$oj['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                             <?= htmlspecialchars($oj['title']) ?>
                                         </a>
-                                        <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars($oj['employment_type'] ?? 'Tam Zamanlı') ?></span>
+                                        <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($oj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                     </div>
                                     <div class="small text-muted mt-1">
                                         🏢 <?= htmlspecialchars($oj['company_name']) ?> · 📍 <?= htmlspecialchars($oj['location'] ?? 'İstanbul') ?>

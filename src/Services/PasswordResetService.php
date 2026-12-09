@@ -45,12 +45,12 @@ class PasswordResetService
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return [
                 'ok'      => false,
-                'message' => 'Lütfen geçerli bir e-posta adresi giriniz.',
-                'errors'  => ['email' => 'Geçerli bir e-posta adresi giriniz (örn: ad.soyad@alumni.iu.edu.tr).'],
+                'message' => __('Lütfen geçerli bir e-posta adresi giriniz.'),
+                'errors'  => ['email' => __('Geçerli bir e-posta adresi giriniz (örn: ad.soyad@alumni.iu.edu.tr).')],
             ];
         }
 
-        $generic = ['ok' => true, 'message' => self::GENERIC_REQUEST_MESSAGE, 'sent' => false];
+        $generic = ['ok' => true, 'message' => __(self::GENERIC_REQUEST_MESSAGE), 'sent' => false];
 
         $user = User::findByEmail($email);
         if (!$user || ($user['status'] ?? 'active') === 'suspended') {
@@ -91,7 +91,7 @@ class PasswordResetService
             return [
                 'ok'      => false,
                 'status'  => 400,
-                'message' => 'Şifre sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış. Lütfen yeni bir bağlantı talep ediniz.',
+                'message' => __('Şifre sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış. Lütfen yeni bir bağlantı talep ediniz.'),
             ];
         }
 
@@ -99,7 +99,7 @@ class PasswordResetService
             return [
                 'ok'      => false,
                 'status'  => 403,
-                'message' => 'Hesabınız askıya alınmıştır (suspended). Parola değiştirilemez.',
+                'message' => __('Hesabınız askıya alınmıştır (suspended). Parola değiştirilemez.'),
             ];
         }
 
@@ -109,13 +109,13 @@ class PasswordResetService
             $errors['password'] = $passwordError;
         }
         if ($password !== $passwordConfirm) {
-            $errors['password_confirm'] = 'Girilen parolalar birbiriyle eşleşmiyor.';
+            $errors['password_confirm'] = __('Girilen parolalar birbiriyle eşleşmiyor.');
         }
         if (!empty($errors)) {
             return [
                 'ok'      => false,
                 'status'  => 422,
-                'message' => 'Yeni parola güvenlik kurallarına uymuyor.',
+                'message' => __('Yeni parola güvenlik kurallarına uymuyor.'),
                 'errors'  => $errors,
             ];
         }
@@ -127,7 +127,7 @@ class PasswordResetService
         return [
             'ok'      => true,
             'status'  => 200,
-            'message' => 'Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.',
+            'message' => __('Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.'),
         ];
     }
 

@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -253,7 +252,7 @@
                                 </label>
                                 <input type="text" id="regName" name="name"
                                        class="form-control <?= !empty($errors['name']) ? 'is-invalid' : '' ?>"
-                                       placeholder="Örn: Zeynep Demir"
+                                       placeholder="<?= __('Örn: Zeynep Demir') ?>"
                                        value="<?= htmlspecialchars($old['name'] ?? '') ?>" required>
                                 <?php if (!empty($errors['name'])): ?>
                                     <div class="invalid-feedback"><?= htmlspecialchars($errors['name']) ?></div>
@@ -316,7 +315,7 @@
                                 </label>
                                 <input type="text" id="regCompany" name="company"
                                        class="form-control <?= !empty($errors['company']) ? 'is-invalid' : '' ?>"
-                                       placeholder="Örn: Trendyol, Getir, QNB Finansbank..."
+                                       placeholder="<?= __('Örn: Trendyol, Getir, QNB Finansbank...') ?>"
                                        value="<?= htmlspecialchars($old['company'] ?? '') ?>">
                                 <?php if (!empty($errors['company'])): ?>
                                     <div class="invalid-feedback"><?= htmlspecialchars($errors['company']) ?></div>
@@ -405,8 +404,8 @@
             const label = document.getElementById('gradYearLabel');
             if (!label) return;
             label.innerHTML = isStudent
-                ? 'Beklenen Mezuniyet Yılı <span class="text-muted fw-normal">(Opsiyonel)</span>'
-                : 'Mezuniyet Yılı <span class="text-danger">*</span>';
+                ? '<?= __js('Beklenen Mezuniyet Yılı <span class="text-muted fw-normal">(Opsiyonel)</span>') ?>'
+                : '<?= __js('Mezuniyet Yılı <span class="text-danger">*</span>') ?>';
         }
         toggleGradLabel();
     </script>

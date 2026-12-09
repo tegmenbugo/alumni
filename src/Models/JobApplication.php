@@ -226,14 +226,14 @@ class JobApplication
     public static function validate(array $data): array
     {
         $errors = [];
-        foreach (['resume_url' => 'CV linki', 'portfolio_url' => 'Portfolyo linki'] as $field => $label) {
+        foreach (['resume_url' => __('CV linki'), 'portfolio_url' => __('Portfolyo linki')] as $field => $label) {
             $url = trim((string)($data[$field] ?? ''));
             if ($url !== '' && (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url))) {
-                $errors[$field] = "{$label} geçerli bir web adresi olmalıdır (https://...).";
+                $errors[$field] = __('{label} geçerli bir web adresi olmalıdır (https://...).', ['label' => $label]);
             }
         }
         if (mb_strlen((string)($data['cover_letter'] ?? '')) > 2000) {
-            $errors['cover_letter'] = 'Ön yazı en fazla 2000 karakter olabilir.';
+            $errors['cover_letter'] = __('Ön yazı en fazla 2000 karakter olabilir.');
         }
         return $errors;
     }

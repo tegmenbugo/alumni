@@ -33,6 +33,9 @@ spl_autoload_register(function ($class) {
     }
 });
 
+// __() çeviri yardımcısı (modeller doğrulama mesajlarında kullanır)
+require_once __DIR__ . '/src/Core/helpers.php';
+
 use App\Core\Env;
 use App\Core\Database;
 use Database\Seeders\DatabaseSeeder;

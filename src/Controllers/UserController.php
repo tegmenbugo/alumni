@@ -129,7 +129,7 @@ class UserController
                 'department'     => $dept,
                 'company'        => $company,
             ]);
-            $message = "✅ '{$name}' isimli mezun başarıyla eklendi! (POST /users → UserController::store)";
+            $message = __('✅ \'{name}\' isimli mezun başarıyla eklendi! (POST /users → UserController::store)', ['name' => $name]);
         }
 
         // View Layer: redirect yerine güncel listeyi HTML olarak render et
@@ -191,7 +191,7 @@ class UserController
         }
 
         // Post/Redirect/Get
-        $_SESSION['profile_flash'] = 'Profil bilgileri güncellendi.';
+        $_SESSION['profile_flash'] = __('Profil bilgileri güncellendi.');
         header('Location: /users/' . $userId);
         exit;
     }
@@ -204,7 +204,7 @@ class UserController
         http_response_code(404);
         View::render('errors/404', [
             'path'   => '/users/' . $id,
-            'reason' => 'Aradığınız mezun profili bulunamadı veya kaldırılmış olabilir.',
+            'reason' => __('Aradığınız mezun profili bulunamadı veya kaldırılmış olabilir.'),
         ]);
         exit;
     }
@@ -222,7 +222,7 @@ class UserController
 
         $userId = (int)$id;
         if ($userId === (int)$admin['id']) {
-            AuthMiddleware::denyForbidden('Kendi admin hesabınızı silemezsiniz.', ['admin'], false, 'İşlem Engellendi (403)');
+            AuthMiddleware::denyForbidden(__('Kendi admin hesabınızı silemezsiniz.'), ['admin'], false, 'İşlem Engellendi (403)');
         }
         $user   = User::find($userId);
         $name   = $user ? $user['name'] : "ID #{$userId}";

@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -238,7 +237,7 @@
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-info mb-1">%100</div>
+                    <div class="h2 fw-bold text-info mb-1"><?= \App\Core\Lang::isEnglish() ? '100%' : '%100' ?></div>
                     <div class="text-muted small fw-semibold"><?= __('Docker & SQLite Kalıcı') ?></div>
                 </div>
             </div>
@@ -269,8 +268,8 @@
                             </div>
                         </div>
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            <span class="badge <?= ui_employment_badge_class($lj['employment_type'] ?? null) ?>"><?= htmlspecialchars($lj['employment_type'] ?? 'Tam Zamanlı') ?></span>
-                            <span class="badge bg-light text-secondary border"><?= ui_workplace_icon($lj['workplace_type'] ?? null) ?> <?= htmlspecialchars($lj['workplace_type'] ?? 'Hibrit') ?></span>
+                            <span class="badge <?= ui_employment_badge_class($lj['employment_type'] ?? null) ?>"><?= htmlspecialchars(__($lj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
+                            <span class="badge bg-light text-secondary border"><?= ui_workplace_icon($lj['workplace_type'] ?? null) ?> <?= htmlspecialchars(__($lj['workplace_type'] ?? 'Hibrit')) ?></span>
                             <?php if (ui_is_new($lj['created_at'] ?? null)): ?>
                                 <span class="badge bg-danger-subtle text-danger"><?= __('Yeni') ?></span>
                             <?php endif; ?>

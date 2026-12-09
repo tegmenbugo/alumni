@@ -39,12 +39,12 @@
     <div class="swagger-custom-header">
         <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 1.4rem;">🎓</span>
-            <strong>Alumni Tracking System — OpenAPI 3.0 Canlı Dokümantasyon</strong>
+            <strong><?= __('Alumni Tracking System — OpenAPI 3.0 Canlı Dokümantasyon') ?></strong>
         </div>
         <div style="display: flex; gap: 8px;">
-            <a href="/">← Ana Sayfa</a>
-            <a href="/jobs">💼 İlanlar</a>
-            <a href="/users">👥 Mezunlar</a>
+            <a href="/"><?= __('← Ana Sayfa') ?></a>
+            <a href="/jobs"><?= __('💼 İlanlar') ?></a>
+            <a href="/users"><?= __('👥 Mezunlar') ?></a>
             <a href="/api/health" target="_blank">Health Check ↗</a>
         </div>
     </div>

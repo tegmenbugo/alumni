@@ -178,6 +178,6 @@ class LoginAttempt
     public static function humanWait(int $seconds): string
     {
         $minutes = max(1, (int)ceil($seconds / 60));
-        return $minutes . ' dakika';
+        return __('{n} dakika', ['n' => $minutes]);
     }
 }

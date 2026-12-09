@@ -60,7 +60,7 @@ class AuthController
                 'errors'         => $errors,
                 'old'            => $input,
                 'registeredUser' => null,
-                'message'        => '⚠️ Kayıt tamamlanamadı. Lütfen formdaki hatalı alanları kontrol ediniz.',
+                'message'        => __('⚠️ Kayıt tamamlanamadı. Lütfen formdaki hatalı alanları kontrol ediniz.'),
             ]);
             return;
         }
@@ -84,7 +84,7 @@ class AuthController
             'errors'         => [],
             'old'            => [],
             'registeredUser' => $newUser,
-            'message'        => "🎉 Hoş geldiniz {$newUser['name']}! Hesabınız '{$newUser['role']}' rolüyle başarıyla oluşturuldu.",
+            'message'        => __('🎉 Hoş geldiniz {name}! Hesabınız \'{role}\' rolüyle başarıyla oluşturuldu.', ['name' => $newUser['name'], 'role' => $newUser['role']]),
         ]);
     }
 
@@ -149,9 +149,9 @@ class AuthController
 
         $success = null;
         if (!empty($_GET['logout'])) {
-            $success = 'Oturumunuz başarıyla kapatıldı. Tekrar giriş yapabilirsiniz.';
+            $success = __('Oturumunuz başarıyla kapatıldı. Tekrar giriş yapabilirsiniz.');
         } elseif (!empty($_GET['reset'])) {
-            $success = 'Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.';
+            $success = __('Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.');
         }
 
         View::render('auth/login', [
@@ -185,7 +185,7 @@ class AuthController
         if ($email === '' || $password === '') {
             http_response_code(422);
             View::render('auth/login', [
-                'error'   => 'E-posta ve parola alanları zorunludur.',
+                'error'   => __('E-posta ve parola alanları zorunludur.'),
                 'success' => null,
                 'old'     => ['email' => $email],
             ]);
@@ -199,7 +199,7 @@ class AuthController
             http_response_code(429);
             header('Retry-After: ' . $wait);
             View::render('auth/login', [
-                'error'   => '🔒 Çok fazla hatalı giriş denemesi yapıldı. Güvenliğiniz için giriş ' . LoginAttempt::humanWait($wait) . ' boyunca kilitlendi. Parolanızı hatırlamıyorsanız "Şifremi unuttum" bağlantısını kullanabilirsiniz.',
+                'error'   => __('🔒 Çok fazla hatalı giriş denemesi yapıldı. Güvenliğiniz için giriş {wait} boyunca kilitlendi. Parolanızı hatırlamıyorsanız "Şifremi unuttum" bağlantısını kullanabilirsiniz.', ['wait' => LoginAttempt::humanWait($wait)]),
                 'success' => null,
                 'old'     => ['email' => $email],
             ]);
@@ -213,7 +213,7 @@ class AuthController
             LoginAttempt::recordFailure($email, $clientIp);
             http_response_code(401);
             View::render('auth/login', [
-                'error'   => 'Geçersiz e-posta adresi veya parola. Lütfen bilgilerinizi kontrol ediniz.',
+                'error'   => __('Geçersiz e-posta adresi veya parola. Lütfen bilgilerinizi kontrol ediniz.'),
                 'success' => null,
                 'old'     => ['email' => $email],
             ]);
@@ -225,7 +225,7 @@ class AuthController
         if ($status === 'suspended') {
             http_response_code(403);
             View::render('auth/login', [
-                'error'   => '🚫 Hesabınız yönetici tarafından askıya alınmıştır (suspended). Destek için sistem yöneticisiyle iletişime geçiniz.',
+                'error'   => __('🚫 Hesabınız yönetici tarafından askıya alınmıştır (suspended). Destek için sistem yöneticisiyle iletişime geçiniz.'),
                 'success' => null,
                 'old'     => ['email' => $email],
             ]);
@@ -235,7 +235,7 @@ class AuthController
         if ($status === 'pending') {
             http_response_code(403);
             View::render('auth/login', [
-                'error'   => '⏳ Hesabınız henüz onaylanmamıştır (pending). Lütfen e-posta doğrulamasını tamamlayınız veya yönetici onayını bekleyiniz.',
+                'error'   => __('⏳ Hesabınız henüz onaylanmamıştır (pending). Lütfen e-posta doğrulamasını tamamlayınız veya yönetici onayını bekleyiniz.'),
                 'success' => null,
                 'old'     => ['email' => $email],
             ]);

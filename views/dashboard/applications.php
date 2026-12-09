@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -97,7 +96,7 @@
                             <tr>
                                 <td class="ps-4">
                                     <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                        <?= htmlspecialchars($app['job_title'] ?? ('İlan #' . $app['job_posting_id'])) ?>
+                                        <?= htmlspecialchars($app['job_title'] ?? (__('İlan #') . $app['job_posting_id'])) ?>
                                     </a>
                                     <div class="small text-muted">🏢 <?= htmlspecialchars($app['job_company'] ?? '—') ?></div>
                                     <?php if (!empty($app['cover_letter'])): ?>
@@ -106,7 +105,7 @@
                                 </td>
                                 <td class="small">
                                     <div>📍 <?= htmlspecialchars($app['job_location'] ?? '—') ?></div>
-                                    <div class="text-muted"><?= htmlspecialchars($app['job_type'] ?? '—') ?></div>
+                                    <div class="text-muted"><?= htmlspecialchars(__($app['job_type'] ?? '—')) ?></div>
                                 </td>
                                 <td class="small text-muted"><?= htmlspecialchars($app['applied_at'] ?? '—') ?></td>
                                 <td><span class="badge <?= $stClass ?> px-3 py-2"><?= htmlspecialchars($st) ?></span></td>

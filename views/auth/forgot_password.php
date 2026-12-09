@@ -1,5 +1,4 @@
-<?= __('<!DOCTYPE html>') ?>
-
+<!DOCTYPE html>
 <html lang="<?= \App\Core\Lang::current() ?>">
 <head>
     <meta charset="UTF-8">
@@ -134,7 +133,7 @@
         document.getElementById('forgotForm').addEventListener('submit', function () {
             const btn = document.getElementById('forgotBtn');
             btn.disabled = true;
-            btn.innerHTML = '⏳ Gönderiliyor...';
+            btn.innerHTML = '<?= __js('⏳ Gönderiliyor...') ?>';
         });
     </script>
 </body>

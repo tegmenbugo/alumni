@@ -90,7 +90,7 @@ class JobPostingController
         http_response_code(404);
         View::render('errors/404', [
             'path'   => '/jobs/' . $id,
-            'reason' => 'Aradığınız iş ilanı bulunamadı, kaldırılmış veya yayından kaldırılmış olabilir.',
+            'reason' => __('Aradığınız iş ilanı bulunamadı, kaldırılmış veya yayından kaldırılmış olabilir.'),
         ]);
         exit;
     }
@@ -132,9 +132,9 @@ class JobPostingController
                 'status'             => 'active',
                 'deadline'           => !empty($_POST['deadline']) ? $_POST['deadline'] : null
             ]);
-            $message = "🎉 '{$title}' ({$company}) ilanı başarıyla yayınlandı!";
+            $message = __('🎉 \'{title}\' ({company}) ilanı başarıyla yayınlandı!', ['title' => $title, 'company' => $company]);
         } else {
-            $message = "⚠️ İlan oluşturulamadı: " . implode(' | ', $errors);
+            $message = __('⚠️ İlan oluşturulamadı: {errors}', ['errors' => implode(' | ', $errors)]);
         }
 
         $jobs = JobPosting::all();
@@ -177,7 +177,7 @@ class JobPostingController
 
         // ddd.md Kural 9.3: Yalnızca aktif ilanlara başvurulabilir
         if (($job['status'] ?? 'active') !== 'active') {
-            $flash('warning', 'Bu ilan artık başvuruya açık değil.');
+            $flash('warning', __('Bu ilan artık başvuruya açık değil.'));
         }
 
         $data = [
@@ -197,7 +197,7 @@ class JobPostingController
         // Hafta 13: Mükerrer başvuru önceden veritabanı UNIQUE hatasıyla 500 veriyordu
         $existing = JobApplication::findByJobAndUser($jobId, (int)$authUser['id']);
         if ($existing && ($existing['status'] ?? '') !== 'withdrawn') {
-            $flash('info', 'Bu ilana zaten başvurdunuz. Başvurunuzun güncel durumunu aşağıda görebilirsiniz.');
+            $flash('info', __('Bu ilana zaten başvurdunuz. Başvurunuzun güncel durumunu aşağıda görebilirsiniz.'));
         }
 
         if ($existing) {
@@ -212,7 +212,7 @@ class JobPostingController
 
         // Post/Redirect/Get: sayfa yenilendiğinde form tekrar gönderilmez
         $flash('success', $existing
-            ? 'Başvurunuz yeniden gönderildi. İlan sahibine bildirim iletildi.'
-            : 'Başvurunuz alındı! İlan sahibine bildirim iletildi; durumunu "Başvurularım" sayfasından takip edebilirsiniz.');
+            ? __('Başvurunuz yeniden gönderildi. İlan sahibine bildirim iletildi.')
+            : __('Başvurunuz alındı! İlan sahibine bildirim iletildi; durumunu "Başvurularım" sayfasından takip edebilirsiniz.'));
     }
 }
