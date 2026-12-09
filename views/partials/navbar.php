@@ -8,13 +8,26 @@ $extraActions = $extraActions ?? '';
 ?>
 <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="/">
+        <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
             <div>
                 <div class="lh-1" style="font-size: 1.1rem; color: #1e3a8a;">Alumni Tracking</div>
-                <small class="text-muted d-none d-sm-block" style="font-size: 0.7rem;">İstanbul Üniversitesi</small>
+                <!-- Alt başlık: büyük harf + harf aralığı ile "Alumni Tracking" genişliğine hizalı (ölçüm: ~136px) -->
+                <small class="d-none d-sm-block brand-tagline">İstanbul Üniversitesi</small>
             </div>
         </a>
+        <style>
+            .brand-tagline {
+                font-size: 9.5px;
+                font-weight: 600;
+                line-height: 1;
+                margin-top: 4px;
+                margin-right: -0.085em; /* son harften sonraki aralığı telafi eder */
+                letter-spacing: 0.085em;
+                text-transform: uppercase;
+                color: #64748b;
+            }
+        </style>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>">
             <span class="navbar-toggler-icon"></span>
         </button>
