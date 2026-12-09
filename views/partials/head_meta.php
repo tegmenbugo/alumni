@@ -18,9 +18,9 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png';
     <meta name="description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="author" content="Battal Buğra Karataş">
     <meta name="theme-color" content="#1e3a8a">
-    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-    <link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
-    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+    <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
+    <link rel="icon" href="/assets/img/favicon-32.png?v=2" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">
     <meta property="og:locale" content="tr_TR">
