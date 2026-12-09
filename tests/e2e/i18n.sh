@@ -30,6 +30,9 @@ ok "English directory filters" "$(curl -s -b $E $B/users | grep -c 'All Departme
 ok "English login page" "$(curl -s -b $E $B/login | grep -c 'Forgot password?')" 1
 ok "English 404 page" "$(curl -s -b $E $B/jobs/99999 | grep -q 'could not be found' && echo yes)" yes
 
+ok "place names translated in English (Berlin, Germany)" "$(curl -s -b $E $B/jobs | grep -q 'Berlin, Germany' && echo yes)" yes
+ok "place names unchanged in Turkish (Berlin, Almanya)" "$(curl -s $B/jobs | grep -q 'Berlin, Almanya' && echo yes)" yes
+
 echo "== 3. English messages (validation, errors)"
 T=$(tok $E /login)
 ok "English login error" "$(curl -s -b $E -c $E -X POST $B/login --data-urlencode "_csrf=$T" -d email=nobody@example.com -d password=wrong | grep -c 'Invalid e-mail address or password')" 1

@@ -287,7 +287,7 @@
                                             <div class="small text-muted">🏢 <?= htmlspecialchars($j['company_name']) ?> <?= __('· Sahip ID: #') ?><?= (int)$j['posted_by_user_id'] ?></div>
                                         </td>
                                         <td class="small">
-                                            <div>📍 <?= htmlspecialchars($j['location'] ?? '—') ?></div>
+                                            <div>📍 <?= htmlspecialchars(__place($j['location'] ?? '—')) ?></div>
                                             <div class="text-muted"><?= htmlspecialchars(__($j['employment_type'] ?? '—')) ?> · <?= htmlspecialchars(__($j['workplace_type'] ?? '—')) ?></div>
                                         </td>
                                         <td>

@@ -104,6 +104,44 @@ class Lang
         return $path . '?' . http_build_query($query);
     }
 
+    /**
+     * Serbest metin yer adını (ilan konumu, profil şehri) geçerli dile çevirir.
+     * "Berlin, Almanya" -> "Berlin, Germany", "İstanbul / Hibrit" -> "Istanbul / Hybrid".
+     * Ayraçlar (virgül, eğik çizgi, tire, orta nokta) ve boşluklar korunur; sözlükte olmayan parça
+     * yazıldığı gibi kalır. Türkçe arayüzde metin hiç değişmez.
+     */
+    public static function place(?string $text): string
+    {
+        $text = (string)$text;
+        if ($text === '' || !self::isEnglish()) {
+            return $text;
+        }
+
+        static $places = null;
+        if ($places === null) {
+            $file = dirname(__DIR__, 2) . '/lang/places/en.php';
+            $places = is_file($file) ? (array)require $file : [];
+        }
+
+        // Önce metnin tamamı (ör. "Uzaktan / Remote"), sonra parçalar
+        $whole = trim($text);
+        if (isset($places[$whole])) {
+            return $places[$whole];
+        }
+
+        $parts = preg_split('/(\s*[,\/·–-]\s*)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
+        foreach ($parts as $i => $part) {
+            if ($i % 2 === 1) {
+                continue; // ayraç
+            }
+            $key = trim($part);
+            if ($key !== '' && isset($places[$key])) {
+                $parts[$i] = str_replace($key, $places[$key], $part);
+            }
+        }
+        return implode('', $parts);
+    }
+
     /** <html lang> ve og:locale için */
     public static function locale(): string
     {

@@ -81,7 +81,7 @@
                     </div>
                     <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars($job['title']) ?></h1>
                     <p class="mb-0 opacity-75 small">
-                        📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul') ?> · 
+                        📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> · 
                         💼 <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?> · 
                         🏢 <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                     </p>

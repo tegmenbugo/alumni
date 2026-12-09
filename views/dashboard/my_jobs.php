@@ -84,7 +84,7 @@
                                     <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                 </div>
                                 <div class="small text-muted">
-                                    🏢 <?= htmlspecialchars($job['company_name']) ?> · 📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul') ?> ·
+                                    🏢 <?= htmlspecialchars($job['company_name']) ?> · 📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> ·
                                     📥 <strong><?= count($job['applications']) ?></strong> <?= __('Başvuru') ?>
 
                                 </div>

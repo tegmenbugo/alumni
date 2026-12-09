@@ -223,7 +223,7 @@
                                                 </div>
                                                 <?php if (\App\Middlewares\AuthMiddleware::isAuthenticated() && (!empty($user['city']) || !empty($user['linkedin_url']) || !empty($user['github_url']))): ?>
                                                     <div class="small text-muted d-flex align-items-center gap-2 mt-1">
-                                                        <?php if (!empty($user['city'])): ?><span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($user['city']) ?></span><?php endif; ?>
+                                                        <?php if (!empty($user['city'])): ?><span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($user['city'])) ?></span><?php endif; ?>
                                                         <?php if (!empty($user['linkedin_url'])): ?><a href="<?= htmlspecialchars($user['linkedin_url']) ?>" target="_blank" rel="noopener noreferrer" class="text-decoration-none" style="color:#0a66c2" title="<?= __('LinkedIn') ?>"><i class="bi bi-linkedin" aria-hidden="true"></i><span class="visually-hidden"><?= __('LinkedIn') ?></span></a><?php endif; ?>
                                                         <?php if (!empty($user['github_url'])): ?><a href="<?= htmlspecialchars($user['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-dark" title="<?= __('GitHub') ?>"><i class="bi bi-github" aria-hidden="true"></i><span class="visually-hidden"><?= __('GitHub') ?></span></a><?php endif; ?>
                                                     </div>

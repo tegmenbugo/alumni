@@ -27,3 +27,11 @@ if (!function_exists('__js')) {
         return str_ireplace('</script', '<\\/script', $escaped);
     }
 }
+
+if (!function_exists('__place')) {
+    /** Yer adı çevirisi (bkz. App\Core\Lang::place). Türkçe arayüzde metin değişmez. */
+    function __place(?string $text): string
+    {
+        return Lang::place($text);
+    }
+}

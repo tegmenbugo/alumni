@@ -67,8 +67,16 @@ ok "frame options" "$(echo "$H" | grep -ci '^X-Frame-Options: SAMEORIGIN')" 1
 ok "cookie HttpOnly+SameSite" "$(echo "$H" | grep -i '^Set-Cookie: PHPSESSID' | grep -ci 'HttpOnly.*SameSite=Lax\|SameSite=Lax.*HttpOnly')" 1
 ok "no X-Powered-By" "$(echo "$H" | grep -ci '^X-Powered-By')" 0
 HS=$(curl -s -D - -o /dev/null -H 'X-Forwarded-Proto: https' $B/login)
-ok "behind HTTPS proxy: Secure cookie" "$(echo "$HS" | grep -i '^Set-Cookie: PHPSESSID' | grep -ci 'secure')" 1
-ok "behind HTTPS proxy: HSTS" "$(echo "$HS" | grep -ci '^Strict-Transport-Security')" 1
+# Uygulama X-Forwarded-Proto'ya yalnızca iç ağdaki vekilden gelirse güvenir. Bazı makinelerde (VPN,
+# iCloud Özel Geçiş vb.) Docker istemciyi genel bir IP ile gösterir; o durumda bu iki kontrol atlanır.
+CLIENT_IP=$(docker logs --tail 3 "$CONTAINER" 2>&1 | grep -oE '^[0-9.]+ - -' | tail -1 | cut -d' ' -f1)
+if [[ "$CLIENT_IP" =~ ^(10\.|127\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.) ]]; then
+    ok "behind HTTPS proxy: Secure cookie" "$(echo "$HS" | grep -i '^Set-Cookie: PHPSESSID' | grep -ci 'secure')" 1
+    ok "behind HTTPS proxy: HSTS" "$(echo "$HS" | grep -ci '^Strict-Transport-Security')" 1
+else
+    echo "SKIP  behind HTTPS proxy checks (container sees public client IP ${CLIENT_IP:-?}; proxy header correctly not trusted)"
+    ok "public client IP: proxy header NOT trusted (no Secure cookie)" "$(echo "$HS" | grep -i '^Set-Cookie: PHPSESSID' | grep -ci 'secure')" 0
+fi
 
 echo "== 10. Pages still render"
 for p in / /jobs /users /about /register /forgot-password /api/health /api/swagger; do ok "GET $p" "$(code $B$p)" 200; done

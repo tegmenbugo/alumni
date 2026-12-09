@@ -271,7 +271,7 @@
                                     </a>
                                 </h5>
                                 <p class="text-muted small mb-2">
-                                    📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul, Türkiye') ?>
+                                    📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul, Türkiye')) ?>
                                     · <?= ui_workplace_icon($job['workplace_type'] ?? 'Hibrit') ?> <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                                 </p>
                                 <p class="text-secondary small mb-3 line-clamp-2">

@@ -212,7 +212,7 @@
                                         <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($oj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                     </div>
                                     <div class="small text-muted mt-1">
-                                        🏢 <?= htmlspecialchars($oj['company_name']) ?> · 📍 <?= htmlspecialchars($oj['location'] ?? 'İstanbul') ?>
+                                        🏢 <?= htmlspecialchars($oj['company_name']) ?> · 📍 <?= htmlspecialchars(__place($oj['location'] ?? 'İstanbul')) ?>
                                     </div>
                                 </div>
                             <?php endforeach; ?>

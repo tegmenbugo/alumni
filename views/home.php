@@ -275,7 +275,7 @@
                             <?php endif; ?>
                         </div>
                         <div class="d-flex justify-content-between align-items-center small">
-                            <span class="text-muted">📍 <?= htmlspecialchars($lj['location'] ?? 'İstanbul') ?></span>
+                            <span class="text-muted">📍 <?= htmlspecialchars(__place($lj['location'] ?? 'İstanbul')) ?></span>
                             <?php if (!empty($lj['salary_min'])): ?>
                                 <span class="fw-semibold text-success"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?>+</span>
                             <?php endif; ?>

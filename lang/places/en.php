@@ -1,0 +1,34 @@
+<?php
+/**
+ * Yer adları sözlüğü (İngilizce arayüz) - Hafta 13 · i18n
+ * İlan konumları ve profil şehirleri kullanıcı tarafından serbest metin olarak yazılır
+ * ("Berlin, Almanya", "İstanbul / Hibrit"). İngilizce arayüzde metin virgül, eğik çizgi ve
+ * tire işaretlerinden parçalara ayrılır; burada karşılığı olan parçalar çevrilir, olmayanlar
+ * yazıldığı gibi kalır. Türkçe arayüzde bu dosya hiç kullanılmaz.
+ */
+return [
+    // Ülkeler
+    'Türkiye' => 'Türkiye', 'Turkiye' => 'Türkiye', 'Almanya' => 'Germany', 'Birleşik Krallık' => 'United Kingdom',
+    'İngiltere' => 'England', 'Hollanda' => 'Netherlands', 'Fransa' => 'France', 'İspanya' => 'Spain', 'İtalya' => 'Italy',
+    'ABD' => 'USA', 'Amerika' => 'USA', 'Amerika Birleşik Devletleri' => 'United States', 'Kanada' => 'Canada',
+    'Avusturya' => 'Austria', 'İsviçre' => 'Switzerland', 'Belçika' => 'Belgium', 'Danimarka' => 'Denmark',
+    'İsveç' => 'Sweden', 'Norveç' => 'Norway', 'Finlandiya' => 'Finland', 'İrlanda' => 'Ireland', 'Portekiz' => 'Portugal',
+    'Polonya' => 'Poland', 'Yunanistan' => 'Greece', 'Macaristan' => 'Hungary', 'Çekya' => 'Czechia',
+    'Çek Cumhuriyeti' => 'Czech Republic', 'Romanya' => 'Romania', 'Bulgaristan' => 'Bulgaria', 'Rusya' => 'Russia',
+    'Ukrayna' => 'Ukraine', 'Gürcistan' => 'Georgia', 'Azerbaycan' => 'Azerbaijan', 'Kıbrıs' => 'Cyprus',
+    'KKTC' => 'Northern Cyprus', 'Birleşik Arap Emirlikleri' => 'United Arab Emirates', 'BAE' => 'UAE',
+    'Katar' => 'Qatar', 'Suudi Arabistan' => 'Saudi Arabia', 'Mısır' => 'Egypt', 'Japonya' => 'Japan', 'Çin' => 'China',
+    'Güney Kore' => 'South Korea', 'Hindistan' => 'India', 'Avustralya' => 'Australia', 'Lüksemburg' => 'Luxembourg',
+    'Estonya' => 'Estonia', 'Singapur' => 'Singapore', 'Brezilya' => 'Brazil', 'Meksika' => 'Mexico',
+    // Şehirler (Türkçe adı İngilizceden farklı olanlar)
+    'İstanbul' => 'Istanbul', 'İzmir' => 'Izmir', 'Londra' => 'London', 'Münih' => 'Munich', 'Köln' => 'Cologne',
+    'Viyana' => 'Vienna', 'Brüksel' => 'Brussels', 'Kopenhag' => 'Copenhagen', 'Lizbon' => 'Lisbon',
+    'Varşova' => 'Warsaw', 'Atina' => 'Athens', 'Budapeşte' => 'Budapest', 'Prag' => 'Prague', 'Bükreş' => 'Bucharest',
+    'Sofya' => 'Sofia', 'Moskova' => 'Moscow', 'Tiflis' => 'Tbilisi', 'Bakü' => 'Baku', 'Lefkoşa' => 'Nicosia',
+    'Roma' => 'Rome', 'Milano' => 'Milan', 'Cenevre' => 'Geneva', 'Zürih' => 'Zurich', 'Lahey' => 'The Hague',
+    'Pekin' => 'Beijing', 'Şanghay' => 'Shanghai', 'Seul' => 'Seoul', 'Kahire' => 'Cairo', 'Doha' => 'Doha',
+    'Dubai' => 'Dubai', 'New York' => 'New York', 'Frankfurt' => 'Frankfurt', 'Hamburg' => 'Hamburg',
+    // Konum alanında sık yazılan çalışma biçimi ifadeleri
+    'Hibrit' => 'Hybrid', 'Uzaktan' => 'Remote', 'Uzaktan / Remote' => 'Remote', 'Ofisten' => 'On-site',
+    'Her Yerden' => 'Anywhere', 'Türkiye Geneli' => 'Nationwide (Türkiye)', 'Avrupa' => 'Europe',
+];

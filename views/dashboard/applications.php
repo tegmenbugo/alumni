@@ -104,7 +104,7 @@
                                     <?php endif; ?>
                                 </td>
                                 <td class="small">
-                                    <div>📍 <?= htmlspecialchars($app['job_location'] ?? '—') ?></div>
+                                    <div>📍 <?= htmlspecialchars(__place($app['job_location'] ?? '—')) ?></div>
                                     <div class="text-muted"><?= htmlspecialchars(__($app['job_type'] ?? '—')) ?></div>
                                 </td>
                                 <td class="small text-muted"><?= htmlspecialchars($app['applied_at'] ?? '—') ?></td>
