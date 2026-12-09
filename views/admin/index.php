@@ -282,7 +282,7 @@
                                         <td class="ps-3 fw-bold text-muted">#<?= (int)$j['id'] ?></td>
                                         <td>
                                             <a href="/jobs/<?= (int)$j['id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                                <?= htmlspecialchars($j['title']) ?>
+                                                <?= htmlspecialchars(__field($j, 'title')) ?>
                                             </a>
                                             <div class="small text-muted">🏢 <?= htmlspecialchars($j['company_name']) ?> <?= __('· Sahip ID: #') ?><?= (int)$j['posted_by_user_id'] ?></div>
                                         </td>
@@ -341,7 +341,7 @@
                                         <td>
                                             <div class="fw-bold"><?= htmlspecialchars($app['applicant_name'] ?? ('Aday #' . $app['applicant_user_id'])) ?></div>
                                             <div class="small text-muted">
-                                                <?= __('İlan:') ?> <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="text-decoration-none"><?= htmlspecialchars($app['job_title'] ?? ('#' . $app['job_posting_id'])) ?></a>
+                                                <?= __('İlan:') ?> <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="text-decoration-none"><?= htmlspecialchars(__field($app, 'job_title') ?: ('#' . $app['job_posting_id'])) ?></a>
                                                 (<?= htmlspecialchars($app['job_company'] ?? $app['company_name'] ?? '') ?>)
                                             </div>
                                         </td>

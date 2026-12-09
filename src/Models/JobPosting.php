@@ -15,8 +15,38 @@ use PDO;
  */
 class JobPosting
 {
+    /** İsteğe bağlı İngilizce alanlar (migrasyon 015) */
+    public const ENGLISH_FIELDS = ['title_en', 'description_en', 'requirements_en'];
+
+    private static bool $englishColumnsChecked = false;
+
+    /**
+     * 015 migrasyonu uygulanmamış bir veritabanında (ör. yerel geliştirme) İngilizce sütunları ekler.
+     */
+    public static function ensureEnglishColumns(): void
+    {
+        if (self::$englishColumnsChecked) {
+            return;
+        }
+        self::$englishColumnsChecked = true;
+
+        $db = Database::connect();
+        $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $existing = $driver === 'sqlite'
+            ? array_column($db->query('PRAGMA table_info(job_postings)')->fetchAll(), 'name')
+            : $db->query('SHOW COLUMNS FROM job_postings')->fetchAll(PDO::FETCH_COLUMN);
+
+        $definitions = ['title_en' => 'VARCHAR(120)', 'description_en' => 'TEXT', 'requirements_en' => 'TEXT'];
+        foreach ($definitions as $column => $type) {
+            if (!in_array($column, $existing, true)) {
+                $db->exec("ALTER TABLE job_postings ADD COLUMN {$column} {$type}");
+            }
+        }
+    }
+
     private static function getDb(): PDO
     {
+        self::ensureEnglishColumns();
         return Database::connect();
     }
 
@@ -110,6 +140,11 @@ class JobPosting
             } elseif (mb_strlen($title) > 120) {
                 $errors['title'] = __('İlan başlığı (title) en fazla 120 karakter olabilir. (Girilen: {length})', ['length' => mb_strlen($title)]);
             }
+        }
+
+        // 1b. title_en (isteğe bağlı İngilizce başlık): en fazla 120 karakter
+        if (array_key_exists('title_en', $data) && mb_strlen(trim((string)$data['title_en'])) > 120) {
+            $errors['title_en'] = __('İngilizce başlık en fazla 120 karakter olabilir.');
         }
 
         // 2. company / company_name: required, max 120 chars
@@ -282,11 +317,13 @@ class JobPosting
             INSERT INTO job_postings (
                 posted_by_user_id, title, company_name, employment_type, workplace_type,
                 location, experience_level, salary_min, salary_max, salary_currency,
-                description, requirements, contact_email, application_url, status, deadline
+                description, requirements, contact_email, application_url, status, deadline,
+                title_en, description_en, requirements_en
             ) VALUES (
                 :posted_by_user_id, :title, :company_name, :employment_type, :workplace_type,
                 :location, :experience_level, :salary_min, :salary_max, :salary_currency,
-                :description, :requirements, :contact_email, :application_url, :status, :deadline
+                :description, :requirements, :contact_email, :application_url, :status, :deadline,
+                :title_en, :description_en, :requirements_en
             )
         ");
 
@@ -306,7 +343,10 @@ class JobPosting
             ':contact_email'      => $data['contact_email'] ?? null,
             ':application_url'    => $data['application_url'] ?? null,
             ':status'             => $data['status'] ?? 'active',
-            ':deadline'           => $data['deadline'] ?? null
+            ':deadline'           => $data['deadline'] ?? null,
+            ':title_en'           => self::optionalText($data['title_en'] ?? null),
+            ':description_en'     => self::optionalText($data['description_en'] ?? null),
+            ':requirements_en'    => self::optionalText($data['requirements_en'] ?? null),
         ]);
 
         $newId = (int)$db->lastInsertId();
@@ -341,6 +381,9 @@ class JobPosting
                 application_url = :application_url,
                 status = :status,
                 deadline = :deadline,
+                title_en = :title_en,
+                description_en = :description_en,
+                requirements_en = :requirements_en,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
@@ -361,10 +404,20 @@ class JobPosting
             ':contact_email'      => $data['contact_email'] ?? ($existing['contact_email'] ?? null),
             ':application_url'    => $data['application_url'] ?? ($existing['application_url'] ?? null),
             ':status'             => $data['status'] ?? $existing['status'],
-            ':deadline'           => $data['deadline'] ?? ($existing['deadline'] ?? null)
+            ':deadline'           => $data['deadline'] ?? ($existing['deadline'] ?? null),
+            ':title_en'           => array_key_exists('title_en', $data) ? self::optionalText($data['title_en']) : ($existing['title_en'] ?? null),
+            ':description_en'     => array_key_exists('description_en', $data) ? self::optionalText($data['description_en']) : ($existing['description_en'] ?? null),
+            ':requirements_en'    => array_key_exists('requirements_en', $data) ? self::optionalText($data['requirements_en']) : ($existing['requirements_en'] ?? null),
         ]);
 
         return self::find($id);
+    }
+
+    /** Boş metin NULL saklanır */
+    private static function optionalText(mixed $value): ?string
+    {
+        $value = trim((string)($value ?? ''));
+        return $value !== '' ? $value : null;
     }
 
     /**

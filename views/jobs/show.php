@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($job['title']) ?> <?= __('· İlan Detayı & Başvuru') ?></title>
+    <title><?= htmlspecialchars(__field($job, 'title')) ?> <?= __('· İlan Detayı & Başvuru') ?></title>
     <?php include __DIR__ . '/../partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -79,7 +79,7 @@
                             <?= $statusLabel[1] ?>
                         </span>
                     </div>
-                    <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars($job['title']) ?></h1>
+                    <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars(__field($job, 'title')) ?></h1>
                     <p class="mb-0 opacity-75 small">
                         📍 <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> · 
                         💼 <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?> · 
@@ -108,11 +108,11 @@
             <div class="col-lg-7">
                 <div class="card card-custom p-4 mb-4">
                     <h5 class="fw-bold mb-3 text-secondary"><?= __('📋 Pozisyon Tanımı ve Sorumluluklar') ?></h5>
-                    <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim($job['description'] ?? '') ?: __('Detaylı bir iş tanımı girilmedi.')) ?></p>
+                    <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($job, 'description')) ?: __('Detaylı bir iş tanımı girilmedi.')) ?></p>
 
-                    <?php if (!empty($job['requirements'])): ?>
+                    <?php if (trim(__field($job, 'requirements')) !== ''): ?>
                         <h5 class="fw-bold mb-3 text-secondary"><?= __('🎯 Aranan Nitelikler & Yetkinlikler') ?></h5>
-                        <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim($job['requirements'])) ?></p>
+                        <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($job, 'requirements'))) ?></p>
                     <?php endif; ?>
 
                     <div class="row g-3 p-3 bg-light rounded-3 border mt-2">

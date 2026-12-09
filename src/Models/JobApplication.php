@@ -16,6 +16,8 @@ class JobApplication
 {
     private static function getDb(): PDO
     {
+        // Sorgular jp.title_en sütununu okur (migrasyon 015); eksikse önce eklenir
+        JobPosting::ensureEnglishColumns();
         return Database::connect();
     }
 
@@ -84,7 +86,7 @@ class JobApplication
     {
         $db = self::getDb();
         $stmt = $db->prepare("
-            SELECT ja.*, jp.title as job_title, jp.company_name as job_company,
+            SELECT ja.*, jp.title as job_title, jp.title_en as job_title_en, jp.company_name as job_company,
                    jp.location as job_location, jp.employment_type as job_type
             FROM job_applications ja
             INNER JOIN job_postings jp ON ja.job_posting_id = jp.id
@@ -107,7 +109,7 @@ class JobApplication
         $db = self::getDb();
         $sql = "
             SELECT ja.*, 
-                   jp.title as job_title, jp.company_name as job_company,
+                   jp.title as job_title, jp.title_en as job_title_en, jp.company_name as job_company,
                    u.name as applicant_name, u.email as applicant_email
             FROM job_applications ja
             LEFT JOIN job_postings jp ON ja.job_posting_id = jp.id
@@ -143,7 +145,7 @@ class JobApplication
         $db = self::getDb();
         $stmt = $db->prepare("
             SELECT ja.*, 
-                   jp.title as job_title, jp.company_name as job_company,
+                   jp.title as job_title, jp.title_en as job_title_en, jp.company_name as job_company,
                    u.name as applicant_name, u.email as applicant_email
             FROM job_applications ja
             LEFT JOIN job_postings jp ON ja.job_posting_id = jp.id

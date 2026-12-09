@@ -60,4 +60,15 @@ ok "student: Başvurularım in user menu" "$(echo "$SN" | grep -c 'href="/my-app
 ok "student: no İlan Yayınla" "$(echo "$SN" | grep -c 'fw-semibold nav-cta"')" 0
 ok "student: no Yönetim menu" "$(echo "$SN" | grep -c '<span>Yönetim</span>')" 0
 ok "student: no add-user button" "$(echo "$SN" | grep -c 'data-bs-target="#addUserModal"')" 0
+echo "== English fields on jobs"
+MZ=$WORK_DIR/mz; rm -f $MZ
+curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d '{"name":"Ilan Sahibi","email":"ilan.sahibi@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2020,"department":"Isletme","role":"alumnus"}'
+curl -s -o /dev/null -c $MZ -X POST $B/api/auth/login -H "$J" -d '{"email":"ilan.sahibi@example.com","password":"Guvenli2026!x"}'
+NJ=$(curl -s -b $MZ -X POST $B/api/jobs -H "$J" -d '{"title":"Veri Analisti","company_name":"Test AS","title_en":"Data Analyst","description":"Turkce aciklama","description_en":"English description"}')
+NJID=$(echo "$NJ" | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*$')
+ok "API stores title_en" "$(echo "$NJ" | grep -c '"title_en": *"Data Analyst"')" 1
+ok "TR detail shows Turkish title" "$(curl -s $B/jobs/$NJID | grep -c '<h1 class="h2 fw-bold mb-1">Veri Analisti</h1>')" 1
+ok "EN detail shows English title" "$(curl -s -H 'Cookie: lang=en' $B/jobs/$NJID | grep -c '<h1 class="h2 fw-bold mb-1">Data Analyst</h1>')" 1
+ok "EN shows seeded English title for job 1" "$(curl -s -H 'Cookie: lang=en' $B/jobs/1 | grep -q 'Junior Backend Developer (PHP' && echo yes)" yes
+ok "title_en over 120 chars -> 422" "$(code -b $MZ -X POST $B/api/jobs -H "$J" -d "{\"title\":\"Uzun\",\"company_name\":\"X\",\"title_en\":\"$(python3 -c 'print("a"*121)')\"}")" 422
 summary

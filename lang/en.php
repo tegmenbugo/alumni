@@ -708,4 +708,10 @@ return [
     'Mezuniyet Yılı <span class="text-danger">*</span>' => 'Graduation Year <span class="text-danger">*</span>',
     'Mezun ara' => 'Search alumni',
     '← Ana Sayfa' => '← Home',
+    'İngilizce sürüm (isteğe bağlı)' => 'English version (optional)',
+    'Doldurursanız sitenin İngilizce görünümünde ilanınız bu metinlerle gösterilir. Boş bırakılan alanlarda Türkçe metin kullanılır.' => 'If you fill these in, your posting is shown with these texts in the English version of the site. Empty fields fall back to the Turkish text.',
+    'İngilizce Pozisyon Başlığı' => 'Position Title (English)',
+    'İngilizce İş Tanımı' => 'Job Description (English)',
+    'İngilizce Aranan Nitelikler' => 'Requirements (English)',
+    'İngilizce başlık en fazla 120 karakter olabilir.' => 'The English title can be at most 120 characters.',
 ];

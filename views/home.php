@@ -263,7 +263,7 @@
                                 <?= htmlspecialchars(ui_initials($lj['company_name'] ?? '')) ?>
                             </div>
                             <div class="min-w-0">
-                                <div class="fw-bold text-dark text-truncate"><?= htmlspecialchars($lj['title']) ?></div>
+                                <div class="fw-bold text-dark text-truncate"><?= htmlspecialchars(__field($lj, 'title')) ?></div>
                                 <div class="small text-muted text-truncate"><?= htmlspecialchars($lj['company_name'] ?? '') ?></div>
                             </div>
                         </div>

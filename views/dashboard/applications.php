@@ -96,7 +96,7 @@
                             <tr>
                                 <td class="ps-4">
                                     <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                        <?= htmlspecialchars($app['job_title'] ?? (__('İlan #') . $app['job_posting_id'])) ?>
+                                        <?= htmlspecialchars(__field($app, 'job_title') ?: (__('İlan #') . $app['job_posting_id'])) ?>
                                     </a>
                                     <div class="small text-muted">🏢 <?= htmlspecialchars($app['job_company'] ?? '—') ?></div>
                                     <?php if (!empty($app['cover_letter'])): ?>

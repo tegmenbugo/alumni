@@ -625,7 +625,7 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 
 #### CI (GitHub Actions) · Healthcheck · Yedekleme
 ```text
-git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  171 uçtan uca test
+git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  181 uçtan uca test
           └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
 ```
 * **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
@@ -680,6 +680,8 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
 * **Türkçe / İngilizce arayüz (dış geri bildirim 7):**
   * Navbar'daki **🇹🇷 / 🇬🇧 bayrak seçicisi** (SVG; her cihazda aynı görünür) ile tüm arayüz İngilizceye geçiyor: 18 sayfa, navbar ve footer, rozetler, filtreler, bildirimler, form doğrulama hataları ve 403/404 sayfaları. Seçim bir yıl boyunca çerezde hatırlanıyor; hiçbir sayfa adresi değişmedi (`?lang=en` yalnızca geçiş için kullanılıyor, ardından adres temizleniyor).
   * **Türkçe hiç değişmedi:** Çeviri anahtarı Türkçe metnin kendisi (`__('Mezun Rehberi')`). Dil Türkçeyken metin olduğu gibi döner; çevirisi olmayan bir metin İngilizcede Türkçe görünür, sayfa asla bozulmaz. Geliştirme sırasında 83 Türkçe sayfanın HTML çıktısı (5 rol) değişiklik öncesiyle **bayt bayt karşılaştırıldı: fark yok.**
+  * **Mobilde** bayraklar menüyü açmaya gerek kalmadan üst çubukta, ☰ düğmesinin yanında görünüyor (320 px'e kadar tek satır).
+  * **İki dilli ilanlar:** İlan yayınlarken isteğe bağlı "İngilizce sürüm" alanları (başlık, iş tanımı, nitelikler) doldurulabiliyor (migrasyon `015`). İngilizce arayüzde bu metinler, boşsa orijinal metin gösteriliyor. Demo ilanların İngilizce metinleri hazır. İlan konumlarındaki yer adları da çevriliyor ("Berlin, Almanya" → "Berlin, Germany").
   * Varsayılan dil Türkçe; tarayıcı dili otomatik algılanmıyor. Kullanıcı içeriği (ilan metinleri, biyografiler) ve veritabanı değerleri yazıldığı dilde kalıyor; "Tam Zamanlı", "Hibrit" gibi sabit değerler ise gösterimde çevriliyor.
   * API JSON yanıtları ve e-postalar Türkçe. Ortak doğrulama mesajları, tarayıcıda dil çerezi varsa İngilizce dönüyor.
   * Altyapı: [`App\Core\Lang`](./src/Core/Lang.php), `__()` / `__js()` ([`src/Core/helpers.php`](./src/Core/helpers.php)), sözlük [`lang/en.php`](./lang/en.php) (700 metin). [`tests/i18n/check.php`](./tests/i18n/check.php) CI'da çalışıyor: kodda işaretlenip sözlükte karşılığı olmayan bir metin kalırsa build başarısız oluyor.
@@ -709,7 +711,7 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
 * [x] **Week 11:** Authentication & authorization — *covered in Week 09:* registration, login/logout, Bcrypt passwords, `AuthMiddleware` RBAC & ownership guards, admin panel and `ddd.md` Section 8 authorization matrix.
 * [x] **Week 12:** Service Layers & Out Services — Added **Layers** & **Out Services** architecture documentation in `README.md`, implemented [`src/Services/MailtrapService.php`](./src/Services/MailtrapService.php) (native SMTP + Sandbox HTTP API + log fallback), integrated welcome, job application, role-change, and admin test emails (`/admin#mail-tab`, `/api/mail/status`, `/api/mail/test`), and a **Reset Password** flow via [`PasswordResetService`](./src/Services/PasswordResetService.php) (`/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `password_resets` table, migration `012`), and a second out service: **Frankfurter (ECB) exchange rates** via [`ExchangeRateService`](./src/Services/ExchangeRateService.php) for salary conversion (`/api/exchange-rates`, `/api/exchange-rates/convert`). Migrations `008` and `009` (created but intentionally left pending in Week 06) were applied, fixing job posting and job application (HTTP 500 on missing columns).
 * [x] **Week 13:** Deployment & CI/CD — live on a DigitalOcean Droplet (1 GB + 2 GB swap) with **Coolify** (GitHub App webhook → Dockerfile build → rolling update), persistent SQLite volume, production env vars, `docker/entrypoint.sh` auto-migrations, `.dockerignore`, and fixes for `.htaccess` RewriteBase and fresh-database migrations. Live: [https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io](https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io). See [Deployment & CI/CD](#deployment-section).
-* [ ] **Week 14:** Final presentations — system handover.
+* [x] **Week 14:** System handover — *no presentation this term (per the instructor).* The system was finalized and handed over live: security audit after go-live (API authorization, demo-password lockdown, brute-force protection, CSRF, served-file whitelist), UX improvements from external feedback, alumni profiles & directory filters, real healthcheck, automatic database backups, GitHub Actions CI with end-to-end tests, and a Turkish / English interface with a flag language switch. Details: [Deployment & CI/CD](#deployment-section).
 
 ---
 

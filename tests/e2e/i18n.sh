@@ -8,8 +8,9 @@ echo "== 1. Default is Turkish"
 H=$(curl -s $B/)
 ok "html lang=tr by default" "$(echo "$H" | grep -c '<html lang="tr">')" 1
 ok "Turkish hero text" "$(echo "$H" | grep -c 'Tek Bir Çatıda Buluşuyor')" 1
-ok "TR is the active language" "$(echo "$H" | grep -c 'class="active" hreflang="tr"')" 1
+ok "TR is the active language (mobile + desktop switch)" "$(echo "$H" | grep -c 'class="active" hreflang="tr"')" 2
 ok "Accept-Language: en does not switch (Turkish stays default)" "$(curl -s -H 'Accept-Language: en-US' $B/ | grep -c '<html lang="tr">')" 1
+ok "flag switch visible in mobile top bar (outside the menu)" "$(echo "$H" | grep -c 'class="lang-switch d-lg-none')" 1
 ok "invalid ?lang=xx ignored (200, Turkish)" "$(curl -s "$B/?lang=xx" | grep -c '<html lang="tr">')" 1
 
 echo "== 2. Switching to English"
@@ -21,7 +22,7 @@ EN=$(curl -s -b $E $B/)
 ok "html lang=en" "$(echo "$EN" | grep -c '<html lang="en">')" 1
 ok "English hero text" "$(echo "$EN" | grep -c 'Together Under One Roof')" 1
 ok "English navbar" "$(echo "$EN" | grep -c '<span>Alumni Directory</span>\|<span>Careers &amp; Jobs</span>')" 1
-ok "EN is the active language" "$(echo "$EN" | grep -c 'class="active" hreflang="en"')" 1
+ok "EN is the active language (mobile + desktop switch)" "$(echo "$EN" | grep -c 'class="active" hreflang="en"')" 2
 ok "og:locale en_US" "$(echo "$EN" | grep -c 'og:locale" content="en_US"')" 1
 ok "English jobs page + chips" "$(curl -s -b $E "$B/jobs" | grep -c '🎓 Internship')" 1
 ok "English enum display (Full-time)" "$(curl -s -b $E "$B/jobs?type=Tam%20Zaman%C4%B1" | grep -q 'Full-time' && echo yes)" yes
@@ -32,6 +33,10 @@ ok "English 404 page" "$(curl -s -b $E $B/jobs/99999 | grep -q 'could not be fou
 
 ok "place names translated in English (Berlin, Germany)" "$(curl -s -b $E $B/jobs | grep -q 'Berlin, Germany' && echo yes)" yes
 ok "place names unchanged in Turkish (Berlin, Almanya)" "$(curl -s $B/jobs | grep -q 'Berlin, Almanya' && echo yes)" yes
+
+ok "demo job English title (EN)" "$(curl -s -b $E $B/jobs | grep -q 'Business Intelligence (BI) Intern' && echo yes)" yes
+ok "demo job Turkish title (TR)" "$(curl -s $B/jobs | grep -q 'İş Zekası (BI) Stajyeri' && echo yes)" yes
+ok "demo job English description on detail" "$(curl -s -b $E $B/jobs/3 | grep -q 'summer internship in our financial reporting team' && echo yes)" yes
 
 echo "== 3. English messages (validation, errors)"
 T=$(tok $E /login)

@@ -267,7 +267,7 @@
                                 </div>
                                 <h5 class="fw-bold mb-2">
                                     <a href="/jobs/<?= $job['id'] ?>" class="text-decoration-none text-dark stretched-title">
-                                        <?= htmlspecialchars($job['title']) ?>
+                                        <?= htmlspecialchars(__field($job, 'title')) ?>
                                     </a>
                                 </h5>
                                 <p class="text-muted small mb-2">
@@ -275,7 +275,7 @@
                                     · <?= ui_workplace_icon($job['workplace_type'] ?? 'Hibrit') ?> <?= htmlspecialchars(__($job['workplace_type'] ?? 'Hibrit')) ?>
                                 </p>
                                 <p class="text-secondary small mb-3 line-clamp-2">
-                                    <?= htmlspecialchars($job['description'] ?: __('Detaylı ilan açıklaması için tıklayın.')) ?>
+                                    <?= htmlspecialchars(__field($job, 'description') ?: __('Detaylı ilan açıklaması için tıklayın.')) ?>
                                 </p>
                             </div>
 
@@ -416,6 +416,27 @@
                         <div class="col-12">
                             <label class="form-label fw-semibold small"><?= __('Aranan Nitelikler & Yetkinlikler (Opsiyonel)') ?></label>
                             <textarea name="requirements" class="form-control" rows="2" placeholder="<?= __('PHP, Docker, SQL bilgisi...') ?>"></textarea>
+                        </div>
+                        <!-- Hafta 14: İsteğe bağlı İngilizce sürüm (İngilizce arayüzde bu metinler gösterilir) -->
+                        <div class="col-12">
+                            <details class="border rounded-3 p-3 bg-light">
+                                <summary class="fw-semibold small"><?= __('İngilizce sürüm (isteğe bağlı)') ?></summary>
+                                <p class="small text-muted mt-2 mb-3"><?= __('Doldurursanız sitenin İngilizce görünümünde ilanınız bu metinlerle gösterilir. Boş bırakılan alanlarda Türkçe metin kullanılır.') ?></p>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold small" for="title_en"><?= __('İngilizce Pozisyon Başlığı') ?></label>
+                                        <input type="text" name="title_en" id="title_en" class="form-control" maxlength="120" placeholder="e.g. Junior Backend Developer">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold small" for="description_en"><?= __('İngilizce İş Tanımı') ?></label>
+                                        <textarea name="description_en" id="description_en" class="form-control" rows="3" placeholder="Job description..."></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold small" for="requirements_en"><?= __('İngilizce Aranan Nitelikler') ?></label>
+                                        <textarea name="requirements_en" id="requirements_en" class="form-control" rows="2" placeholder="Requirements..."></textarea>
+                                    </div>
+                                </div>
+                            </details>
                         </div>
                     </div>
                     <div class="modal-footer p-3 bg-light rounded-bottom-4">

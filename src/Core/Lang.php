@@ -142,6 +142,21 @@ class Lang
         return implode('', $parts);
     }
 
+    /**
+     * Veritabanı satırındaki alanın geçerli dildeki karşılığı: İngilizce arayüzde "{alan}_en" doluysa
+     * o, değilse orijinal alan döner (ör. ilan başlığı). Türkçe arayüzde daima orijinal alan.
+     */
+    public static function field(array $row, string $field): string
+    {
+        if (self::isEnglish()) {
+            $english = trim((string)($row[$field . '_en'] ?? ''));
+            if ($english !== '') {
+                return $english;
+            }
+        }
+        return (string)($row[$field] ?? '');
+    }
+
     /** <html lang> ve og:locale için */
     public static function locale(): string
     {

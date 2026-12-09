@@ -564,7 +564,10 @@ class ApiController
                                             'salary_min'        => ['type' => 'number', 'example' => 45000],
                                             'salary_max'        => ['type' => 'number', 'example' => 65000],
                                             'contact_email'     => ['type' => 'string', 'format' => 'email', 'example' => 'hr@trendyol.com'],
-                                            'description'       => ['type' => 'string', 'nullable' => true, 'example' => 'Backend geliştirici pozisyonu']
+                                            'description'       => ['type' => 'string', 'nullable' => true, 'example' => 'Backend geliştirici pozisyonu'],
+                                            'title_en'          => ['type' => 'string', 'maxLength' => 120, 'nullable' => true, 'description' => 'İsteğe bağlı İngilizce başlık (İngilizce arayüzde gösterilir)', 'example' => 'Junior Backend Developer'],
+                                            'description_en'    => ['type' => 'string', 'nullable' => true, 'description' => 'İsteğe bağlı İngilizce iş tanımı', 'example' => 'Backend developer position'],
+                                            'requirements_en'   => ['type' => 'string', 'nullable' => true, 'description' => 'İsteğe bağlı İngilizce nitelikler', 'example' => 'PHP, SQL, Git']
                                         ]
                                     ]
                                 ]

@@ -35,3 +35,11 @@ if (!function_exists('__place')) {
         return Lang::place($text);
     }
 }
+
+if (!function_exists('__field')) {
+    /** Veritabanı alanının dile göre karşılığı ("title" -> İngilizcede doluysa "title_en"). Bkz. App\Core\Lang::field */
+    function __field(array $row, string $field): string
+    {
+        return Lang::field($row, $field);
+    }
+}

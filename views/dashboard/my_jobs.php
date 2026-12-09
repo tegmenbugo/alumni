@@ -78,7 +78,7 @@
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <h5 class="fw-bold mb-0">
                                         <a href="/jobs/<?= (int)$job['id'] ?>" class="text-decoration-none text-dark">
-                                            <?= htmlspecialchars($job['title']) ?>
+                                            <?= htmlspecialchars(__field($job, 'title')) ?>
                                         </a>
                                     </h5>
                                     <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>

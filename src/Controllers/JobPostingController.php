@@ -130,7 +130,11 @@ class JobPostingController
                 'contact_email'      => trim($_POST['contact_email'] ?? ''),
                 'application_url'    => trim($_POST['application_url'] ?? ''),
                 'status'             => 'active',
-                'deadline'           => !empty($_POST['deadline']) ? $_POST['deadline'] : null
+                'deadline'           => !empty($_POST['deadline']) ? $_POST['deadline'] : null,
+                // Hafta 14: isteğe bağlı İngilizce sürüm (İngilizce arayüzde gösterilir)
+                'title_en'           => $_POST['title_en'] ?? null,
+                'description_en'     => $_POST['description_en'] ?? null,
+                'requirements_en'    => $_POST['requirements_en'] ?? null,
             ]);
             $message = __('🎉 \'{title}\' ({company}) ilanı başarıyla yayınlandı!', ['title' => $title, 'company' => $company]);
         } else {

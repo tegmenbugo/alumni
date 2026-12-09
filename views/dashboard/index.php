@@ -153,7 +153,7 @@
                                     <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                                         <div>
                                             <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                                <?= htmlspecialchars($app['job_title'] ?? (__('İlan #') . $app['job_posting_id'])) ?>
+                                                <?= htmlspecialchars(__field($app, 'job_title') ?: (__('İlan #') . $app['job_posting_id'])) ?>
                                             </a>
                                             <div class="small text-muted">🏢 <?= htmlspecialchars($app['job_company'] ?? '') ?></div>
                                         </div>
@@ -179,7 +179,7 @@
                                     <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                                         <div>
                                             <a href="/jobs/<?= (int)$mj['id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                                <?= htmlspecialchars($mj['title']) ?>
+                                                <?= htmlspecialchars(__field($mj, 'title')) ?>
                                             </a>
                                             <div class="small text-muted">🏢 <?= htmlspecialchars($mj['company_name']) ?> · <?= (int)$mj['applicant_count'] ?> <?= __('Başvuru') ?></div>
                                         </div>
@@ -207,7 +207,7 @@
                                 <div class="p-3 bg-light rounded-3 border">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <a href="/jobs/<?= (int)$oj['id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                            <?= htmlspecialchars($oj['title']) ?>
+                                            <?= htmlspecialchars(__field($oj, 'title')) ?>
                                         </a>
                                         <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($oj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                     </div>
