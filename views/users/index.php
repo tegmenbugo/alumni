@@ -52,9 +52,14 @@
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 1.1rem;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
             border: 2px solid #bfdbfe;
+            flex-shrink: 0;
         }
+        .users-table .users-actions,
+        .users-table .users-actions .btn,
+        .users-table .badge { white-space: nowrap; }
         /* Hafta 13 - Mobil: tablo telefonda kart listesine dönüşür */
         @media (max-width: 767.98px) {
             .users-table thead { display: none; }
@@ -143,6 +148,7 @@
             </form>
         </div>
 
+        <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?>
         <!-- Mezunlar Tablo / Kart Listesi -->
         <div class="card card-custom overflow-hidden">
             <div class="table-responsive">
@@ -163,8 +169,8 @@
                                 <tr>
                                     <td class="ps-4 users-identity">
                                         <div class="d-flex align-items-center gap-3">
-                                            <div class="avatar-circle">
-                                                <?= mb_strtoupper(mb_substr($user['name'], 0, 1)) ?>
+                                            <div class="avatar-circle" style="<?= ui_avatar_style($user['name']) ?>">
+                                                <?= htmlspecialchars(ui_initials($user['name'])) ?>
                                             </div>
                                             <div>
                                                 <a href="/users/<?= $user['id'] ?>" class="fw-bold text-dark text-decoration-none">
@@ -196,11 +202,12 @@
                                         </span>
                                     </td>
                                     <td data-label="Rol & Durum">
-                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">
-                                            <?= htmlspecialchars($user['role'] ?? 'alumnus') ?>
+                                        <?php [$statusClass, $statusLabel] = ui_status_badge($user['status'] ?? 'active'); ?>
+                                        <span class="badge <?= ui_role_badge_class($user['role'] ?? 'alumnus') ?> me-1">
+                                            <?= ui_role_label($user['role'] ?? 'alumnus') ?>
                                         </span>
-                                        <span class="badge bg-success-subtle text-success">
-                                            ● <?= htmlspecialchars($user['status'] ?? 'active') ?>
+                                        <span class="badge <?= $statusClass ?>">
+                                            <?= $statusLabel ?>
                                         </span>
                                     </td>
                                     <td class="text-end pe-4 users-actions">

@@ -49,6 +49,27 @@
             border-color: #93c5fd;
             box-shadow: 0 10px 25px rgba(37, 99, 235, 0.08);
         }
+        .company-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .min-w-0 { min-width: 0; }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.6em;
+        }
+        .job-card .stretched-title:hover { color: #2563eb !important; }
     </style>
 </head>
 <body>
@@ -151,41 +172,54 @@
             </form>
         </div>
 
+        <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?>
         <!-- İlan Kartları Grid -->
         <div class="row g-4">
             <?php if (!empty($jobs)): ?>
                 <?php foreach ($jobs as $job): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="job-card p-4 h-100 d-flex flex-column justify-content-between">
+                            <?php $jobDeadline = ui_deadline($job['deadline'] ?? null); ?>
                             <div>
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <span class="badge bg-light text-dark border">
-                                        🏢 <?= htmlspecialchars($job['company_name']) ?>
-                                    </span>
-                                    <span class="badge bg-success-subtle text-success">
-                                        <?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?>
-                                    </span>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                        <div class="company-logo" style="<?= ui_avatar_style($job['company_name']) ?>">
+                                            <?= htmlspecialchars(ui_initials($job['company_name'])) ?>
+                                        </div>
+                                        <span class="small fw-semibold text-secondary text-truncate"><?= htmlspecialchars($job['company_name']) ?></span>
+                                    </div>
+                                    <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                        <span class="badge <?= ui_employment_badge_class($job['employment_type'] ?? 'Tam Zamanlı') ?>">
+                                            <?= htmlspecialchars($job['employment_type'] ?? 'Tam Zamanlı') ?>
+                                        </span>
+                                        <?php if (ui_is_new($job['created_at'] ?? null)): ?>
+                                            <span class="badge bg-warning text-dark">✨ Yeni</span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                                 <h5 class="fw-bold mb-2">
-                                    <a href="/jobs/<?= $job['id'] ?>" class="text-decoration-none text-dark">
+                                    <a href="/jobs/<?= $job['id'] ?>" class="text-decoration-none text-dark stretched-title">
                                         <?= htmlspecialchars($job['title']) ?>
                                     </a>
                                 </h5>
                                 <p class="text-muted small mb-2">
-                                    📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul, Türkiye') ?> · 
-                                    <?= htmlspecialchars($job['workplace_type'] ?? 'Hibrit') ?>
+                                    📍 <?= htmlspecialchars($job['location'] ?? 'İstanbul, Türkiye') ?>
+                                    · <?= ui_workplace_icon($job['workplace_type'] ?? 'Hibrit') ?> <?= htmlspecialchars($job['workplace_type'] ?? 'Hibrit') ?>
                                 </p>
-                                <p class="text-secondary small mb-3 text-truncate" style="max-height: 48px; overflow: hidden;">
-                                    <?= htmlspecialchars($job['description'] ?? 'Detaylı ilan açıklaması için tıklayın.') ?>
+                                <p class="text-secondary small mb-3 line-clamp-2">
+                                    <?= htmlspecialchars($job['description'] ?: 'Detaylı ilan açıklaması için tıklayın.') ?>
                                 </p>
                             </div>
 
                             <div class="pt-3 border-top mt-auto">
                                 <?php if (!empty($job['salary_min'])): ?>
                                     <div class="small mb-2">
-                                        <span class="text-muted">Maaş:</span>
+                                        <span class="text-muted">💰 Maaş:</span>
                                         <strong class="text-success">
-                                            <?= number_format($job['salary_min']) ?> - <?= number_format($job['salary_max'] ?? $job['salary_min']) ?> <?= htmlspecialchars($job['salary_currency'] ?? 'TRY') ?>
+                                            <?= ui_money($job['salary_min'], $job['salary_currency'] ?? 'TRY') ?>
+                                            <?php if (!empty($job['salary_max']) && $job['salary_max'] != $job['salary_min']): ?>
+                                                – <?= ui_money($job['salary_max'], $job['salary_currency'] ?? 'TRY') ?>
+                                            <?php endif; ?>
                                         </strong>
                                         <?php if (!empty($job['salary_converted'])): ?>
                                             <?php
@@ -202,7 +236,11 @@
                                     </div>
                                 <?php endif; ?>
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <small class="text-muted">#<?= htmlspecialchars((string)$job['id']) ?></small>
+                                    <?php if ($jobDeadline): ?>
+                                        <small class="<?= $jobDeadline['urgent'] ? 'text-danger fw-semibold' : 'text-muted' ?>">⏳ <?= htmlspecialchars($jobDeadline['label']) ?></small>
+                                    <?php else: ?>
+                                        <small class="text-muted">#<?= htmlspecialchars((string)$job['id']) ?></small>
+                                    <?php endif; ?>
                                     <a href="/jobs/<?= $job['id'] ?>" class="btn btn-sm btn-outline-primary fw-semibold">
                                         İlan Detayı & Başvur ➔
                                     </a>

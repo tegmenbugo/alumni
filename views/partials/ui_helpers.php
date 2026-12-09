@@ -1,0 +1,128 @@
+<?php
+/**
+ * Görünüm Yardımcıları (Hafta 13 - Arayüz Cilası)
+ * Mezunlar ve ilanlar sayfalarında ortak kullanılan küçük sunum fonksiyonları.
+ * Yalnızca görünüm katmanı içindir: veri üretmez, gelen değeri biçimlendirir.
+ * Birden fazla kez include edilse de fonksiyonlar bir kez tanımlanır.
+ */
+
+if (!function_exists('ui_initials')) {
+    /** "Battal Buğra Karataş" -> "BK", "Trendyol" -> "TR", "Lale Analytics (Demo)" -> "LA" */
+    function ui_initials(?string $name): string
+    {
+        // Parantez içini at, yalnızca harf/rakam gruplarını kelime say
+        $clean = preg_replace('/\([^)]*\)/u', ' ', (string)$name);
+        $parts = preg_split('/[^\p{L}\p{N}]+/u', trim($clean), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (count($parts) === 0) {
+            return '?';
+        }
+        if (count($parts) === 1) {
+            return mb_strtoupper(mb_substr($parts[0], 0, 2));
+        }
+        return mb_strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[count($parts) - 1], 0, 1));
+    }
+
+    /** İsme göre her zaman aynı kalan, marka paletine uygun avatar rengi (inline style). */
+    function ui_avatar_style(?string $seed): string
+    {
+        $palette = [
+            ['#eff6ff', '#1d4ed8', '#bfdbfe'], // mavi
+            ['#eef2ff', '#4338ca', '#c7d2fe'], // indigo
+            ['#ecfdf5', '#047857', '#a7f3d0'], // yeşil
+            ['#fffbeb', '#b45309', '#fde68a'], // amber
+            ['#fdf2f8', '#be185d', '#fbcfe8'], // pembe
+            ['#f5f3ff', '#6d28d9', '#ddd6fe'], // mor
+            ['#f0f9ff', '#0369a1', '#bae6fd'], // gök mavisi
+        ];
+        [$bg, $fg, $border] = $palette[crc32(mb_strtolower(trim((string)$seed))) % count($palette)];
+        return "background:{$bg};color:{$fg};border-color:{$border};";
+    }
+
+    /** Rol rozeti (navbar'daki renklerle aynı). */
+    function ui_role_badge_class(?string $role): string
+    {
+        return match ($role) {
+            'admin'   => 'bg-danger-subtle text-danger border border-danger-subtle',
+            'faculty' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+            'student' => 'bg-info-subtle text-info-emphasis border border-info-subtle',
+            default   => 'bg-success-subtle text-success border border-success-subtle',
+        };
+    }
+
+    function ui_role_label(?string $role): string
+    {
+        return match ($role) {
+            'admin'   => '👑 Admin',
+            'faculty' => '🏫 Akademisyen',
+            'student' => '📚 Öğrenci',
+            default   => '🎓 Mezun',
+        };
+    }
+
+    /** Hesap durumu rozeti: gerçek duruma göre renk ve etiket. */
+    function ui_status_badge(?string $status): array
+    {
+        return match ($status) {
+            'pending'   => ['bg-warning-subtle text-warning-emphasis', '⏳ Onay Bekliyor'],
+            'suspended' => ['bg-danger-subtle text-danger', '⛔ Askıda'],
+            default     => ['bg-success-subtle text-success', '● Aktif'],
+        };
+    }
+
+    /** Çalışma tipi rozeti. */
+    function ui_employment_badge_class(?string $type): string
+    {
+        return match ($type) {
+            'Staj'         => 'bg-info-subtle text-info-emphasis',
+            'Yarı Zamanlı' => 'bg-warning-subtle text-warning-emphasis',
+            'Sözleşmeli'   => 'bg-secondary-subtle text-secondary-emphasis',
+            'Freelance'    => 'bg-primary-subtle text-primary',
+            default        => 'bg-success-subtle text-success',
+        };
+    }
+
+    function ui_workplace_icon(?string $type): string
+    {
+        return match ($type) {
+            'Uzaktan / Remote' => '🌍',
+            'Ofisten'          => '🏢',
+            default            => '🔀',
+        };
+    }
+
+    /** "₺45.000" biçimi (para birimi sembolüyle, Türkçe binlik ayracı). */
+    function ui_money(float|int|string|null $amount, ?string $currency): string
+    {
+        if ($amount === null || $amount === '') {
+            return '-';
+        }
+        $symbols = ['TRY' => '₺', 'USD' => '$', 'EUR' => '€'];
+        $code = strtoupper((string)($currency ?: 'TRY'));
+        return ($symbols[$code] ?? $code . ' ') . number_format((float)$amount, 0, ',', '.');
+    }
+
+    /** İlan son 7 günde mi açıldı? */
+    function ui_is_new(?string $createdAt): bool
+    {
+        $ts = $createdAt ? strtotime($createdAt) : false;
+        return $ts !== false && $ts >= strtotime('-7 days');
+    }
+
+    /** Son başvuruya kalan gün: ['label' => '12 gün kaldı', 'urgent' => bool] veya null. */
+    function ui_deadline(?string $deadline): ?array
+    {
+        if (!$deadline) {
+            return null;
+        }
+        $end = strtotime(date('Y-m-d', strtotime($deadline)));
+        $today = strtotime(date('Y-m-d'));
+        if ($end === false || $end < $today) {
+            return null;
+        }
+        $days = (int)round(($end - $today) / 86400);
+        return [
+            'label'  => $days === 0 ? 'Bugün son gün' : "{$days} gün kaldı",
+            'urgent' => $days <= 7,
+        ];
+    }
+}
