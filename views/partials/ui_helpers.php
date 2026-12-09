@@ -122,6 +122,8 @@ if (!function_exists('ui_initials')) {
             'is bankasi'            => 'is-bankasi',
             'isbank'                => 'is-bankasi',
             'tumosan'               => 'tumosan',
+            'trakya birlik'         => 'trakya-birlik',
+            'trakyabirlik'          => 'trakya-birlik',
         ];
         $name = trim((string)$name);
         if ($name === '') {
