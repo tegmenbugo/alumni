@@ -18,7 +18,7 @@ class ApiJobController
 {
     private function getJsonInput(): array
     {
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         $data = json_decode($raw, true);
         return is_array($data) ? $data : [];
     }
@@ -54,7 +54,7 @@ class ApiJobController
         // Hafta 09 (Görev 4): AuthMiddleware - Yalnızca alumnus, faculty, admin ilan yayınlayabilir
         $authUser = AuthMiddleware::requireCanPostJob(true);
 
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         if (trim($raw) === '') {
             Response::json([
                 'error' => 'Boş istek gövdesi (Empty request body)',
@@ -154,7 +154,7 @@ class ApiJobController
         // Hafta 09 (Görev 4): AuthMiddleware - Yalnızca ilanın sahibi veya admin güncelleyebilir
         AuthMiddleware::requireCanManageJob($existing, true);
 
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         if (trim($raw) === '') {
             Response::json([
                 'error' => 'Boş istek gövdesi',

@@ -40,6 +40,52 @@ class Security
     }
 
     /**
+     * İstek gövdesi (JSON API'leri için). Üst düzeyde dizi olarak gelen değerler boş metne çevrilir
+     * ({"email":["a"]} eskiden 500 üretiyordu). Geçersiz JSON olduğu gibi döner; böylece mevcut
+     * "geçersiz JSON" hata yanıtları değişmez.
+     */
+    public static function requestBody(): string
+    {
+        static $body = null;
+        if ($body !== null) {
+            return $body;
+        }
+        $raw = (string)file_get_contents('php://input');
+        $data = json_decode($raw, true);
+        if (!is_array($data) || array_is_list($data)) {
+            return $body = $raw;
+        }
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $data[$key] = '';
+            }
+        }
+        return $body = (string)json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Form ve sorgu parametrelerini normalleştirir: hiçbir form alanı dizi beklemediği için
+     * dizi olarak gelen üst düzey değerler (?q[]=a, email[]=x) boş metne çevrilir.
+     * Böylece trim()/strlen() gibi metin işlemleri TypeError (500) üretmez; CSRF ve dil
+     * kontrolleri de bu değerleri okumadan önce çalışır.
+     */
+    public static function normalizeRequestInput(): void
+    {
+        foreach (['_GET', '_POST'] as $bag) {
+            foreach ($GLOBALS[$bag] as $key => $value) {
+                if (is_array($value)) {
+                    $GLOBALS[$bag][$key] = '';
+                }
+            }
+        }
+        foreach ($_REQUEST as $key => $value) {
+            if (is_array($value)) {
+                $_REQUEST[$key] = '';
+            }
+        }
+    }
+
+    /**
      * Oturum çerezini güvenli ayarlarla yapılandırır ve oturumu başlatır.
      */
     public static function startSecureSession(): void

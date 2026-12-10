@@ -128,7 +128,7 @@ class ApiController
     public function mailTest(): void
     {
         $adminUser = AuthMiddleware::requireRole(['admin'], true);
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         $data = json_decode($raw, true) ?: [];
 
         $toEmail = trim((string)($data['to_email'] ?? ($adminUser['email'] ?? '')));

@@ -15,7 +15,7 @@ class ApiApplicationController
 {
     private function getJsonInput(): array
     {
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         $data = json_decode($raw, true);
         return is_array($data) ? $data : [];
     }

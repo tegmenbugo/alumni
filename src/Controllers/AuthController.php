@@ -93,7 +93,7 @@ class AuthController
      */
     public function apiRegister(): void
     {
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         if (trim($raw) === '') {
             Response::json([
                 'error'   => 'Boş istek gövdesi (Empty request body)',
@@ -308,7 +308,7 @@ class AuthController
      */
     public function apiLogin(): void
     {
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         if (trim($raw) === '') {
             Response::json([
                 'error'   => 'Boş istek gövdesi (Empty request body)',
@@ -581,7 +581,7 @@ class AuthController
      */
     private function readJsonBody(): array
     {
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         if (trim((string)$raw) === '') {
             Response::json([
                 'error'   => 'Boş istek gövdesi (Empty request body)',

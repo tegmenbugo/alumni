@@ -48,6 +48,9 @@ use App\Controllers\AuthController;
 use App\Controllers\AdminController;
 use App\Controllers\DashboardController;
 
+// 1a. Girdi normalleştirme: ?q[]=a gibi dizi parametreleri metin bekleyen kodda 500 hatası üretiyordu
+\App\Core\Security::normalizeRequestInput();
+
 // 1b. Canlı Ortam Güvenliği (Hafta 13): güvenli oturum çerezi, güvenlik başlıkları ve CSRF doğrulaması
 \App\Core\Security::startSecureSession();
 \App\Core\Security::sendHeaders();

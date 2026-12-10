@@ -86,4 +86,12 @@ db_exec "UPDATE users SET password_hash='$HASH' WHERE email='dr.aydin@iu.edu.tr'
 ok "stored demo hash still rejected (api)" "$(code -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{"email":"dr.aydin@iu.edu.tr","password":"Alumni2026!"}')" 401
 ok "register with public demo password -> 422" "$(code -X POST $B/api/auth/register -H 'Content-Type: application/json' -d '{"name":"Demo Pw","email":"demo.pw@example.com","password":"Alumni2026!","password_confirm":"Alumni2026!","graduationYear":2023,"department":"Isletme","role":"alumnus"}')" 422
 
+echo "== robustness: 404 without redirect, array parameters"
+ok "unknown route -> 404 directly (no redirect)" "$(curl -s -o /dev/null -w '%{http_code}%{redirect_url}' $B/olmayan-sayfa)" 404
+ok "404 page does not echo ?reason text" "$(curl -s -G $B/404 --data-urlencode 'reason=SAHTE-MESAJ-123' --data-urlencode 'from=/SAHTE-YOL-456' | grep -c 'SAHTE-')" 0
+ok "array query param -> no 500 (jobs)" "$(code -g "$B/jobs?q[]=a&type[]=x")" 200
+ok "array query param -> no 500 (users)" "$(code -g "$B/users?q[]=a&year[]=1")" 200
+ok "array JSON field -> 422, not 500" "$(code -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{"email":["a"],"password":["b"]}')" 422
+ok "invalid JSON still -> 400" "$(code -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{bad')" 400
+
 summary

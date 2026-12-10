@@ -14,7 +14,7 @@ class ApiUserController
 {
     private function getJsonInput(): ?array
     {
-        $raw = file_get_contents('php://input');
+        $raw = \App\Core\Security::requestBody();
         if (empty($raw)) {
             return null;
         }
