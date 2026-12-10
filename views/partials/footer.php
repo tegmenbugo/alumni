@@ -26,6 +26,7 @@
                     <li><a href="/jobs"><?= __('Kariyer &amp; İlanlar') ?></a></li>
                     <li><a href="/users"><?= __('Mezun Rehberi') ?></a></li>
                     <li><a href="/about"><?= __('Hakkında') ?></a></li>
+                    <li><a href="/privacy"><?= __('Gizlilik') ?></a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-4">

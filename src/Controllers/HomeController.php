@@ -87,4 +87,10 @@ class HomeController
     {
         View::render('about');
     }
+
+    /** GET /privacy - Gizlilik ve Kişisel Veriler (kayıt formundaki onayın bağlantısı) */
+    public function privacy(): void
+    {
+        View::render('privacy');
+    }
 }

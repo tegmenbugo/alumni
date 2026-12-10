@@ -112,4 +112,10 @@ ok "deleted account cannot sign in" "$(code -X POST $B/api/auth/login -H "$J" -d
 T=$(tok $X /account)
 ok "admin cannot delete own account" "$(code -b $X -X POST $B/account/delete --data-urlencode "_csrf=$T" --data-urlencode 'delete_password=Guvenli2026!x' -d confirm_delete=1)" 403
 
+echo "== privacy page"
+ok "privacy page is public" "$(code $B/privacy)" 200
+ok "register consent links to the privacy page" "$(curl -s $B/register | grep -c 'href="/privacy" target="_blank"')" 1
+ok "footer links to the privacy page" "$(curl -s $B/ | grep -c 'href="/privacy">')" 1
+ok "privacy page in English" "$(curl -s -H 'Cookie: lang=en' $B/privacy | grep -c 'Privacy and Personal Data')" 2
+
 summary

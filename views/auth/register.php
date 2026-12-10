@@ -372,7 +372,7 @@
                                            type="checkbox" value="1" id="regTerms" name="terms"
                                            <?= !empty($old['terms']) ? 'checked' : '' ?> required>
                                     <label class="form-check-label small text-secondary" for="regTerms">
-                                        <?= __('Hesap türlerine ilişkin kuralları ve veri gizliliği ilkelerini okudum, kabul ediyorum.') ?> <span class="text-danger">*</span>
+                                        <?= __('Hesap türlerine ilişkin kuralları ve') ?> <a href="/privacy" target="_blank" rel="noopener"><?= __('veri gizliliği ilkelerini') ?></a><?= __(' okudum, kabul ediyorum.') ?> <span class="text-danger">*</span>
                                     </label>
                                     <?php if (!empty($errors['terms'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['terms']) ?></div>
