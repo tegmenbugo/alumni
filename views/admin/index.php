@@ -9,7 +9,7 @@
     <style>
         :root {
             --primary-navy: #1e3a8a;
-            --accent-blue: #2563eb;
+            --accent-blue: #1e3a8a;
             --light-bg: #f8fafc;
             --card-border: #e2e8f0;
         }
@@ -24,7 +24,7 @@
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
         }
         .admin-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            background: var(--brand-hero);
             color: #ffffff;
             padding: 40px 0 60px;
             border-radius: 0 0 24px 24px;

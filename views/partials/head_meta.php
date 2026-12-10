@@ -44,6 +44,41 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
             letter-spacing: -0.015em;
         }
         .text-gold { color: var(--brand-gold) !important; }
+
+        /* Tek palet (Hafta 14 tasarım): Bootstrap'in varsayılan mavisi (#0d6efd) yerine marka laciverdi.
+           Butonlar, bağlantılar, sayfalama, sekmeler ve form odakları aynı rengi kullanır. */
+        html body {
+            --bs-primary: #1e3a8a;
+            --bs-primary-rgb: 30, 58, 138;
+            --bs-primary-text-emphasis: #172f6e;
+            --bs-primary-bg-subtle: #e8edf7;
+            --bs-primary-border-subtle: #c3cfe8;
+            --bs-link-color: #1e3a8a;
+            --bs-link-color-rgb: 30, 58, 138;
+            --bs-link-hover-color: #0b1630;
+            --bs-link-hover-color-rgb: 11, 22, 48;
+            --brand-hero: linear-gradient(135deg, #0b1630 0%, #1e3a8a 100%);
+        }
+        html body .btn-primary {
+            --bs-btn-bg: #1e3a8a; --bs-btn-border-color: #1e3a8a;
+            --bs-btn-hover-bg: #172f6e; --bs-btn-hover-border-color: #172f6e;
+            --bs-btn-active-bg: #0b1630; --bs-btn-active-border-color: #0b1630;
+            --bs-btn-disabled-bg: #1e3a8a; --bs-btn-disabled-border-color: #1e3a8a;
+            --bs-btn-focus-shadow-rgb: 30, 58, 138;
+        }
+        html body .btn-outline-primary {
+            --bs-btn-color: #1e3a8a; --bs-btn-border-color: #1e3a8a;
+            --bs-btn-hover-bg: #1e3a8a; --bs-btn-hover-border-color: #1e3a8a;
+            --bs-btn-active-bg: #172f6e; --bs-btn-active-border-color: #172f6e;
+            --bs-btn-focus-shadow-rgb: 30, 58, 138;
+        }
+        html body .pagination { --bs-pagination-active-bg: #1e3a8a; --bs-pagination-active-border-color: #1e3a8a; --bs-pagination-color: #1e3a8a; --bs-pagination-hover-color: #0b1630; }
+        html body .nav-pills { --bs-nav-pills-link-active-bg: #1e3a8a; }
+        html body .nav-link { --bs-nav-link-color: #1e3a8a; --bs-nav-link-hover-color: #0b1630; }
+        html body .form-control:focus, html body .form-select:focus { border-color: #8da2d4; box-shadow: 0 0 0 .2rem rgba(30, 58, 138, .15); }
+        html body .form-check-input:checked { background-color: #1e3a8a; border-color: #1e3a8a; }
+        /* "Yeni" rozeti her yerde aynı: altın vurgu */
+        .badge-new { background: var(--brand-gold-soft) !important; color: #6b5317 !important; }
         /* Mobilde tablo -> kart listesi (.table-stack): satır kart olur, hücre etiketi data-label'dan gelir */
         @media (max-width: 767.98px) {
             .table-stack thead { display: none; }

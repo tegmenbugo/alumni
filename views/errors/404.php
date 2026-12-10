@@ -27,7 +27,7 @@
             overflow: hidden;
         }
         .error-header {
-            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            background: var(--brand-hero);
             color: white;
             padding: 40px 30px;
             text-align: center;

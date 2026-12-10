@@ -9,7 +9,7 @@
     <style>
         :root {
             --color-primary: #1e3a8a;
-            --color-accent: #2563eb;
+            --color-accent: #1e3a8a;
             --bg-app: #f8fafc;
             --bg-surface: #ffffff;
             --border-subtle: #e2e8f0;
@@ -21,7 +21,7 @@
         }
         .auth-wrapper { max-width: 980px; margin: 48px auto 60px; }
         .brand-panel {
-            background: linear-gradient(145deg, #1e3a8a 0%, #2563eb 100%);
+            background: var(--brand-hero);
             color: #ffffff;
             border-radius: 20px;
             padding: 40px;

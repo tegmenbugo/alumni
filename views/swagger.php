@@ -11,7 +11,7 @@
         *, *:before, *:after { box-sizing: inherit; }
         body { margin: 0; background: #fafafa; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         .swagger-custom-header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            background: var(--brand-hero);
             color: white;
             padding: 14px 24px;
             display: flex;

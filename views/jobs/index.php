@@ -9,7 +9,7 @@
     <style>
         :root {
             --primary-navy: #1e3a8a;
-            --accent-blue: #2563eb;
+            --accent-blue: #1e3a8a;
             --light-bg: #f8fafc;
             --card-border: #e2e8f0;
         }
@@ -24,7 +24,7 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.03);
         }
         .page-header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            background: var(--brand-hero);
             color: #ffffff;
             padding: 45px 0 55px;
             border-radius: 0 0 24px 24px;
@@ -77,11 +77,11 @@
             overflow: hidden;
             min-height: 2.6em;
         }
-        .job-card .stretched-title:hover { color: #2563eb !important; }
+        .job-card .stretched-title:hover { color: #1e3a8a !important; }
         /* Kartın tamamı ilana gider (stretched-link); buton üstte kalır ki hover durumu görünsün */
         .job-card { cursor: pointer; }
         .job-card .btn { position: relative; z-index: 2; }
-        .job-card:hover .stretched-title { color: #2563eb !important; }
+        .job-card:hover .stretched-title { color: #1e3a8a !important; }
     </style>
 </head>
 <body>
@@ -283,7 +283,7 @@
                                             <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?>
                                         </span>
                                         <?php if (ui_is_new($job['created_at'] ?? null)): ?>
-                                            <span class="badge bg-warning text-dark"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Yeni') ?></span>
+                                            <span class="badge badge-new"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Yeni') ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>

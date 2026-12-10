@@ -9,7 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
-            --color-accent: #2563eb;
+            --color-accent: #1e3a8a;
             --bg-app: #f8fafc;
             --bg-surface: #ffffff;
             --border-subtle: #e2e8f0;

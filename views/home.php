@@ -9,7 +9,7 @@
     <style>
         :root {
             --primary-blue: #1e3a8a;
-            --accent-blue: #2563eb;
+            --accent-blue: #1e3a8a;
             --light-bg: #f8fafc;
             --card-border: #e2e8f0;
         }
@@ -365,7 +365,7 @@
                             <span class="badge <?= ui_employment_badge_class($lj['employment_type'] ?? null) ?>"><?= htmlspecialchars(__($lj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                             <span class="badge bg-light text-secondary border"><?= ui_workplace_icon($lj['workplace_type'] ?? null) ?> <?= htmlspecialchars(__($lj['workplace_type'] ?? 'Hibrit')) ?></span>
                             <?php if (ui_is_new($lj['created_at'] ?? null)): ?>
-                                <span class="badge bg-danger-subtle text-danger"><?= __('Yeni') ?></span>
+                                <span class="badge badge-new"><?= __('Yeni') ?></span>
                             <?php endif; ?>
                         </div>
                         <div class="d-flex justify-content-between align-items-center small">

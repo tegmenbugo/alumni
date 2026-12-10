@@ -9,7 +9,7 @@
     <style>
         :root {
             --primary-navy: #1e3a8a;
-            --accent-blue: #2563eb;
+            --accent-blue: #1e3a8a;
             --light-bg: #f8fafc;
             --card-border: #e2e8f0;
         }

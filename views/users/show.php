@@ -9,7 +9,7 @@
     <style>
         :root {
             --primary-navy: #1e3a8a;
-            --accent-blue: #2563eb;
+            --accent-blue: #1e3a8a;
             --light-bg: #f8fafc;
             --card-border: #e2e8f0;
         }
@@ -23,7 +23,7 @@
             border-bottom: 1px solid var(--card-border);
         }
         .profile-header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            background: var(--brand-hero);
             color: white;
             padding: 50px 0 70px;
             border-radius: 0 0 24px 24px;
@@ -41,7 +41,7 @@
             height: 80px;
             border-radius: 50%;
             background: #eff6ff;
-            color: #2563eb;
+            color: #1e3a8a;
             display: flex;
             align-items: center;
             justify-content: center;

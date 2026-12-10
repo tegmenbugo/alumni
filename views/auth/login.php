@@ -9,7 +9,7 @@
     <style>
         :root {
             --color-primary: #1e3a8a;
-            --color-accent: #2563eb;
+            --color-accent: #1e3a8a;
             --color-gold: #f59e0b;
             --color-success: #10b981;
             --bg-app: #f8fafc;
@@ -31,7 +31,7 @@
             margin: 48px auto 60px;
         }
         .brand-panel {
-            background: linear-gradient(145deg, #1e3a8a 0%, #2563eb 100%);
+            background: var(--brand-hero);
             color: #ffffff;
             border-radius: 20px;
             padding: 40px;

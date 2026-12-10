@@ -21,7 +21,7 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
         body { background-color: #f8fafc; color: #0f172a; }
         .navbar-custom { background: #ffffff; border-bottom: 1px solid #e2e8f0; }
         .page-header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            background: var(--brand-hero);
             color: #ffffff;
             padding: 36px 0 54px;
             border-radius: 0 0 24px 24px;

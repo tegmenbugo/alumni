@@ -41,7 +41,7 @@ $langSwitchId = $langSwitchId ?? '';
     .lang-switch a:hover .lang-flag { opacity: 0.9; transform: translateY(-1px); }
     .lang-switch a.active { background: #eff6ff; }
     .lang-switch a.active .lang-flag { opacity: 1; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2), 0 0 0 3px #bfdbfe; }
-    .lang-switch a:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .lang-switch a:focus-visible { outline: 2px solid #1e3a8a; outline-offset: 2px; }
     @media (max-width: 991.98px) { .lang-switch { gap: 4px; } .lang-switch a { padding: 4px; } .lang-switch .lang-flag { width: 27px; height: 18px; } .site-navbar .navbar-toggler { padding: 4px 8px; } .site-navbar .navbar-brand { margin-right: 6px; } }
 </style>
 <?php endif; ?>
