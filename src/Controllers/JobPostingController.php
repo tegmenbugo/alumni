@@ -46,6 +46,9 @@ class JobPostingController
         $flashMessage = $_SESSION['jobs_flash'] ?? null;
         unset($_SESSION['jobs_flash']);
 
+        // Hafta 14: sıralama (varsayılan en yeni; sorgu zaten created_at DESC döner)
+        $jobs = self::sortJobs($jobs, (string)($_GET['sort'] ?? ''));
+
         // Hafta 14 geri bildirim: sayfa başına 12 ilan; kur dönüşümü yalnızca görünen ilanlar için yapılır
         $pager = Paginator::paginate($jobs, 12);
 
@@ -58,6 +61,34 @@ class JobPostingController
             'filters'     => $filters,
             'message'     => $flashMessage
         ]);
+    }
+
+    /**
+     * İlan listesi sıralaması:
+     *  - deadline: son başvuru tarihi en yakın olan önce; tarihsiz ilanlar sonda
+     *  - salary:   en yüksek maaş önce; farklı para birimleri TL karşılığına çevrilerek karşılaştırılır
+     *              (kur alınamazsa yalnızca TL ilanlar sıralanır), maaşsız ilanlar sonda
+     * Eşitlikte orijinal (en yeni) sıra korunur.
+     */
+    private static function sortJobs(array $jobs, string $sort): array
+    {
+        if (!in_array($sort, ['deadline', 'salary'], true)) {
+            return $jobs;
+        }
+        $keyed = [];
+        foreach (array_values($jobs) as $i => $job) {
+            if ($sort === 'deadline') {
+                $d = substr((string)($job['deadline'] ?? ''), 0, 10);
+                $key = $d !== '' ? $d : '9999-12-31';
+            } else {
+                $amount = (float)($job['salary_max'] ?: ($job['salary_min'] ?: 0));
+                $try = $amount > 0 ? ExchangeRateService::convert($amount, (string)($job['salary_currency'] ?: 'TRY'), 'TRY') : null;
+                $key = $try !== null ? -$try : PHP_FLOAT_MAX; // yüksek maaş önce
+            }
+            $keyed[] = [$key, $i, $job];
+        }
+        usort($keyed, static fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+        return array_column($keyed, 2);
     }
 
     /**

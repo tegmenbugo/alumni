@@ -136,4 +136,17 @@ ok "same status again sends no second email" "$(( $(mailcount 'Mülakat Aşamas�
 ok "applicant sees the readable status" "$(curl -s -b $S $B/my-applications | grep -c 'Mülakat Aşamasında')" 1
 ok "API rejects an unknown status (422)" "$(code -b $O -X PATCH $B/api/applications/$NAID -H "$J" -d '{"status":"hacked"}')" 422
 
+echo "== job sorting"
+ids() { curl -s "$B/jobs?$1" | python3 -c "import sys,re; print(' '.join(re.findall(r'href=\"/jobs/(\d+)\" class=\"[^\"]*stretched-title', sys.stdin.read())))"; }
+T=$(tok $O /jobs)
+curl -s -o /dev/null -b $O -c $O -X POST $B/jobs --data-urlencode "_csrf=$T" --data-urlencode 'title=Siralama Yakin Tarih' --data-urlencode 'company_name=Sira AS' --data-urlencode "deadline=$(python3 -c 'import datetime; print(datetime.date.today()+datetime.timedelta(days=1))')" --data-urlencode 'salary_min=1' --data-urlencode 'salary_max=2' --data-urlencode 'salary_currency=TRY'
+T=$(tok $O /jobs)
+curl -s -o /dev/null -b $O -c $O -X POST $B/jobs --data-urlencode "_csrf=$T" --data-urlencode 'title=Siralama Yuksek Maas' --data-urlencode 'company_name=Sira AS' --data-urlencode 'salary_min=900000' --data-urlencode 'salary_max=999999' --data-urlencode 'salary_currency=TRY'
+SA=$(curl -s "$B/api/jobs" | python3 -c "import json,sys; d=json.load(sys.stdin); print([j['id'] for j in d if j['title']=='Siralama Yakin Tarih'][0])")
+SB=$(curl -s "$B/api/jobs" | python3 -c "import json,sys; d=json.load(sys.stdin); print([j['id'] for j in d if j['title']=='Siralama Yuksek Maas'][0])")
+ok "sort=salary puts the highest salary first" "$(ids 'sort=salary' | awk '{print $1}')" "$SB"
+ok "sort=deadline puts the soonest deadline first" "$(ids 'sort=deadline' | awk '{print $1}')" "$SA"
+ok "unknown sort value is ignored safely" "$(code "$B/jobs?sort=x")" 200
+ok "quick-filter chips keep the sort" "$(curl -s "$B/jobs?sort=salary" | grep -c 'href="/jobs?type=Staj&amp;sort=salary"')" 1
+
 summary

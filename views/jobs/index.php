@@ -162,6 +162,9 @@
         <!-- Arama ve Filtreleme Kartı -->
         <div class="card card-custom p-3 mb-4">
             <form action="/jobs" method="GET" class="row g-2 align-items-center">
+                <?php if (in_array($_GET['sort'] ?? '', ['deadline', 'salary'], true)): ?>
+                    <input type="hidden" name="sort" value="<?= htmlspecialchars($_GET['sort']) ?>">
+                <?php endif; ?>
                 <div class="col-md-5">
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
@@ -207,7 +210,11 @@
                     ['workplace', 'Hibrit', '<i class="bi bi-shuffle" aria-hidden="true"></i> ' . __('Hibrit')],
                     ['workplace', 'Ofisten', '<i class="bi bi-building" aria-hidden="true"></i> ' . __('Ofisten')],
                 ];
-                $chipUrl = static function (array $params): string {
+                $jobsSort = in_array($_GET['sort'] ?? '', ['deadline', 'salary'], true) ? $_GET['sort'] : '';
+                $chipUrl = static function (array $params) use ($jobsSort): string {
+                    if ($jobsSort !== '') {
+                        $params['sort'] = $jobsSort; // sıralama bir filtre sayılmaz ama etiketlerde korunur
+                    }
                     return '/jobs' . ($params ? '?' . http_build_query($params) : '');
                 };
             ?>
@@ -236,9 +243,24 @@
                 <span class="small text-muted">
                     <strong class="text-dark"><?= $jobsResultCount ?></strong> <?= __('ilan listeleniyor') ?><?php if ($jobsActiveFilters): ?> · <?= __('{count} filtre aktif', ['count' => $jobsActiveFilters]) ?><?php endif; ?>
                 </span>
-                <?php if ($jobsActiveFilters): ?>
-                    <a href="/jobs" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> <?= __('Tümünü Temizle') ?></a>
-                <?php endif; ?>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <!-- Hafta 14: sıralama (filtreler korunur; maaş sıralaması para birimlerini TL karşılığına çevirerek yapılır) -->
+                    <form action="/jobs" method="GET" class="d-flex align-items-center gap-2" id="jobsSortForm">
+                        <?php foreach ($chipBase as $sortKeep => $sortVal): ?>
+                            <input type="hidden" name="<?= htmlspecialchars($sortKeep) ?>" value="<?= htmlspecialchars($sortVal) ?>">
+                        <?php endforeach; ?>
+                        <label for="jobsSort" class="small text-muted text-nowrap mb-0"><?= __('Sırala:') ?></label>
+                        <select name="sort" id="jobsSort" class="form-select form-select-sm" style="width: auto;">
+                            <option value=""><?= __('En yeni') ?></option>
+                            <option value="deadline"<?= $jobsSort === 'deadline' ? ' selected' : '' ?>><?= __('Son başvuru tarihi yaklaşan') ?></option>
+                            <option value="salary"<?= $jobsSort === 'salary' ? ' selected' : '' ?>><?= __('En yüksek maaş') ?></option>
+                        </select>
+                        <noscript><button type="submit" class="btn btn-sm btn-outline-primary"><?= __('Uygula') ?></button></noscript>
+                    </form>
+                    <?php if ($jobsActiveFilters): ?>
+                        <a href="/jobs" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> <?= __('Tümünü Temizle') ?></a>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
 
@@ -459,6 +481,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Sıralama seçimi değişince form kendiliğinden gönderilir
+        document.getElementById('jobsSort')?.addEventListener('change', (e) => e.target.form.submit());
+
         // Dinamik menüdeki 'İlan Yayınla (/jobs?new=1)' tıklandığında modalı aç
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);

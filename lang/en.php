@@ -853,4 +853,9 @@ return [
     'Parolayı göster' => 'Show password',
     'Parolayı gizle' => 'Hide password',
     'Ana içeriğe atla' => 'Skip to main content',
+    'Sırala:' => 'Sort:',
+    'En yeni' => 'Newest',
+    'Son başvuru tarihi yaklaşan' => 'Deadline soonest',
+    'En yüksek maaş' => 'Highest salary',
+    'Uygula' => 'Apply',
 ];
