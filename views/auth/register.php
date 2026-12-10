@@ -181,7 +181,7 @@
                                     <i class="bi bi-person" aria-hidden="true"></i> <?= __('Profilime Git') ?>
 
                                 </a>
-                                <a href="/jobs" class="btn btn-outline-success px-4 fw-semibold">
+                                <a href="/jobs" class="btn btn-outline-primary px-4 fw-semibold">
                                     <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İş İlanlarını Gör') ?>
 
                                 </a>

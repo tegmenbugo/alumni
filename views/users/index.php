@@ -266,7 +266,7 @@
 
                                             </a>
                                             <?php if (\App\Middlewares\AuthMiddleware::canEditUser((int)$user['id'])): ?>
-                                                <a href="/users/<?= $user['id'] ?>/edit" class="btn btn-outline-warning" title="<?= __('Düzenle') ?>">
+                                                <a href="/users/<?= $user['id'] ?>/edit" class="btn btn-outline-secondary" title="<?= __('Düzenle') ?>">
                                                     <i class="bi bi-pencil" aria-hidden="true"></i>
                                                 </a>
                                             <?php endif; ?>

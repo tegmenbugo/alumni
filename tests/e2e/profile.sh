@@ -51,7 +51,7 @@ ok "other profile: no edit button" "$(echo "$O" | grep -c 'href="/users/1/edit"'
 ok "other profile: no delete form" "$(echo "$O" | grep -c 'action="/users/1/delete"')" 0
 ok "other profile: seeded LinkedIn visible" "$(echo "$O" | grep -c 'class="social-btn"')" 2
 L=$(curl -s -b $P $B/users)
-ok "list: edit pencil only for own row" "$(echo "$L" | grep -c '/edit" class="btn btn-outline-warning"')" 1
+ok "list: edit pencil only for own row" "$(echo "$L" | grep -c '/edit" class="btn btn-outline-secondary"')" 1
 ok "list: member sees social icons (3 seeded + own)" "$(echo "$L" | grep -c 'bi-linkedin')" 4
 ok "edit someone else's profile -> 403" "$(code -b $P $B/users/1/edit)" 403
 ok "missing profile -> 404 page" "$(code -b $P $B/users/99999)" 404

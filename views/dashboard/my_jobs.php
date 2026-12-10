@@ -139,7 +139,7 @@
                                                                     <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= htmlspecialchars(ui_application_status($st)[1]) ?></option>
                                                                 <?php endforeach; ?>
                                                             </select>
-                                                            <button type="submit" class="btn btn-sm btn-outline-success"><?= __('Güncelle') ?></button>
+                                                            <button type="submit" class="btn btn-sm btn-outline-primary"><?= __('Güncelle') ?></button>
                                                         </form>
                                                     </td>
                                                 </tr>

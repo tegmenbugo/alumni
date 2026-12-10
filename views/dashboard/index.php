@@ -106,7 +106,7 @@
             <div class="col-md-4">
                 <div class="card card-custom p-4 h-100">
                     <div class="small text-muted fw-semibold"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap & Rol Yetkiniz') ?></div>
-                    <div class="h4 fw-bold text-primary mt-2 mb-1"><?= htmlspecialchars(ui_role_label($role)) ?></div>
+                    <div class="h4 fw-bold mt-2 mb-1" style="color: var(--brand-ink);"><?= htmlspecialchars(ui_role_label($role)) ?></div>
                     <div class="small text-muted">
                         <?php if ($canPostJob && $canApplyJob): ?>
                             <i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('İlan açabilir ve ilanlara başvurabilirsiniz.') ?>
@@ -126,9 +126,9 @@
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100">
                         <div class="small text-muted fw-semibold"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Yayınladığım İlanlar') ?></div>
-                        <div class="h4 fw-bold text-success mt-2 mb-1"><?= count($myJobs) ?> <?= __('İlan ·') ?> <?= (int)$incomingCount ?> <?= __('Başvuru') ?></div>
+                        <div class="h4 fw-bold mt-2 mb-1" style="color: var(--brand-ink);"><?= count($myJobs) ?> <?= __('İlan ·') ?> <?= (int)$incomingCount ?> <?= __('Başvuru') ?></div>
                         <div class="mt-2">
-                            <a href="/my-jobs" class="btn btn-sm btn-outline-success fw-semibold"><?= __('İlanlarımı & Adayları Yönet →') ?></a>
+                            <a href="/my-jobs" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('İlanlarımı & Adayları Yönet →') ?></a>
                         </div>
                     </div>
                 </div>
@@ -138,9 +138,9 @@
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100">
                         <div class="small text-muted fw-semibold"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvurularım') ?></div>
-                        <div class="h4 fw-bold text-info mt-2 mb-1"><?= count($myApplications) ?> <?= __('Aktif Başvuru') ?></div>
+                        <div class="h4 fw-bold mt-2 mb-1" style="color: var(--brand-ink);"><?= count($myApplications) ?> <?= __('Aktif Başvuru') ?></div>
                         <div class="mt-2">
-                            <a href="/my-applications" class="btn btn-sm btn-outline-info fw-semibold"><?= __('Başvuru Durumlarımı Gör →') ?></a>
+                            <a href="/my-applications" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Başvuru Durumlarımı Gör →') ?></a>
                         </div>
                     </div>
                 </div>
