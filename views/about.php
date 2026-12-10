@@ -7,120 +7,75 @@
     <?php include __DIR__ . '/partials/head_meta.php'; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        :root {
-            --primary-navy: #1e3a8a;
-            --accent-blue: #1e3a8a;
-            --light-bg: #f8fafc;
-            --card-border: #e2e8f0;
-        }
-        body {
-            background-color: var(--light-bg);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #1e293b;
-        }
-        .navbar-custom {
-            background: #ffffff;
-            border-bottom: 1px solid var(--card-border);
-        }
-        .about-card {
-            background: #ffffff;
-            border-radius: 20px;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-            padding: 40px;
-        }
+        body { background-color: #f8fafc; color: #1e293b; }
+        .navbar-custom { background: #ffffff; border-bottom: 1px solid #e2e8f0; }
+        /* Hafta 14 tasarım: kutu ızgarası yerine okunur, tek sütunlu bir metin sayfası */
+        .about-page { max-width: 760px; }
+        .about-page .lead { font-size: 1.15rem; line-height: 1.7; color: #334155; }
+        .about-page h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: .75rem; color: var(--brand-ink); }
+        .about-page p, .about-page li { line-height: 1.75; color: #334155; }
+        .about-page ul { padding-left: 1.2rem; }
+        .about-page li + li { margin-top: .35rem; }
+        .about-facts { border-top: 1px solid #e2e8f0; margin-top: 2.5rem; padding-top: 1.5rem; }
+        .about-facts dt { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+        .about-facts dd { margin-bottom: 1.1rem; color: var(--brand-ink); font-weight: 500; }
+        .about-links a { text-decoration: none; font-weight: 600; }
+        .about-links a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
 
-    <!-- Dinamik Rol Tabanlı Üst Navbar -->
     <?php
         $navbarId = 'aboutNav';
         $extraActions = '';
         include __DIR__ . '/partials/navbar.php';
     ?>
-    <div class="mb-4"></div>
 
-    <main id="main" class="container pb-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-9">
-                <div class="about-card">
-                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                        <span style="font-size: 2.5rem;"><i class="bi bi-bank" aria-hidden="true"></i></span>
-                        <div>
-                            <span class="badge bg-primary-subtle text-primary border px-3 py-1 rounded-pill mb-1">
-                                <?= __('YBSB3001 Web Programming') ?>
+    <main id="main" class="container py-5">
+        <article class="about-page mx-auto">
+            <span class="eyebrow"><?= __('Hakkında') ?></span>
+            <h1 class="h2 fw-bold mt-1 mb-3"><?= __('Mezunları ve öğrencileri aynı yerde buluşturan bir kariyer ağı') ?></h1>
+            <p class="lead">
+                <?= __('Alumni Tracking System, İstanbul Üniversitesi öğrencilerinin mezunlara ulaşabildiği, mezunların da iş ve staj ilanı paylaşabildiği bir portal. Proje, YBSB3001 Web Programming dersi için bir dönem boyunca adım adım geliştirildi.') ?>
+            </p>
 
-                            </span>
-                            <h1 class="h3 fw-bold mb-0 text-dark"><?= __('Proje Hakkında & Mimari Savunma') ?></h1>
-                        </div>
-                    </div>
+            <h2 class="fw-bold"><?= __('Neler yapabilirsiniz?') ?></h2>
+            <ul>
+                <li><?= __('Mezun rehberinde bölüme, mezuniyet yılına ve şirkete göre arama yapabilir, mezunların profillerini inceleyebilirsiniz.') ?></li>
+                <li><?= __('Mezun ve akademisyen hesaplarıyla iş ve staj ilanı yayınlayabilir, gelen başvuruları değerlendirebilirsiniz.') ?></li>
+                <li><?= __('Öğrenci ve mezun hesaplarıyla ilanlara başvurabilir, başvurunuzun durumunu takip edebilirsiniz; durum değiştiğinde e-posta alırsınız.') ?></li>
+                <li><?= __('Profilinize kısa bir biyografi, yetenekleriniz ve LinkedIn ile GitHub bağlantılarınızı ekleyebilirsiniz.') ?></li>
+                <li><?= __('Siteyi Türkçe veya İngilizce kullanabilirsiniz.') ?></li>
+            </ul>
 
-                    <p class="lead text-secondary mb-4">
-                        <strong><?= __('Mezun Takip Sistemi (Alumni Tracking System)') ?></strong><?= __(', İstanbul Üniversitesi İktisat Fakültesi Yönetim Bilişim Sistemleri Bölümü 2026-2027 Güz dönemi dönem projesi olarak geliştirilmiştir.') ?>
+            <h2 class="fw-bold"><?= __('Nasıl yapıldı?') ?></h2>
+            <p>
+                <?= __('Site, hazır bir framework kullanılmadan PHP 8.3 ile yazıldı; kod, dersin konularını izleyerek model, görünüm ve denetleyici katmanlarına ayrıldı. Veriler SQLite veritabanında tutuluyor. Site DigitalOcean üzerindeki bir sunucuda Docker ile çalışıyor; GitHub\'a gönderilen her değişiklik önce otomatik testlerden geçiyor, sonra kendiliğinden yayına alınıyor.') ?>
+            </p>
+            <p>
+                <?= __('Veri modeli, iş kuralları ve yetkilendirme kararları proje deposundaki teknik dokümanda haftalık olarak kayıt altına alındı.') ?>
+            </p>
 
-                    </p>
+            <dl class="about-facts row">
+                <dt class="col-sm-4"><?= __('Ders') ?></dt>
+                <dd class="col-sm-8"><?= __('YBSB3001 Web Programming · Doç. Dr. Emre Akadal') ?></dd>
+                <dt class="col-sm-4"><?= __('Geliştiren') ?></dt>
+                <dd class="col-sm-8"><a href="https://github.com/tegmenbugo" target="_blank" rel="noopener"><?= __('Battal Buğra Karataş') ?></a> · <?= __('İktisat Fakültesi, Yönetim Bilişim Sistemleri') ?></dd>
+                <dt class="col-sm-4"><?= __('Dönem') ?></dt>
+                <dd class="col-sm-8"><?= __('2026-2027 Güz') ?></dd>
+                <dt class="col-sm-4"><?= __('Kaynaklar') ?></dt>
+                <dd class="col-sm-8 about-links d-flex flex-column gap-1">
+                    <a href="https://github.com/tegmenbugo/alumni" target="_blank" rel="noopener"><?= __('Kaynak kodu (GitHub)') ?> ↗</a>
+                    <a href="https://github.com/tegmenbugo/alumni/blob/main/ddd.md" target="_blank" rel="noopener"><?= __('Teknik doküman: veri modeli ve iş kuralları') ?> ↗</a>
+                    <a href="/api/swagger"><?= __('REST API dokümantasyonu') ?></a>
+                    <a href="/privacy"><?= __('Gizlilik ve kişisel veriler') ?></a>
+                </dd>
+            </dl>
 
-                    <!-- Bilgi Izgarası -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block"><?= __('Öğretim Üyesi') ?></small>
-                                <strong class="text-dark"><?= __('Doç. Dr. Emre Akadal') ?></strong>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block"><?= __('Geliştirici & Öğrenci') ?></small>
-                                <strong class="text-primary"><?= __('Battal Buğra Karataş (@tegmenbugo)') ?></strong>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block"><?= __('Mimari Model') ?></small>
-                                <strong class="text-dark"><?= __('Saf (Native) PHP 8.3 OOP MVC') ?></strong>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 border">
-                                <small class="text-muted d-block"><?= __('Kalıcı Depolama') ?></small>
-                                <strong class="text-success"><?= __('SQLite / MySQL (Volume Mount)') ?></strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Canlı Sözleşmeler -->
-                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('Proje Yaşayan Sözleşmeleri (Living Contracts):') ?></h5>
-                    <div class="list-group mb-4">
-                        <a href="https://github.com/tegmenbugo/alumni/blob/main/ddd.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-                            <div>
-                                <h6 class="mb-1 fw-bold text-primary"><i class="bi bi-database" aria-hidden="true"></i> <?= __('ddd.md — Data Design Documentation') ?></h6>
-                                <small class="text-muted"><?= __('ERD diyagramı, DDL tabloları ve 1-N / N-M veri ilişkileri sözleşmesi.') ?></small>
-                            </div>
-                            <span>↗</span>
-                        </a>
-                        <a href="https://github.com/tegmenbugo/alumni/blob/main/brand.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-                            <div>
-                                <h6 class="mb-1 fw-bold text-primary"><i class="bi bi-palette" aria-hidden="true"></i> <?= __('brand.md — Marka Kimliği & Renk Paleti') ?></h6>
-                                <small class="text-muted"><?= __('İstanbul Üniversitesi kurumsal kimliği ve görsel dil standartları.') ?></small>
-                            </div>
-                            <span>↗</span>
-                        </a>
-                        <a href="https://github.com/tegmenbugo/alumni/blob/main/DESIGN.md" target="_blank" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-                            <div>
-                                <h6 class="mb-1 fw-bold text-primary"><i class="bi bi-rulers" aria-hidden="true"></i> <?= __('DESIGN.md — VoltAgent Standardında AI Tasarım Sistemi') ?></h6>
-                                <small class="text-muted"><?= __('Agent-readable CSS değişkenleri, tipografi ve bileşen spesifikasyonu.') ?></small>
-                            </div>
-                            <span>↗</span>
-                        </a>
-                    </div>
-
-                    <div class="text-center pt-3 border-top">
-                        <a href="/" class="btn btn-primary px-4 fw-semibold"><i class="bi bi-house" aria-hidden="true"></i> <?= __('Ana Sayfaya Dön') ?></a>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <p class="small text-muted mb-0">
+                <?= __('Bu site bir öğrenci projesidir; İstanbul Üniversitesi\'nin resmi bir hizmeti değildir.') ?>
+            </p>
+        </article>
     </main>
 
     <?php include __DIR__ . '/partials/footer.php'; ?>

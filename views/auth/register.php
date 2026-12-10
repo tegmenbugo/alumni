@@ -200,7 +200,7 @@
                                         <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Yeni Hesap') ?>
 
                                     </span>
-                                    <h2 class="h4 fw-bold mb-0"><?= __('Yeni Hesap Oluştur (Register)') ?></h2>
+                                    <h2 class="h4 fw-bold mb-0"><?= __('Yeni Hesap Oluştur') ?></h2>
                                 </div>
                                 <a href="/users" class="btn btn-sm btn-outline-secondary"><i class="bi bi-people" aria-hidden="true"></i> <?= __('Mezun Listesi') ?></a>
                             </div>
