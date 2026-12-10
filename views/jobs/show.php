@@ -40,14 +40,15 @@
     <?php
         include_once __DIR__ . '/../partials/ui_helpers.php';
         $showAuthUser   = \App\Middlewares\AuthMiddleware::user();
-        $isActiveJob    = ($job['status'] ?? 'active') === 'active';
+        $isExpiredJob   = \App\Models\JobPosting::isExpired($job);
+        $isActiveJob    = ($job['status'] ?? 'active') === 'active' && !$isExpiredJob;
         $isOwnJob       = $showAuthUser && ((int)($job['posted_by_user_id'] ?? 0) === (int)$showAuthUser['id']);
         $roleCanApply   = $showAuthUser && \App\Middlewares\AuthMiddleware::canApplyJob($job, $showAuthUser);
         $myApplication  = $myApplication ?? null;
         $hasLiveApplication = $myApplication && ($myApplication['status'] ?? '') !== 'withdrawn';
         $canManage      = $canManage ?? false;
         $applicationCount = $applicationCount ?? count($applications ?? []);
-        $statusLabel = match ($job['status'] ?? 'active') {
+        $statusLabel = $isExpiredJob ? ['bg-secondary', __('● Son Başvuru Tarihi Geçti')] : match ($job['status'] ?? 'active') {
             'active' => ['bg-success', __('● Başvuruya Açık')],
             'closed' => ['bg-secondary', __('● Başvurulara Kapandı')],
             default  => ['bg-warning text-dark', __('● Taslak')],
@@ -271,7 +272,9 @@
 
                     <?php elseif (!$isActiveJob): ?>
                         <h5 class="fw-bold mb-2"><i class="bi bi-pause-circle" aria-hidden="true"></i> <?= __('Başvurular kapandı') ?></h5>
-                        <p class="text-muted small mb-0"><?= __('Bu ilan artık başvuruya açık değil.') ?></p>
+                        <p class="text-muted small mb-0"><?= $isExpiredJob
+                            ? htmlspecialchars(__('Bu ilanın son başvuru tarihi ({date}) geçti.', ['date' => date('d.m.Y', strtotime($job['deadline']))]))
+                            : __('Bu ilan artık başvuruya açık değil.') ?></p>
 
                     <?php else: ?>
                         <h5 class="fw-bold mb-2"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Hemen Başvuru Yap') ?></h5>

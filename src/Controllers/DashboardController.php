@@ -32,7 +32,7 @@ class DashboardController
 
         $myJobs         = $canPostJob ? JobPosting::byUser($userId) : [];
         $myApplications = $canApplyJob ? JobApplication::forUser($userId) : [];
-        $openJobs       = array_slice(JobPosting::all(['status' => 'active']), 0, 4);
+        $openJobs       = array_slice(JobPosting::all(['status' => 'active', 'open' => true]), 0, 4);
 
         // İlan sahibi için toplam gelen başvuru sayısını hesapla
         $incomingCount = 0;

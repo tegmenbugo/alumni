@@ -82,6 +82,9 @@
                                         </a>
                                     </h5>
                                     <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
+                                    <?php if (\App\Models\JobPosting::isExpired($job)): ?>
+                                        <span class="badge bg-secondary-subtle text-secondary" title="<?= __('İlan listelerde görünmüyor ve başvuru almıyor. Düzenleyerek yeni bir tarih verebilirsiniz.') ?>"><i class="bi bi-hourglass-bottom" aria-hidden="true"></i> <?= __('Süresi doldu') ?></span>
+                                    <?php endif; ?>
                                 </div>
                                 <div class="small text-muted">
                                     <?= ui_company_icon($job['company_name']) ?> <?= htmlspecialchars($job['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($job['location'] ?? 'İstanbul')) ?> ·

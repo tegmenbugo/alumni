@@ -776,4 +776,9 @@ return [
     '{from}-{to} / {total} kayıt' => '{from}-{to} of {total}',
     'Önceki sayfa' => 'Previous page',
     'Sonraki sayfa' => 'Next page',
+    'Bu ilanın son başvuru tarihi geçti.' => 'The application deadline for this job has passed.',
+    '● Son Başvuru Tarihi Geçti' => '● Application Deadline Passed',
+    'Bu ilanın son başvuru tarihi ({date}) geçti.' => 'The application deadline for this job ({date}) has passed.',
+    'İlan listelerde görünmüyor ve başvuru almıyor. Düzenleyerek yeni bir tarih verebilirsiniz.' => 'The job is hidden from listings and does not accept applications. Edit it to set a new date.',
+    'Süresi doldu' => 'Expired',
 ];

@@ -26,7 +26,7 @@ class HomeController
             // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
             $latestJobs = array_slice(JobPosting::active(), 0, 3);
             $stats['users']      = User::count();
-            $stats['activeJobs'] = JobPosting::count(['status' => 'active']);
+            $stats['activeJobs'] = JobPosting::count(['status' => 'active', 'open' => true]);
             $stats['years']      = User::graduationYearRange();
             $stats['companies']  = User::companyCount();
         } catch (\Throwable $e) {

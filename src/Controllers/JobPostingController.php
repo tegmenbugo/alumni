@@ -32,6 +32,8 @@ class JobPostingController
             'employment_type' => $_GET['type'] ?? null,
             'workplace_type'  => $_GET['workplace'] ?? null,
             'q'               => $_GET['q'] ?? null,
+            // Süresi geçen ilanlar herkese açık listede gösterilmez (sahibi /my-jobs'ta görür)
+            'open'            => $statusFilter === 'active',
         ];
 
         $jobs = JobPosting::all(array_filter($filters));
@@ -199,6 +201,9 @@ class JobPostingController
         // ddd.md Kural 9.3: Yalnızca aktif ilanlara başvurulabilir
         if (($job['status'] ?? 'active') !== 'active') {
             $flash('warning', __('Bu ilan artık başvuruya açık değil.'));
+        }
+        if (JobPosting::isExpired($job)) {
+            $flash('warning', __('Bu ilanın son başvuru tarihi geçti.'));
         }
 
         $data = [

@@ -40,6 +40,10 @@ class ApiJobController
             'company'         => $_GET['company'] ?? null,
             'q'               => $_GET['q'] ?? null,
         ];
+        // Herkese açık "aktif" listede süresi geçen ilanlar yer almaz
+        if (($filters['status'] ?? null) === 'active') {
+            $filters['open'] = true;
+        }
 
         $jobs = JobPosting::all(array_filter($filters));
         Response::json(ExchangeRateService::attachSalaryConversions($jobs), 200);
@@ -318,6 +322,10 @@ class ApiJobController
 
         if (($job['status'] ?? 'active') !== 'active') {
             Response::json(['error' => 'İlan başvuruya kapalı (400)', 'message' => 'Yalnızca aktif ilanlara başvurulabilir (ddd.md Kural 9.3.1).'], 400);
+            return;
+        }
+        if (JobPosting::isExpired($job)) {
+            Response::json(['error' => 'İlan başvuruya kapalı (400)', 'message' => 'Bu ilanın son başvuru tarihi geçti (ddd.md Kural 9.3).'], 400);
             return;
         }
 

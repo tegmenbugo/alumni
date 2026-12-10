@@ -78,4 +78,18 @@ ok "admin role filter drops alumni" "$(echo "$ADMF" | grep -q 'owner.flow@exampl
 ok "admin bogus filter is ignored safely" "$(code -b $X "$B/admin?urole=hacker&upage=abc&jstatus=x")" 200
 ok "admin has no native confirm()" "$(curl -s -b $X $B/admin | grep -c 'onsubmit="return confirm(')" 0
 
+echo "== expired deadline"
+T=$(tok $O /jobs)
+curl -s -o /dev/null -b $O -c $O -X POST $B/jobs --data-urlencode "_csrf=$T" --data-urlencode 'title=Suresi Gecen Ilan' --data-urlencode 'company_name=Eski AS'
+EID=$(curl -s "$B/api/jobs" | python3 -c "import json,sys; d=json.load(sys.stdin); d=d.get('data',d) if isinstance(d,dict) else d; print([j['id'] for j in d if j['title']=='Suresi Gecen Ilan'][0])")
+db_exec "UPDATE job_postings SET deadline='2020-01-01' WHERE id=$EID"
+ok "expired job hidden from /jobs" "$(curl -s "$B/jobs?q=Suresi" | grep -c "href=\"/jobs/$EID\"")" 0
+ok "expired job hidden from API list" "$(curl -s $B/api/jobs | grep -c '"title": "Suresi Gecen Ilan"')" 0
+ok "expired job detail has no apply form" "$(curl -s -b $S $B/jobs/$EID | grep -c "action=\"/jobs/$EID/apply\"")" 0
+ok "API apply to expired job -> 400" "$(code -b $S -X POST $B/api/jobs/$EID/applications -H "$J" -d '{"cover_letter":"x"}')" 400
+T=$(tok $S /jobs/$EID)
+curl -s -o /dev/null -b $S -X POST $B/jobs/$EID/apply --data-urlencode "_csrf=$T" --data-urlencode 'cover_letter=x'
+ok "web apply to expired job is refused" "$(curl -s -b $S $B/jobs/$EID | grep -c 'son başvuru tarihi geçti')" 1
+ok "owner sees 'expired' badge" "$(curl -s -b $O $B/my-jobs | grep -c 'Süresi doldu')" 1
+
 summary
