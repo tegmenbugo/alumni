@@ -90,8 +90,19 @@ class ApiApplicationController
             Response::json(['error' => 'status alanı zorunludur (applied, reviewing, interview, accepted, rejected)'], 400);
             return;
         }
+        // Hafta 14: yalnızca tanımlı değerlendirme durumları kabul edilir (önceden her metin yazılabiliyordu)
+        if (!in_array($status, JobApplication::REVIEW_STATUSES, true)) {
+            Response::json([
+                'error'   => 'Geçersiz başvuru durumu (422)',
+                'message' => 'status şu değerlerden biri olmalıdır: ' . implode(', ', JobApplication::REVIEW_STATUSES),
+            ], 422);
+            return;
+        }
 
         $updated = JobApplication::updateStatus((int)$id, $status);
+        if ($updated) {
+            \App\Services\MailtrapService::notifyApplicationStatusChange($app, (string)$status);
+        }
         Response::json([
             'message'     => 'Başvuru durumu güncellendi',
             'application' => $updated

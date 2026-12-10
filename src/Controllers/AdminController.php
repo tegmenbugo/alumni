@@ -339,10 +339,18 @@ class AdminController
 
         $appId = (int)$id;
         $status = trim($_POST['status'] ?? 'applied');
-        $updated = JobApplication::updateStatus($appId, $status);
+        // Admin ayrıca "Geri Çekildi" atayabilir; izin dışı değer kabul edilmez
+        if (!in_array($status, [...JobApplication::REVIEW_STATUSES, 'withdrawn'], true)) {
+            $_SESSION['admin_flash_error'] = __('Geçersiz değerlendirme durumu.');
+            header('Location: /admin#apps-tab');
+            exit;
+        }
+        $before = JobApplication::find($appId);
+        $updated = $before ? JobApplication::updateStatus($appId, $status) : null;
 
         if ($updated) {
-            $_SESSION['admin_flash_success'] = __('Başvuru #{appId} durumu \'{status}\' olarak güncellendi.', ['appId' => $appId, 'status' => $updated['status']]);
+            MailtrapService::notifyApplicationStatusChange($before, $status);
+            $_SESSION['admin_flash_success'] = __('Başvuru #{appId} durumu güncellendi: {status}.', ['appId' => $appId, 'status' => JobApplication::statusLabel($status)]);
         } else {
             $_SESSION['admin_flash_error'] = __('Başvuru bulunamadı (ID: {appId}).', ['appId' => $appId]);
         }

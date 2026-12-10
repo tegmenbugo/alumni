@@ -205,13 +205,55 @@ class MailtrapService
     }
 
     /**
+     * 2b. Başvuru durumu değiştiğinde adaya bilgi gönderir (Hafta 14).
+     * Yalnızca anlamlı geçişlerde (inceleme, mülakat, kabul, olumsuz) ve durum gerçekten değiştiyse gönderilir;
+     * "Başvuru Alındı"ya dönüş ve adayın kendi geri çekmesi için e-posta gönderilmez.
+     *
+     * @param array $before JobApplication::find() satırı (applicant_email, job_title, job_company içerir)
+     */
+    public static function notifyApplicationStatusChange(array $before, string $newStatus): ?array
+    {
+        $messages = [
+            'reviewing' => ['Başvurunuz İncelemeye Alındı', 'İlan sahibi başvurunuzu incelemeye aldı. Değerlendirme sürecindeki gelişmeleri size bildireceğiz.'],
+            'interview' => ['Mülakat Aşamasına Geçtiniz', 'Tebrikler! Başvurunuz mülakat aşamasına alındı. İlan sahibi sizinle iletişime geçecektir.'],
+            'accepted'  => ['Başvurunuz Kabul Edildi', 'Tebrikler! Başvurunuz olumlu sonuçlandı. Sonraki adımlar için ilan sahibi sizinle iletişime geçecektir.'],
+            'rejected'  => ['Başvurunuz Hakkında', 'Başvurunuz için teşekkür ederiz. Bu pozisyon için değerlendirme olumsuz sonuçlandı. Diğer ilanlara göz atmaya devam edebilirsiniz.'],
+        ];
+        $email = (string)($before['applicant_email'] ?? '');
+        if ($email === '' || !isset($messages[$newStatus]) || ($before['status'] ?? '') === $newStatus) {
+            return null;
+        }
+
+        [$title, $sentence] = $messages[$newStatus];
+        $name    = htmlspecialchars($before['applicant_name'] ?? 'Değerli Üyemiz');
+        $job     = htmlspecialchars($before['job_title'] ?? 'İş İlanı');
+        $company = htmlspecialchars($before['job_company'] ?? '');
+        $appUrl  = rtrim((string)Env::get('APP_URL', 'http://localhost:8000'), '/');
+        $jobId   = (int)($before['job_posting_id'] ?? 0);
+
+        $html = self::wrapHtmlLayout(
+            $title,
+            "<p>Merhaba <strong>{$name}</strong>,</p>
+             <p><strong>{$company}</strong> bünyesindeki <strong>{$job}</strong> pozisyonuna yaptığınız başvurunun durumu güncellendi.</p>
+             <p>{$sentence}</p>
+             <p style=\"margin-top:20px;\">
+                <a href=\"{$appUrl}/my-applications\" style=\"background:#1e3a8a;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">Başvurularımı Görüntüle</a>
+                <a href=\"{$appUrl}/jobs/{$jobId}\" style=\"margin-left:8px;color:#1e3a8a;\">İlana git</a>
+             </p>"
+        );
+
+        return self::send($email, $before['applicant_name'] ?? '', "{$title}: " . ($before['job_title'] ?? 'İş İlanı'), $html, '', 'Application Status Update');
+    }
+
+    /**
      * 3. Admin rol veya hesap durumunu değiştirdiğinde kullanıcıya bilgi gönderir.
      */
     public static function sendRoleStatusChangedEmail(array $user): array
     {
         $name   = htmlspecialchars($user['name'] ?? 'Kullanıcı');
-        $role   = htmlspecialchars($user['role'] ?? 'alumnus');
-        $status = htmlspecialchars($user['status'] ?? 'active');
+        // E-postalar Türkçe: ham rol/durum kodları yerine okunur adlar
+        $role   = ['admin' => 'Yönetici', 'faculty' => 'Akademisyen', 'student' => 'Öğrenci'][$user['role'] ?? ''] ?? 'Mezun';
+        $status = ['pending' => 'Onay Bekliyor', 'suspended' => 'Askıya Alındı'][$user['status'] ?? ''] ?? 'Aktif';
         $email  = (string)($user['email'] ?? '');
 
         if ($email === '') {
@@ -223,8 +265,8 @@ class MailtrapService
             "<p>Merhaba <strong>{$name}</strong>,</p>
              <p>Sistem yöneticisi tarafından hesabınızın yetki ve erişim bilgileri güncellenmiştir:</p>
              <ul>
-                <li><strong>Yeni Sistem Rolü:</strong> <code>{$role}</code></li>
-                <li><strong>Hesap Durumu:</strong> <code>{$status}</code></li>
+                <li><strong>Hesap Türü:</strong> {$role}</li>
+                <li><strong>Hesap Durumu:</strong> {$status}</li>
              </ul>
              <p>Bir sonraki oturumunuzda yeni yetkileriniz aktif olacaktır.</p>"
         );

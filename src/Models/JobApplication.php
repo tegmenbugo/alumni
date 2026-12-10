@@ -101,6 +101,22 @@ class JobApplication
     // CRUD METODLARI
     // =========================================================================
 
+    /** İlan sahibinin/admin'in atayabildiği değerlendirme durumları */
+    public const REVIEW_STATUSES = ['applied', 'reviewing', 'interview', 'accepted', 'rejected'];
+
+    /** Durum kodunun arayüz dilindeki okunur adı */
+    public static function statusLabel(string $status): string
+    {
+        return match ($status) {
+            'reviewing' => __('İnceleniyor'),
+            'interview' => __('Mülakat Aşamasında'),
+            'accepted'  => __('Kabul Edildi'),
+            'rejected'  => __('Olumsuz Sonuçlandı'),
+            'withdrawn' => __('Geri Çekildi'),
+            default     => __('Başvuru Alındı'),
+        };
+    }
+
     /**
      * Tüm başvuruları listeler (Doğrudan Rota için).
      */

@@ -849,4 +849,5 @@ return [
     'veri gizliliği ilkelerini' => 'data privacy principles',
     'Gizlilik' => 'Privacy',
     ' okudum, kabul ediyorum.' => '.',
+    'Başvuru #{appId} durumu güncellendi: {status}.' => 'Application #{appId} status updated: {status}.',
 ];

@@ -118,4 +118,22 @@ ok "register consent links to the privacy page" "$(curl -s $B/register | grep -c
 ok "footer links to the privacy page" "$(curl -s $B/ | grep -c 'href="/privacy">')" 1
 ok "privacy page in English" "$(curl -s -H 'Cookie: lang=en' $B/privacy | grep -c 'Privacy and Personal Data')" 2
 
+echo "== applicant is emailed when the status changes"
+T=$(tok $O /jobs)
+curl -s -o /dev/null -b $O -c $O -X POST $B/jobs --data-urlencode "_csrf=$T" --data-urlencode 'title=Bildirim Test Ilani' --data-urlencode 'company_name=Bildirim AS'
+NID=$(curl -s "$B/api/jobs" | python3 -c "import json,sys; d=json.load(sys.stdin); d=d.get('data',d) if isinstance(d,dict) else d; print([j['id'] for j in d if j['title']=='Bildirim Test Ilani'][0])")
+T=$(tok $S /jobs/$NID)
+curl -s -o /dev/null -b $S -X POST $B/jobs/$NID/apply --data-urlencode "_csrf=$T" --data-urlencode 'cover_letter=Merhaba, ilgileniyorum'
+NAID=$(curl -s -b $O $B/my-jobs | grep -o "my-jobs/$NID/applications/[0-9]*/status" | head -1 | grep -o '[0-9]*/status' | grep -o '^[0-9]*')
+mailcount() { docker exec "$CONTAINER" sh -c "grep -c '$1' /var/www/html/logs/mail.log 2>/dev/null || true"; }
+BEFORE=$(mailcount 'Mülakat Aşamasına Geçtiniz')
+T=$(tok $O /my-jobs)
+curl -s -o /dev/null -b $O -X POST $B/my-jobs/$NID/applications/$NAID/status --data-urlencode "_csrf=$T" -d status=interview
+ok "interview status emails the applicant" "$(( $(mailcount 'Mülakat Aşamasına Geçtiniz') - BEFORE ))" 1
+T=$(tok $O /my-jobs)
+curl -s -o /dev/null -b $O -X POST $B/my-jobs/$NID/applications/$NAID/status --data-urlencode "_csrf=$T" -d status=interview
+ok "same status again sends no second email" "$(( $(mailcount 'Mülakat Aşamasına Geçtiniz') - BEFORE ))" 1
+ok "applicant sees the readable status" "$(curl -s -b $S $B/my-applications | grep -c 'Mülakat Aşamasında')" 1
+ok "API rejects an unknown status (422)" "$(code -b $O -X PATCH $B/api/applications/$NAID -H "$J" -d '{"status":"hacked"}')" 422
+
 summary

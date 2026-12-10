@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\JobPosting;
 use App\Models\JobApplication;
 use App\Models\Skill;
+use App\Services\MailtrapService;
 
 /**
  * DashboardController (Kullanıcıya Özel Sayfalar - Hafta 09 Görev 7)
@@ -199,19 +200,6 @@ class DashboardController
         };
     }
 
-    /** Başvuru durum kodunun okunur adı */
-    private static function applicationStatusLabel(string $status): string
-    {
-        return match ($status) {
-            'reviewing' => __('İnceleniyor'),
-            'interview' => __('Mülakat Aşamasında'),
-            'accepted'  => __('Kabul Edildi'),
-            'rejected'  => __('Olumsuz Sonuçlandı'),
-            'withdrawn' => __('Geri Çekildi'),
-            default     => __('Başvuru Alındı'),
-        };
-    }
-
     /** Düzenleme/silme için ilanı bulur ve sahiplik (veya admin) yetkisini doğrular */
     private function ownedJobOr404(string $jobId): array
     {
@@ -346,7 +334,7 @@ class DashboardController
         }
 
         $status  = trim($_POST['status'] ?? 'reviewing');
-        $allowed = ['applied', 'reviewing', 'interview', 'accepted', 'rejected'];
+        $allowed = JobApplication::REVIEW_STATUSES;
 
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
@@ -356,7 +344,8 @@ class DashboardController
             $_SESSION['user_flash_error'] = __('Geçersiz değerlendirme durumu.');
         } else {
             JobApplication::updateStatus($aId, $status);
-            $_SESSION['user_flash_success'] = __('{applicant_name} adlı adayın başvuru durumu güncellendi: {status}.', ['applicant_name' => $app['applicant_name'], 'status' => self::applicationStatusLabel($status)]);
+            MailtrapService::notifyApplicationStatusChange($app, $status);
+            $_SESSION['user_flash_success'] = __('{applicant_name} adlı adayın başvuru durumu güncellendi: {status}.', ['applicant_name' => $app['applicant_name'], 'status' => JobApplication::statusLabel($status)]);
         }
 
         header('Location: /my-jobs');
