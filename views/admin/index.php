@@ -89,18 +89,18 @@
         </div>
     </header>
 
-    <main class="container pb-5" style="position: relative; z-index: 2;">
+    <main id="main" class="container pb-5" style="position: relative; z-index: 2;">
         <!-- Flash Bildirimler -->
         <?php if (!empty($flashSuccess)): ?>
             <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4 rounded-3" role="alert">
                 <?= htmlspecialchars($flashSuccess) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
             </div>
         <?php endif; ?>
         <?php if (!empty($flashError)): ?>
             <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4 rounded-3" role="alert">
                 <?= htmlspecialchars($flashError) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
             </div>
         <?php endif; ?>
 
@@ -562,7 +562,7 @@
                 <form action="/admin/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
                         <h5 class="modal-title fw-bold"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Rol Atamalı Yeni Kullanıcı Ekle') ?></h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">
                         <div class="col-12">

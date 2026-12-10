@@ -106,7 +106,7 @@
         </div>
     </div>
 
-    <main class="container pb-5">
+    <main id="main" class="container pb-5">
         <div class="row justify-content-center">
             <div class="col-lg-9">
                 <div class="profile-card">

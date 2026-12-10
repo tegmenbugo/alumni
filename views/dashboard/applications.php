@@ -55,17 +55,17 @@
         </div>
     </header>
 
-    <main class="container pb-5" style="position: relative; z-index: 2;">
+    <main id="main" class="container pb-5" style="position: relative; z-index: 2;">
         <?php if (!empty($flashSuccess)): ?>
             <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3 shadow-sm">
                 <?= htmlspecialchars($flashSuccess) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
             </div>
         <?php endif; ?>
         <?php if (!empty($flashError)): ?>
             <div class="alert alert-danger alert-dismissible fade show mb-4 rounded-3 shadow-sm">
                 <?= htmlspecialchars($flashError) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
             </div>
         <?php endif; ?>
 

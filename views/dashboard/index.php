@@ -82,7 +82,7 @@
         </div>
     </header>
 
-    <main class="container pb-5" style="position: relative; z-index: 2;">
+    <main id="main" class="container pb-5" style="position: relative; z-index: 2;">
         <?php
             // Hafta 14 geri bildirim: eksik profil alanları için hatırlatma (ağ kalitesi)
             $missingProfile = [];

@@ -95,7 +95,7 @@
         </div>
     </header>
 
-    <main class="container mb-5" style="margin-top: -35px; position: relative; z-index: 2;">
+    <main id="main" class="container mb-5" style="margin-top: -35px; position: relative; z-index: 2;">
         <?php if (!empty($flash)): ?>
             <?php $flashIcon = '<i class="bi bi-' . (['success' => 'check-circle', 'info' => 'info-circle', 'warning' => 'exclamation-triangle', 'danger' => 'x-octagon'][$flash['type']] ?? 'info-circle') . '" aria-hidden="true"></i>'; ?>
             <div class="alert alert-<?= htmlspecialchars($flash['type']) ?> alert-dismissible fade show mb-4 shadow-sm" role="alert">

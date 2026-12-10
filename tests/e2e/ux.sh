@@ -103,4 +103,12 @@ ok "TR detail shows Turkish title" "$(curl -s $B/jobs/$NJID | grep -c '<h1 class
 ok "EN detail shows English title" "$(curl -s -H 'Cookie: lang=en' $B/jobs/$NJID | grep -c '<h1 class="h2 fw-bold mb-1">Data Analyst</h1>')" 1
 ok "EN shows seeded English title for job 1" "$(curl -s -H 'Cookie: lang=en' $B/jobs/1 | grep -q 'Junior Backend Developer (PHP' && echo yes)" yes
 ok "title_en over 120 chars -> 422" "$(code -b $MZ -X POST $B/api/jobs -H "$J" -d "{\"title\":\"Uzun\",\"company_name\":\"X\",\"title_en\":\"$(python3 -c 'print("a"*121)')\"}")" 422
+echo "== accessibility basics"
+ok "skip link to main content" "$(curl -s $B/jobs | grep -c 'href="#main" class="visually-hidden-focusable skip-link"')" 1
+ok "main landmark target exists" "$(curl -s $B/jobs | grep -c '<main id="main"')" 1
+ok "logo SVG mask ids are unique per page" "$(curl -s $B/ | grep -o 'mask id="[^"]*"' | sort | uniq -d | wc -l | tr -d ' ')" 0
+ok "close buttons have an accessible name" "$(curl -s $B/jobs | grep -o '<button[^>]*btn-close[^>]*>' | grep -vc 'aria-label')" 0
+ok "new-job form labels are linked to fields" "$(curl -s $B/jobs | grep -c 'for="new-job-title"')" 1
+ok "about page has an h1" "$(curl -s $B/about | grep -c '<h1')" 1
+
 summary

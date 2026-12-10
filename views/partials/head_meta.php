@@ -62,6 +62,11 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
             .table-stack td.stack-actions .d-inline-flex { display: flex !important; width: 100%; }
             .table-stack td.stack-actions .d-inline-flex > * { flex: 1; }
         }
+        /* Klavye kullanıcıları için "Ana içeriğe atla" bağlantısı (yalnızca odaklanınca görünür) */
+        .skip-link:focus {
+            position: fixed; top: 8px; left: 8px; z-index: 2000;
+            background: #1e3a8a; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600;
+        }
         /* Flex içinde metnin kısalabilmesi için (text-truncate / line-clamp ile birlikte) */
         .min-w-0 { min-width: 0; }
         /* Şirket logoları (Hafta 14): kare kutu ve satır içi küçük işaret */

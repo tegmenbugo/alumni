@@ -85,7 +85,7 @@
         include __DIR__ . '/../partials/navbar.php';
     ?>
 
-    <main class="container auth-wrapper">
+    <main id="main" class="container auth-wrapper">
         <div class="row g-4 align-items-stretch">
             <!-- Sol Panel: Marka & Rol Yetkilendirme Bilgilendirmesi (ddd.md Bölüm 8) -->
             <div class="col-lg-5 order-2 order-lg-1">
@@ -333,7 +333,7 @@
                                     <input type="password" id="regPassword" name="password"
                                            class="form-control <?= !empty($errors['password']) ? 'is-invalid' : '' ?>"
                                            placeholder="<?= __('En az 6 karakter (harf + rakam)') ?>" required>
-                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePass('regPassword', this)"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                                    <button class="btn btn-outline-secondary" type="button" aria-label="<?= __('Parolayı göster') ?>" onclick="togglePass('regPassword', this)"><i class="bi bi-eye" aria-hidden="true"></i></button>
                                     <?php if (!empty($errors['password'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['password']) ?></div>
                                     <?php endif; ?>
@@ -349,7 +349,7 @@
                                     <input type="password" id="regPasswordConfirm" name="password_confirm"
                                            class="form-control <?= !empty($errors['password_confirm']) ? 'is-invalid' : '' ?>"
                                            placeholder="<?= __('Parolayı tekrar giriniz') ?>" required>
-                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePass('regPasswordConfirm', this)"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                                    <button class="btn btn-outline-secondary" type="button" aria-label="<?= __('Parolayı göster') ?>" onclick="togglePass('regPasswordConfirm', this)"><i class="bi bi-eye" aria-hidden="true"></i></button>
                                     <?php if (!empty($errors['password_confirm'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars($errors['password_confirm']) ?></div>
                                     <?php endif; ?>
@@ -427,9 +427,11 @@
             if (el.type === 'password') {
                 el.type = 'text';
                 btn.innerHTML = '<i class="bi bi-eye-slash" aria-hidden="true"></i>';
+                btn.setAttribute('aria-label', '<?= __js('Parolayı gizle') ?>');
             } else {
                 el.type = 'password';
                 btn.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
+                btn.setAttribute('aria-label', '<?= __js('Parolayı göster') ?>');
             }
         }
 

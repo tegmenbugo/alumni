@@ -49,7 +49,7 @@
     ?>
     <div class="mb-4"></div>
 
-    <main class="container pb-5">
+    <main id="main" class="container pb-5">
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <div class="form-card">

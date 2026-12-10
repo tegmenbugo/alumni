@@ -110,7 +110,7 @@
         </div>
     </header>
 
-    <main class="container mb-5" style="position: relative; z-index: 2;">
+    <main id="main" class="container mb-5" style="position: relative; z-index: 2;">
         <!-- Bildirim Alanı -->
         <?php if (!empty($message)): ?>
             <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
@@ -302,24 +302,24 @@
                     </div>
                     <div class="modal-body p-4 row g-3">
                         <div class="col-12">
-                            <label class="form-label fw-semibold small"><?= __('Ad Soyad *') ?></label>
-                            <input type="text" name="name" class="form-control" placeholder="<?= __('Örn: Mehmet Can') ?>" required>
+                            <label for="add-user-name" class="form-label fw-semibold small"><?= __('Ad Soyad *') ?></label>
+                            <input id="add-user-name" type="text" name="name" class="form-control" placeholder="<?= __('Örn: Mehmet Can') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('E-Posta') ?></label>
-                            <input type="email" name="email" class="form-control" placeholder="<?= __('mehmet.can@alumni.iu.edu.tr') ?>">
+                            <label for="add-user-email" class="form-label fw-semibold small"><?= __('E-Posta') ?></label>
+                            <input id="add-user-email" type="email" name="email" class="form-control" placeholder="<?= __('mehmet.can@alumni.iu.edu.tr') ?>">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('Mezuniyet Yılı') ?></label>
-                            <input type="number" name="graduationYear" class="form-control" placeholder="2024" min="1950" max="2040" value="2025">
+                            <label for="add-user-graduationYear" class="form-label fw-semibold small"><?= __('Mezuniyet Yılı') ?></label>
+                            <input id="add-user-graduationYear" type="number" name="graduationYear" class="form-control" placeholder="2024" min="1950" max="2040" value="2025">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('Bölüm') ?></label>
-                            <input type="text" name="department" class="form-control" value="Yönetim Bilişim Sistemleri">
+                            <label for="add-user-department" class="form-label fw-semibold small"><?= __('Bölüm') ?></label>
+                            <input id="add-user-department" type="text" name="department" class="form-control" value="Yönetim Bilişim Sistemleri">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('Şirket / Kurum') ?></label>
-                            <input type="text" name="company" class="form-control" placeholder="<?= __('Örn: Getir') ?>">
+                            <label for="add-user-company" class="form-label fw-semibold small"><?= __('Şirket / Kurum') ?></label>
+                            <input id="add-user-company" type="text" name="company" class="form-control" placeholder="<?= __('Örn: Getir') ?>">
                         </div>
                     </div>
                     <div class="modal-footer p-3 bg-light rounded-bottom-4">

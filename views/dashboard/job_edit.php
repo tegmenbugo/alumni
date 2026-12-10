@@ -53,7 +53,7 @@ $hasEnglish = trim((string)($old['title_en'] ?? '') . ($old['description_en'] ??
         </div>
     </header>
 
-    <main class="container pb-5" style="position: relative; z-index: 2; max-width: 920px;">
+    <main id="main" class="container pb-5" style="position: relative; z-index: 2; max-width: 920px;">
         <?php if (!empty($errors)): ?>
             <div class="alert alert-danger mb-4 rounded-3 shadow-sm" role="alert">
                 <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <?= __('Lütfen işaretli alanları düzeltin.') ?>

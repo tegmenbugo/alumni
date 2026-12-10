@@ -123,7 +123,7 @@
         </div>
     </header>
 
-    <main class="container mb-5" style="position: relative; z-index: 2;">
+    <main id="main" class="container mb-5" style="position: relative; z-index: 2;">
         <?php
             $jobsAuthUser = \App\Middlewares\AuthMiddleware::user();
             $canPostJob = \App\Middlewares\AuthMiddleware::canPostJob($jobsAuthUser);
@@ -155,7 +155,7 @@
                 <div class="flex-grow-1">
                     <?= htmlspecialchars($message) ?>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= __('Kapat') ?>"></button>
             </div>
         <?php endif; ?>
 
@@ -165,13 +165,13 @@
                 <div class="col-md-5">
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
-                        <input type="text" name="q" class="form-control border-start-0" 
+                        <input type="text" name="q" class="form-control border-start-0" aria-label="<?= __('İlan ara') ?>" 
                                placeholder="<?= __('Pozisyon, şirket veya anahtar kelime...') ?>" 
                                value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <select name="type" class="form-select">
+                    <select name="type" class="form-select" aria-label="<?= __('Çalışma Şekli') ?>">
                         <option value=""><?= __('Tüm Çalışma Şekilleri') ?></option>
                         <option value="Tam Zamanlı" <?= (($_GET['type'] ?? '') === 'Tam Zamanlı') ? 'selected' : '' ?>><?= __('Tam Zamanlı') ?></option>
                         <option value="Yarı Zamanlı" <?= (($_GET['type'] ?? '') === 'Yarı Zamanlı') ? 'selected' : '' ?>><?= __('Yarı Zamanlı') ?></option>
@@ -180,7 +180,7 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <select name="workplace" class="form-select">
+                    <select name="workplace" class="form-select" aria-label="<?= __('Çalışma Ortamı') ?>">
                         <option value=""><?= __('Tüm Ortamlar') ?></option>
                         <option value="Hibrit" <?= (($_GET['workplace'] ?? '') === 'Hibrit') ? 'selected' : '' ?>><?= __('Hibrit') ?></option>
                         <option value="Uzaktan / Remote" <?= (($_GET['workplace'] ?? '') === 'Uzaktan / Remote') ? 'selected' : '' ?>><?= __('Uzaktan') ?></option>
@@ -339,7 +339,7 @@
                 <form action="/jobs" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
                         <h5 class="modal-title fw-bold" id="newJobModalLabel"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Yeni Kariyer / Staj İlanı Yayınla') ?></h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">
                         <?php if (!$jobsAuthUser): ?>
@@ -358,21 +358,21 @@
                             </div>
                         <?php endif; ?>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('Pozisyon Başlığı * (Maks 120 Karakter)') ?></label>
-                            <input type="text" name="title" class="form-control" placeholder="<?= __('Örn: Junior Backend Developer') ?>" maxlength="120" required>
+                            <label for="new-job-title" class="form-label fw-semibold small"><?= __('Pozisyon Başlığı * (Maks 120 Karakter)') ?></label>
+                            <input id="new-job-title" type="text" name="title" class="form-control" placeholder="<?= __('Örn: Junior Backend Developer') ?>" maxlength="120" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('Şirket Adı * (Maks 120 Karakter)') ?></label>
-                            <input type="text" name="company_name" class="form-control" placeholder="<?= __('Örn: Trendyol') ?>" maxlength="120" required>
+                            <label for="new-job-company-name" class="form-label fw-semibold small"><?= __('Şirket Adı * (Maks 120 Karakter)') ?></label>
+                            <input id="new-job-company-name" type="text" name="company_name" class="form-control" placeholder="<?= __('Örn: Trendyol') ?>" maxlength="120" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold small"><?= __('Yayınlayan Hesap (Oturum)') ?></label>
-                            <input type="text" class="form-control bg-light" readonly
+                            <label for="new-job-field368" class="form-label fw-semibold small"><?= __('Yayınlayan Hesap (Oturum)') ?></label>
+                            <input id="new-job-field368" type="text" class="form-control bg-light" readonly
                                    value="<?= $jobsAuthUser ? htmlspecialchars($jobsAuthUser['name'] . ' (' . ui_role_label($jobsAuthUser['role'] ?? null) . ')') : __('Giriş yapılmadı') ?>">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small"><?= __('Çalışma Şekli') ?></label>
-                            <select name="employment_type" class="form-select">
+                            <label for="new-job-employment-type" class="form-label fw-semibold small"><?= __('Çalışma Şekli') ?></label>
+                            <select id="new-job-employment-type" name="employment_type" class="form-select">
                                 <option value="Tam Zamanlı"><?= __('Tam Zamanlı') ?></option>
                                 <option value="Yarı Zamanlı"><?= __('Yarı Zamanlı') ?></option>
                                 <option value="Staj"><?= __('Staj') ?></option>
@@ -380,24 +380,24 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small"><?= __('Ortam Modeli') ?></label>
-                            <select name="workplace_type" class="form-select">
+                            <label for="new-job-workplace-type" class="form-label fw-semibold small"><?= __('Ortam Modeli') ?></label>
+                            <select id="new-job-workplace-type" name="workplace_type" class="form-select">
                                 <option value="Hibrit"><?= __('Hibrit') ?></option>
                                 <option value="Uzaktan / Remote"><?= __('Uzaktan') ?></option>
                                 <option value="Ofisten"><?= __('Ofisten') ?></option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small"><?= __('Şehir / Lokasyon (Opsiyonel)') ?></label>
-                            <input type="text" name="location" class="form-control" placeholder="<?= __('Örn: İstanbul, Türkiye') ?>" maxlength="100">
+                            <label for="new-job-location" class="form-label fw-semibold small"><?= __('Şehir / Lokasyon (Opsiyonel)') ?></label>
+                            <input id="new-job-location" type="text" name="location" class="form-control" placeholder="<?= __('Örn: İstanbul, Türkiye') ?>" maxlength="100">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small"><?= __('Min Maaş (Opsiyonel)') ?></label>
-                            <input type="number" name="salary_min" class="form-control" placeholder="45000" min="0">
+                            <label for="new-job-salary-min" class="form-label fw-semibold small"><?= __('Min Maaş (Opsiyonel)') ?></label>
+                            <input id="new-job-salary-min" type="number" name="salary_min" class="form-control" placeholder="45000" min="0">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold small"><?= __('Max Maaş (Opsiyonel)') ?></label>
-                            <input type="number" name="salary_max" class="form-control" placeholder="65000" min="0">
+                            <label for="new-job-salary-max" class="form-label fw-semibold small"><?= __('Max Maaş (Opsiyonel)') ?></label>
+                            <input id="new-job-salary-max" type="number" name="salary_max" class="form-control" placeholder="65000" min="0">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label fw-semibold small" for="salary_currency"><?= __('Para Birimi') ?></label>
@@ -416,12 +416,12 @@
                             <div class="form-text"><?= __('İlan kartında "X gün kaldı" olarak gösterilir.') ?></div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small"><?= __('İş Tanımı & Sorumluluklar (Opsiyonel)') ?></label>
-                            <textarea name="description" class="form-control" rows="3" placeholder="<?= __('Pozisyon detayları...') ?>"></textarea>
+                            <label for="new-job-description" class="form-label fw-semibold small"><?= __('İş Tanımı & Sorumluluklar (Opsiyonel)') ?></label>
+                            <textarea id="new-job-description" name="description" class="form-control" rows="3" placeholder="<?= __('Pozisyon detayları...') ?>"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small"><?= __('Aranan Nitelikler & Yetkinlikler (Opsiyonel)') ?></label>
-                            <textarea name="requirements" class="form-control" rows="2" placeholder="<?= __('PHP, Docker, SQL bilgisi...') ?>"></textarea>
+                            <label for="new-job-requirements" class="form-label fw-semibold small"><?= __('Aranan Nitelikler & Yetkinlikler (Opsiyonel)') ?></label>
+                            <textarea id="new-job-requirements" name="requirements" class="form-control" rows="2" placeholder="<?= __('PHP, Docker, SQL bilgisi...') ?>"></textarea>
                         </div>
                         <!-- Hafta 14: İsteğe bağlı İngilizce sürüm (İngilizce arayüzde bu metinler gösterilir) -->
                         <div class="col-12">

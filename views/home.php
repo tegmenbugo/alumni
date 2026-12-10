@@ -254,7 +254,7 @@
     ?>
 
     <!-- 2. HERO SECTION (KARŞILAMA ALANI) -->
-    <section class="hero-section" aria-label="<?= __('İstanbul Üniversitesi Mezun Ağı') ?>">
+    <section id="main" class="hero-section" aria-label="<?= __('İstanbul Üniversitesi Mezun Ağı') ?>">
         <div class="container">
             <div class="row">
                 <div class="col-lg-7 col-xl-6">

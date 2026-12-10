@@ -41,7 +41,7 @@
     ?>
     <div class="mb-4"></div>
 
-    <main class="container pb-5">
+    <main id="main" class="container pb-5">
         <div class="row justify-content-center">
             <div class="col-lg-9">
                 <div class="about-card">
@@ -52,7 +52,7 @@
                                 <?= __('YBSB3001 Web Programming') ?>
 
                             </span>
-                            <h2 class="h3 fw-bold mb-0 text-dark"><?= __('Proje Hakkında & Mimari Savunma') ?></h2>
+                            <h1 class="h3 fw-bold mb-0 text-dark"><?= __('Proje Hakkında & Mimari Savunma') ?></h1>
                         </div>
                     </div>
 

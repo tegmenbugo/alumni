@@ -850,4 +850,7 @@ return [
     'Gizlilik' => 'Privacy',
     ' okudum, kabul ediyorum.' => '.',
     'Başvuru #{appId} durumu güncellendi: {status}.' => 'Application #{appId} status updated: {status}.',
+    'Parolayı göster' => 'Show password',
+    'Parolayı gizle' => 'Hide password',
+    'Ana içeriğe atla' => 'Skip to main content',
 ];

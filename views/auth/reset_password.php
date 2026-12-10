@@ -41,7 +41,7 @@
         include __DIR__ . '/../partials/navbar.php';
     ?>
 
-    <main class="container auth-wrapper">
+    <main id="main" class="container auth-wrapper">
         <div class="form-panel">
             <?php if (!empty($tokenInvalid)): ?>
                 <!-- Geçersiz / Süresi Dolmuş Bağlantı -->

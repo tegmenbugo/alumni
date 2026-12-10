@@ -8,10 +8,13 @@
  * Kullanım: <?php $gateLogoHeight = 36; include __DIR__ . '/gate_logo.php'; ?>
  */
 $gateLogoHeight = (int)($gateLogoHeight ?? 36);
+// Aynı sayfada birden fazla logo olduğunda SVG maske kimlikleri çakışmasın
+$GLOBALS['gateLogoCount'] = ($GLOBALS['gateLogoCount'] ?? 0) + 1;
+$gateLogoMaskId = 'gateLogoMask' . $GLOBALS['gateLogoCount'];
 ?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" height="<?= $gateLogoHeight ?>" style="width: auto; display: block;" role="img" aria-label="<?= __('Tarihi kapı silüeti') ?>">
     <defs>
-        <mask id="gateLogoMask">
+        <mask id="<?= $gateLogoMaskId ?>">
             <rect x="0" y="0" width="120" height="80" fill="#fff"/>
             <!-- Orta at nalı kemer -->
             <path d="M51 78 V47 A10 10 0 1 1 69 47 V78 Z" fill="#000"/>
@@ -30,7 +33,7 @@ $gateLogoHeight = (int)($gateLogoHeight ?? 36);
             <path d="M98.5 52 V44 A2.5 2.5 0 0 1 103.5 44 V52 Z" fill="#000"/>
         </mask>
     </defs>
-    <g fill="currentColor" mask="url(#gateLogoMask)">
+    <g fill="currentColor" mask="url(#<?= $gateLogoMaskId ?>)">
         <!-- Sol kule ve dişler -->
         <rect x="4" y="30" width="30" height="48"/>
         <rect x="4" y="25" width="4" height="6"/>

@@ -58,6 +58,7 @@ if ($navUser) {
     $navFirstName = $nameParts[0] ?? trim((string)$navUser['name']);
 }
 ?>
+<a href="#main" class="visually-hidden-focusable skip-link"><?= __('Ana içeriğe atla') ?></a>
 <nav class="navbar navbar-expand-lg navbar-custom site-navbar sticky-top<?= !empty($navGroups['admin']) ? ' nav-has-admin' : '' ?>">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">

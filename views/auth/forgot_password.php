@@ -58,7 +58,7 @@
         include __DIR__ . '/../partials/navbar.php';
     ?>
 
-    <main class="container auth-wrapper">
+    <main id="main" class="container auth-wrapper">
         <div class="row g-4 align-items-stretch">
             <!-- Sol Panel: Akış Bilgisi -->
             <div class="col-lg-5 order-2 order-lg-1">
