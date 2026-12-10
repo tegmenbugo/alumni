@@ -396,21 +396,28 @@ class JobPosting
             ':workplace_type'     => $data['workplace_type'] ?? ($existing['workplace_type'] ?? 'Hibrit'),
             ':location'           => $data['location'] ?? $existing['location'],
             ':experience_level'   => $data['experience_level'] ?? ($existing['experience_level'] ?? 'Giriş Seviyesi'),
-            ':salary_min'         => isset($data['salary_min']) ? (float)$data['salary_min'] : ($existing['salary_min'] ?? null),
-            ':salary_max'         => isset($data['salary_max']) ? (float)$data['salary_max'] : ($existing['salary_max'] ?? null),
+            // Anahtar gönderildiyse boş değer "temizle" demektir (eskiden eski değer korunuyordu)
+            ':salary_min'         => array_key_exists('salary_min', $data) ? self::optionalNumber($data['salary_min']) : ($existing['salary_min'] ?? null),
+            ':salary_max'         => array_key_exists('salary_max', $data) ? self::optionalNumber($data['salary_max']) : ($existing['salary_max'] ?? null),
             ':salary_currency'    => $data['salary_currency'] ?? ($existing['salary_currency'] ?? 'TRY'),
             ':description'        => trim($data['description'] ?? $existing['description']),
             ':requirements'       => $data['requirements'] ?? ($existing['requirements'] ?? null),
             ':contact_email'      => $data['contact_email'] ?? ($existing['contact_email'] ?? null),
             ':application_url'    => $data['application_url'] ?? ($existing['application_url'] ?? null),
             ':status'             => $data['status'] ?? $existing['status'],
-            ':deadline'           => $data['deadline'] ?? ($existing['deadline'] ?? null),
+            ':deadline'           => array_key_exists('deadline', $data) ? self::optionalText($data['deadline']) : ($existing['deadline'] ?? null),
             ':title_en'           => array_key_exists('title_en', $data) ? self::optionalText($data['title_en']) : ($existing['title_en'] ?? null),
             ':description_en'     => array_key_exists('description_en', $data) ? self::optionalText($data['description_en']) : ($existing['description_en'] ?? null),
             ':requirements_en'    => array_key_exists('requirements_en', $data) ? self::optionalText($data['requirements_en']) : ($existing['requirements_en'] ?? null),
         ]);
 
         return self::find($id);
+    }
+
+    /** Boş sayı NULL saklanır */
+    private static function optionalNumber(mixed $value): ?float
+    {
+        return ($value === null || trim((string)$value) === '') ? null : (float)$value;
     }
 
     /** Boş metin NULL saklanır */

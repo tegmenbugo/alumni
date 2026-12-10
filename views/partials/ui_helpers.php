@@ -82,6 +82,17 @@ if (!function_exists('ui_initials')) {
         };
     }
 
+    /** İlan yayın durumu: [rozet sınıfı, okunur etiket]. */
+    function ui_job_status(?string $status): array
+    {
+        return match ($status) {
+            'closed'   => ['bg-secondary-subtle text-secondary', __('Kapandı')],
+            'draft'    => ['bg-warning-subtle text-warning-emphasis', __('Taslak')],
+            'archived' => ['bg-dark-subtle text-dark', __('Arşivlendi')],
+            default    => ['bg-success-subtle text-success', __('Yayında')],
+        };
+    }
+
     /** Çalışma tipi rozeti. */
     function ui_employment_badge_class(?string $type): string
     {

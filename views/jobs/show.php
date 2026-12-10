@@ -231,6 +231,15 @@
                             <span class="badge <?= $myBadge ?> fs-6"><?= $myLabel ?></span>
                         </div>
                         <a href="/my-applications" class="btn btn-outline-primary w-100 fw-semibold"><i class="bi bi-envelope-check" aria-hidden="true"></i> <?= __('Başvurularım') ?></a>
+                        <?php if (in_array($myApplication['status'] ?? 'applied', ['applied', 'reviewing', 'interview'], true)): ?>
+                            <form action="/my-applications/<?= (int)$myApplication['id'] ?>/withdraw" method="POST" class="mt-2"
+                                  data-confirm="<?= htmlspecialchars(__('Bu ilana yaptığınız başvuru geri çekilecek. İsterseniz daha sonra yeniden başvurabilirsiniz.')) ?>"
+                                  data-confirm-ok="<?= htmlspecialchars(__('Evet, Geri Çek')) ?>">
+                                <?= \App\Core\Security::csrfField() ?>
+                                <input type="hidden" name="return_to" value="job">
+                                <button type="submit" class="btn btn-link btn-sm text-danger w-100 text-decoration-none"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <?= __('Başvuruyu Geri Çek') ?></button>
+                            </form>
+                        <?php endif; ?>
 
                     <?php elseif (!$showAuthUser): ?>
                         <h5 class="fw-bold mb-2"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Hemen Başvuru Yap') ?></h5>

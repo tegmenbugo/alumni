@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\Paginator;
 use App\Core\View;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\LoggerMiddleware;
@@ -63,11 +64,47 @@ class AdminController
         $flashError   = $_SESSION['admin_flash_error'] ?? null;
         unset($_SESSION['admin_flash_success'], $_SESSION['admin_flash_error']);
 
+        // Hafta 14 geri bildirim: Kullanıcılar ve İlanlar sekmelerinde arama + filtre, tüm tablolarda sayfalama
+        $contains = static function (array $row, array $keys, string $q): bool {
+            if ($q === '') {
+                return true;
+            }
+            $needle = mb_strtolower($q, 'UTF-8');
+            foreach ($keys as $k) {
+                if (str_contains(mb_strtolower((string)($row[$k] ?? ''), 'UTF-8'), $needle)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        $adminFilters = [
+            'uq'      => trim((string)($_GET['uq'] ?? '')),
+            'urole'   => in_array($_GET['urole'] ?? '', ['admin', 'faculty', 'alumnus', 'student'], true) ? $_GET['urole'] : '',
+            'jq'      => trim((string)($_GET['jq'] ?? '')),
+            'jstatus' => in_array($_GET['jstatus'] ?? '', ['active', 'closed', 'draft', 'archived'], true) ? $_GET['jstatus'] : '',
+        ];
+        $filteredUsers = array_filter($users, static fn (array $u): bool =>
+            $contains($u, ['name', 'email', 'company', 'department'], $adminFilters['uq'])
+            && ($adminFilters['urole'] === '' || ($u['role'] ?? '') === $adminFilters['urole']));
+        $filteredJobs = array_filter($jobs, static fn (array $j): bool =>
+            $contains($j, ['title', 'company_name', 'location'], $adminFilters['jq'])
+            && ($adminFilters['jstatus'] === '' || ($j['status'] ?? '') === $adminFilters['jstatus']));
+        $userPager = Paginator::paginate($filteredUsers, 15, 'upage');
+        $jobPager  = Paginator::paginate($filteredJobs, 15, 'jpage');
+        $appPager  = Paginator::paginate($applications, 15, 'apage');
+
         View::render('admin/index', [
             'adminUser'    => $adminUser,
-            'users'        => $users,
-            'jobs'         => $jobs,
-            'applications' => $applications,
+            'users'        => $userPager['items'],
+            'jobs'         => $jobPager['items'],
+            'applications' => $appPager['items'],
+            'userPager'    => $userPager,
+            'jobPager'     => $jobPager,
+            'appPager'     => $appPager,
+            'adminFilters' => $adminFilters,
+            'totalUsers'   => count($users),
+            'totalJobs'    => count($jobs),
+            'totalApplications' => count($applications),
             'roleStats'    => $roleStats,
             'statusStats'  => $statusStats,
             'errorLogs'    => $errorLogs,

@@ -109,7 +109,7 @@
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
                     <div class="text-muted small fw-semibold"><i class="bi bi-people" aria-hidden="true"></i> <?= __('Toplam Kullanıcı') ?></div>
-                    <div class="display-6 fw-bold text-primary mt-1"><?= count($users) ?></div>
+                    <div class="display-6 fw-bold text-primary mt-1"><?= (int)$totalUsers ?></div>
                     <div class="small text-muted mt-1">
                         <i class="bi bi-person-gear" aria-hidden="true"></i> <?= $roleStats['admin'] ?? 0 ?> <?= __('Admin') ?> · <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= $roleStats['alumnus'] ?? 0 ?> <?= __('Mezun') ?> · <i class="bi bi-book" aria-hidden="true"></i> <?= $roleStats['student'] ?? 0 ?> <?= \App\Core\Lang::isEnglish() ? 'Students' : 'Öğrenci' ?>
 
@@ -119,14 +119,14 @@
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
                     <div class="text-muted small fw-semibold"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İş & Staj İlanları') ?></div>
-                    <div class="display-6 fw-bold text-success mt-1"><?= count($jobs) ?></div>
+                    <div class="display-6 fw-bold text-success mt-1"><?= (int)$totalJobs ?></div>
                     <div class="small text-muted mt-1"><?= __('Aktif, taslak ve kapalı tüm ilanlar') ?></div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
                     <div class="text-muted small fw-semibold"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Gelen Başvurular') ?></div>
-                    <div class="display-6 fw-bold text-info mt-1"><?= count($applications) ?></div>
+                    <div class="display-6 fw-bold text-info mt-1"><?= (int)$totalApplications ?></div>
                     <div class="small text-muted mt-1"><?= __('Tüm aday değerlendirme kayıtları') ?></div>
                 </div>
             </div>
@@ -146,17 +146,17 @@
         <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active fw-semibold" id="users-tab" data-bs-toggle="pill" data-bs-target="#users-pane" type="button" role="tab">
-                    <i class="bi bi-people" aria-hidden="true"></i> <?= __('Kullanıcı & Rol Yönetimi (') ?><?= count($users) ?>)
+                    <i class="bi bi-people" aria-hidden="true"></i> <?= __('Kullanıcı & Rol Yönetimi (') ?><?= (int)$totalUsers ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="jobs-tab" data-bs-toggle="pill" data-bs-target="#jobs-pane" type="button" role="tab">
-                    <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlan Moderasyonu (') ?><?= count($jobs) ?>)
+                    <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İlan Moderasyonu (') ?><?= (int)$totalJobs ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-semibold" id="apps-tab" data-bs-toggle="pill" data-bs-target="#apps-pane" type="button" role="tab">
-                    <i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvuru Yönetimi (') ?><?= count($applications) ?>)
+                    <i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvuru Yönetimi (') ?><?= (int)$totalApplications ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
@@ -192,8 +192,23 @@
 
                         </button>
                     </div>
+                    <!-- Hafta 14 geri bildirim: hızlı arama ve rol filtresi -->
+                    <form method="GET" action="/admin#users-tab" class="px-3 py-2 border-bottom bg-light d-flex gap-2 flex-wrap align-items-center">
+                        <input type="search" name="uq" value="<?= htmlspecialchars($adminFilters['uq']) ?>" class="form-control form-control-sm" style="max-width: 280px;" placeholder="<?= __('İsim, e-posta veya şirket ara...') ?>" aria-label="<?= __('Kullanıcı ara') ?>">
+                        <select name="urole" class="form-select form-select-sm" style="max-width: 180px;" aria-label="<?= __('Hesap türü') ?>">
+                            <option value=""><?= __('Tüm hesap türleri') ?></option>
+                            <?php foreach (['admin', 'faculty', 'alumnus', 'student'] as $fr): ?>
+                                <option value="<?= $fr ?>"<?= $adminFilters['urole'] === $fr ? ' selected' : '' ?>><?= htmlspecialchars(ui_role_label($fr)) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-search" aria-hidden="true"></i> <?= __('Ara') ?></button>
+                        <?php if ($adminFilters['uq'] !== '' || $adminFilters['urole'] !== ''): ?>
+                            <a href="/admin#users-tab" class="btn btn-sm btn-outline-secondary"><?= __('Temizle') ?></a>
+                            <span class="small text-muted ms-auto"><?= htmlspecialchars(__('{count} sonuç', ['count' => $userPager['total']])) ?></span>
+                        <?php endif; ?>
+                    </form>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 table-stack">
                             <thead class="table-light small text-muted text-uppercase">
                                 <tr>
                                     <th class="ps-3"><?= __('ID') ?></th>
@@ -207,8 +222,8 @@
                                 <?php foreach ($users as $u): ?>
                                     <?php $isSelf = ((int)$u['id'] === (int)$adminUser['id']); ?>
                                     <tr>
-                                        <td class="ps-3 fw-bold text-muted">#<?= (int)$u['id'] ?></td>
-                                        <td>
+                                        <td class="ps-3 fw-bold text-muted" data-label="<?= __('ID') ?>">#<?= (int)$u['id'] ?></td>
+                                        <td class="stack-primary">
                                             <div class="fw-bold text-dark">
                                                 <?= htmlspecialchars($u['name']) ?>
                                                 <?php if ($isSelf): ?>
@@ -217,31 +232,33 @@
                                             </div>
                                             <div class="small text-muted"><?= htmlspecialchars($u['email'] ?? '—') ?></div>
                                         </td>
-                                        <td class="small">
-                                            <div><?= htmlspecialchars($u['department'] ?? '—') ?></div>
-                                            <div class="text-muted"><?= htmlspecialchars($u['company'] ?? '—') ?> (<?= htmlspecialchars((string)($u['graduationYear'] ?? '—')) ?>)</div>
+                                        <td class="small" data-label="<?= __('Bölüm / Şirket') ?>">
+                                            <div class="text-end text-md-start">
+                                                <div><?= htmlspecialchars($u['department'] ?? '—') ?></div>
+                                                <div class="text-muted"><?= htmlspecialchars($u['company'] ?? '—') ?> (<?= htmlspecialchars((string)($u['graduationYear'] ?? '—')) ?>)</div>
+                                            </div>
                                         </td>
-                                        <td>
+                                        <td class="stack-block" data-label="<?= __('Rol & Durum Güncelle') ?>">
                                             <form action="/admin/users/<?= (int)$u['id'] ?>/role" method="POST" class="d-flex gap-2 align-items-center flex-wrap"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="role" class="form-select form-select-sm" style="width: 130px;">
-                                                    <option value="student" <?= ($u['role'] === 'student') ? 'selected' : '' ?>><?= __('student') ?></option>
-                                                    <option value="alumnus" <?= ($u['role'] === 'alumnus') ? 'selected' : '' ?>><?= __('alumnus') ?></option>
-                                                    <option value="faculty" <?= ($u['role'] === 'faculty') ? 'selected' : '' ?>><?= __('faculty') ?></option>
-                                                    <option value="admin" <?= ($u['role'] === 'admin') ? 'selected' : '' ?>><?= __('admin') ?></option>
+                                                    <option value="student" <?= ($u['role'] === 'student') ? 'selected' : '' ?>><?= htmlspecialchars(ui_role_label('student')) ?></option>
+                                                    <option value="alumnus" <?= ($u['role'] === 'alumnus') ? 'selected' : '' ?>><?= htmlspecialchars(ui_role_label('alumnus')) ?></option>
+                                                    <option value="faculty" <?= ($u['role'] === 'faculty') ? 'selected' : '' ?>><?= htmlspecialchars(ui_role_label('faculty')) ?></option>
+                                                    <option value="admin" <?= ($u['role'] === 'admin') ? 'selected' : '' ?>><?= htmlspecialchars(ui_role_label('admin')) ?></option>
                                                 </select>
                                                 <select name="status" class="form-select form-select-sm" style="width: 125px;">
-                                                    <option value="active" <?= ($u['status'] === 'active') ? 'selected' : '' ?>><?= __('active') ?></option>
-                                                    <option value="pending" <?= ($u['status'] === 'pending') ? 'selected' : '' ?>><?= __('pending') ?></option>
-                                                    <option value="suspended" <?= ($u['status'] === 'suspended') ? 'selected' : '' ?>><?= __('suspended') ?></option>
+                                                    <option value="active" <?= ($u['status'] === 'active') ? 'selected' : '' ?>><?= __('Aktif') ?></option>
+                                                    <option value="pending" <?= ($u['status'] === 'pending') ? 'selected' : '' ?>><?= __('Onay Bekliyor') ?></option>
+                                                    <option value="suspended" <?= ($u['status'] === 'suspended') ? 'selected' : '' ?>><?= __('Askıda') ?></option>
                                                 </select>
                                                 <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Kaydet') ?></button>
                                             </form>
                                         </td>
-                                        <td class="text-end pe-3">
+                                        <td class="text-end pe-3 stack-actions">
                                             <div class="d-inline-flex gap-1">
                                                 <a href="/users/<?= (int)$u['id'] ?>/edit" class="btn btn-sm btn-outline-secondary" title="<?= __('Detaylı Düzenle') ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                                 <?php if (!$isSelf): ?>
-                                                    <form action="/admin/users/<?= (int)$u['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu kullanıcıyı kalıcı olarak silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
+                                                    <form action="/admin/users/<?= (int)$u['id'] ?>/delete" method="POST" data-confirm="<?= htmlspecialchars(__('{name} kullanıcısı ve tüm verileri (ilanları, başvuruları) kalıcı olarak silinecek. Bu işlem geri alınamaz.', ['name' => $u['name']])) ?>" data-confirm-ok="<?= htmlspecialchars(__('Evet, Sil')) ?>"><?= \App\Core\Security::csrfField() ?>
                                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __('Sil') ?>"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                                     </form>
                                                 <?php endif; ?>
@@ -252,6 +269,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <?php $pager = $userPager; $pagerFragment = 'users-tab'; $pagerClass = 'px-3 py-2 border-top'; include __DIR__ . '/../partials/pagination.php'; ?>
                 </div>
             </div>
 
@@ -261,12 +279,27 @@
                     <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
                         <div>
                             <h5 class="fw-bold mb-0"><?= __('İş ve Staj İlanları Moderasyonu') ?></h5>
-                            <small class="text-muted"><?= __('Tüm ilanların yayın durumunu (active, closed, draft, archived) değiştirebilir veya uygunsuz ilanları silebilirsiniz.') ?></small>
+                            <small class="text-muted"><?= __('Tüm ilanların yayın durumunu değiştirebilir veya uygunsuz ilanları silebilirsiniz.') ?></small>
                         </div>
                         <a href="/jobs?new=1" class="btn btn-outline-primary btn-sm fw-semibold"><?= __('+ Yeni İlan Oluştur') ?></a>
                     </div>
+                    <!-- Hafta 14 geri bildirim: hızlı arama ve durum filtresi -->
+                    <form method="GET" action="/admin#jobs-tab" class="px-3 py-2 border-bottom bg-light d-flex gap-2 flex-wrap align-items-center">
+                        <input type="search" name="jq" value="<?= htmlspecialchars($adminFilters['jq']) ?>" class="form-control form-control-sm" style="max-width: 280px;" placeholder="<?= __('Pozisyon, şirket veya şehir ara...') ?>" aria-label="<?= __('İlan ara') ?>">
+                        <select name="jstatus" class="form-select form-select-sm" style="max-width: 180px;" aria-label="<?= __('Yayın Durumu') ?>">
+                            <option value=""><?= __('Tüm durumlar') ?></option>
+                            <?php foreach (['active', 'closed', 'draft', 'archived'] as $fs): ?>
+                                <option value="<?= $fs ?>"<?= $adminFilters['jstatus'] === $fs ? ' selected' : '' ?>><?= htmlspecialchars(ui_job_status($fs)[1]) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-search" aria-hidden="true"></i> <?= __('Ara') ?></button>
+                        <?php if ($adminFilters['jq'] !== '' || $adminFilters['jstatus'] !== ''): ?>
+                            <a href="/admin#jobs-tab" class="btn btn-sm btn-outline-secondary"><?= __('Temizle') ?></a>
+                            <span class="small text-muted ms-auto"><?= htmlspecialchars(__('{count} sonuç', ['count' => $jobPager['total']])) ?></span>
+                        <?php endif; ?>
+                    </form>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 table-stack">
                             <thead class="table-light small text-muted text-uppercase">
                                 <tr>
                                     <th class="ps-3"><?= __('ID') ?></th>
@@ -279,30 +312,32 @@
                             <tbody>
                                 <?php foreach ($jobs as $j): ?>
                                     <tr>
-                                        <td class="ps-3 fw-bold text-muted">#<?= (int)$j['id'] ?></td>
-                                        <td>
+                                        <td class="ps-3 fw-bold text-muted" data-label="<?= __('ID') ?>">#<?= (int)$j['id'] ?></td>
+                                        <td class="stack-primary">
                                             <a href="/jobs/<?= (int)$j['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                                 <?= htmlspecialchars(__field($j, 'title')) ?>
                                             </a>
                                             <div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> <?= htmlspecialchars($j['company_name']) ?> <?= __('· Sahip ID: #') ?><?= (int)$j['posted_by_user_id'] ?></div>
                                         </td>
-                                        <td class="small">
-                                            <div><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($j['location'] ?? '—')) ?></div>
-                                            <div class="text-muted"><?= htmlspecialchars(__($j['employment_type'] ?? '—')) ?> · <?= htmlspecialchars(__($j['workplace_type'] ?? '—')) ?></div>
+                                        <td class="small" data-label="<?= __('Lokasyon & Tür') ?>">
+                                            <div class="text-end text-md-start">
+                                                <div><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($j['location'] ?? '—')) ?></div>
+                                                <div class="text-muted"><?= htmlspecialchars(__($j['employment_type'] ?? '—')) ?> · <?= htmlspecialchars(__($j['workplace_type'] ?? '—')) ?></div>
+                                            </div>
                                         </td>
-                                        <td>
+                                        <td class="stack-block" data-label="<?= __('Durum Güncelle') ?>">
                                             <form action="/admin/jobs/<?= (int)$j['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="status" class="form-select form-select-sm" style="width: 135px;">
-                                                    <option value="active" <?= (($j['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('active') ?></option>
-                                                    <option value="closed" <?= (($j['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('closed') ?></option>
-                                                    <option value="draft" <?= (($j['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('draft') ?></option>
-                                                    <option value="archived" <?= (($j['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('archived') ?></option>
+                                                    <option value="active" <?= (($j['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= htmlspecialchars(ui_job_status('active')[1]) ?></option>
+                                                    <option value="closed" <?= (($j['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= htmlspecialchars(ui_job_status('closed')[1]) ?></option>
+                                                    <option value="draft" <?= (($j['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= htmlspecialchars(ui_job_status('draft')[1]) ?></option>
+                                                    <option value="archived" <?= (($j['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= htmlspecialchars(ui_job_status('archived')[1]) ?></option>
                                                 </select>
                                                 <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Güncelle') ?></button>
                                             </form>
                                         </td>
-                                        <td class="text-end pe-3">
-                                            <form action="/admin/jobs/<?= (int)$j['id'] ?>/delete" method="POST" onsubmit="return confirm('Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
+                                        <td class="text-end pe-3 stack-actions">
+                                            <form action="/admin/jobs/<?= (int)$j['id'] ?>/delete" method="POST" data-confirm="<?= htmlspecialchars(__('"{title}" ilanı ve gelen tüm başvurular kalıcı olarak silinecek. Bu işlem geri alınamaz.', ['title' => $j['title']])) ?>" data-confirm-ok="<?= htmlspecialchars(__('Evet, Sil')) ?>"><?= \App\Core\Security::csrfField() ?>
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> <?= __('Sil') ?></button>
                                             </form>
                                         </td>
@@ -314,6 +349,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <?php $pager = $jobPager; $pagerFragment = 'jobs-tab'; $pagerClass = 'px-3 py-2 border-top'; include __DIR__ . '/../partials/pagination.php'; ?>
                 </div>
             </div>
 
@@ -322,10 +358,10 @@
                 <div class="card card-custom overflow-hidden">
                     <div class="p-3 bg-white border-bottom">
                         <h5 class="fw-bold mb-0"><?= __('Başvuru Durumu Yönetimi') ?></h5>
-                        <small class="text-muted"><?= __('Tüm iş ve staj başvurularının aşamasını (applied, reviewing, interview, accepted, rejected) yönetin.') ?></small>
+                        <small class="text-muted"><?= __('Tüm iş ve staj başvurularının aşamasını yönetin.') ?></small>
                     </div>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 table-stack">
                             <thead class="table-light small text-muted text-uppercase">
                                 <tr>
                                     <th class="ps-3"><?= __('ID') ?></th>
@@ -337,20 +373,20 @@
                             <tbody>
                                 <?php foreach ($applications as $app): ?>
                                     <tr>
-                                        <td class="ps-3 fw-bold text-muted">#<?= (int)$app['id'] ?></td>
-                                        <td>
+                                        <td class="ps-3 fw-bold text-muted" data-label="<?= __('ID') ?>">#<?= (int)$app['id'] ?></td>
+                                        <td class="stack-primary">
                                             <div class="fw-bold"><?= htmlspecialchars($app['applicant_name'] ?? ('Aday #' . $app['applicant_user_id'])) ?></div>
                                             <div class="small text-muted">
                                                 <?= __('İlan:') ?> <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="text-decoration-none"><?= htmlspecialchars(__field($app, 'job_title') ?: ('#' . $app['job_posting_id'])) ?></a>
                                                 (<?= htmlspecialchars($app['job_company'] ?? $app['company_name'] ?? '') ?>)
                                             </div>
                                         </td>
-                                        <td class="small text-muted"><?= htmlspecialchars($app['applied_at'] ?? '—') ?></td>
-                                        <td>
+                                        <td class="small text-muted" data-label="<?= __('Tarih') ?>"><?= !empty($app['applied_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime($app['applied_at']))) : '—' ?></td>
+                                        <td class="stack-block" data-label="<?= __('Durum Güncelle') ?>">
                                             <form action="/admin/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="status" class="form-select form-select-sm" style="width: 150px;">
                                                     <?php foreach (['applied', 'reviewing', 'interview', 'accepted', 'rejected', 'withdrawn'] as $st): ?>
-                                                        <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= $st ?></option>
+                                                        <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= htmlspecialchars(ui_application_status($st)[1]) ?></option>
                                                     <?php endforeach; ?>
                                                 </select>
                                                 <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Kaydet') ?></button>
@@ -364,6 +400,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <?php $pager = $appPager; $pagerFragment = 'apps-tab'; $pagerClass = 'px-3 py-2 border-top'; include __DIR__ . '/../partials/pagination.php'; ?>
                 </div>
             </div>
 
@@ -539,18 +576,18 @@
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold"><?= __('Sistem Rolü') ?></label>
                             <select name="role" class="form-select">
-                                <option value="alumnus"><?= __('alumnus') ?></option>
-                                <option value="student"><?= __('student') ?></option>
-                                <option value="faculty"><?= __('faculty') ?></option>
-                                <option value="admin"><?= __('admin') ?></option>
+                                <option value="alumnus"><?= htmlspecialchars(ui_role_label('alumnus')) ?></option>
+                                <option value="student"><?= htmlspecialchars(ui_role_label('student')) ?></option>
+                                <option value="faculty"><?= htmlspecialchars(ui_role_label('faculty')) ?></option>
+                                <option value="admin"><?= htmlspecialchars(ui_role_label('admin')) ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold"><?= __('Hesap Durumu') ?></label>
                             <select name="status" class="form-select">
-                                <option value="active"><?= __('active') ?></option>
-                                <option value="pending"><?= __('pending') ?></option>
-                                <option value="suspended"><?= __('suspended') ?></option>
+                                <option value="active"><?= __('Aktif') ?></option>
+                                <option value="pending"><?= __('Onay Bekliyor') ?></option>
+                                <option value="suspended"><?= __('Askıda') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">

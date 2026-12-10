@@ -118,6 +118,9 @@ $router->get('/my-applications',                                 [DashboardContr
 $router->post('/my-applications/{id}/withdraw',                  [DashboardController::class, 'withdrawApplication']);
 $router->get('/my-jobs',                                         [DashboardController::class, 'myJobs']);
 $router->post('/my-jobs/{jobId}/status',                         [DashboardController::class, 'updateMyJobStatus']);
+$router->get('/my-jobs/{jobId}/edit',                            [DashboardController::class, 'editJob']);
+$router->post('/my-jobs/{jobId}/edit',                           [DashboardController::class, 'updateJob']);
+$router->post('/my-jobs/{jobId}/delete',                         [DashboardController::class, 'deleteJob']);
 $router->post('/my-jobs/{jobId}/applications/{appId}/status',    [DashboardController::class, 'updateApplicantStatus']);
 
 // -------------------------------------------------------------

@@ -3,7 +3,9 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Models\Profile;
+use App\Models\Skill;
 use App\Core\View;
+use App\Core\Paginator;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 
@@ -40,9 +42,12 @@ class UserController
         ];
 
         $users = User::directory($filters, AuthMiddleware::isAuthenticated());
+        // Hafta 14 geri bildirim: sayfa başına 15 kişi
+        $pager = Paginator::paginate($users, 15);
 
         View::render('users/index', [
-            'users'         => $users,
+            'users'         => $pager['items'],
+            'pager'         => $pager,
             'totalCount'    => User::count(),
             'search'        => $filters['q'],
             'filters'       => $filters,
@@ -71,10 +76,18 @@ class UserController
         $flash = $_SESSION['profile_flash'] ?? null;
         unset($_SESSION['profile_flash']);
 
+        // Hafta 14 geri bildirim: yetenek rozetleri ve mezunun yayındaki ilanları
+        $postedJobs = array_values(array_filter(
+            User::jobPostings((int)$user['id']),
+            static fn (array $j): bool => ($j['status'] ?? '') === 'active'
+        ));
+
         View::render('users/show', [
-            'user'    => $user,
-            'profile' => Profile::forUser((int)$user['id']),
-            'flash'   => $flash,
+            'user'       => $user,
+            'profile'    => Profile::forUser((int)$user['id']),
+            'skills'     => Skill::forUser((int)$user['id']),
+            'postedJobs' => $postedJobs,
+            'flash'      => $flash,
         ]);
     }
 
@@ -96,9 +109,10 @@ class UserController
         }
 
         View::render('users/edit', [
-            'user'    => $user,
-            'profile' => Profile::forUser((int)$user['id']),
-            'errors'  => [],
+            'user'      => $user,
+            'profile'   => Profile::forUser((int)$user['id']),
+            'skillsRaw' => implode(', ', Skill::forUser((int)$user['id'])),
+            'errors'    => [],
         ]);
     }
 
@@ -169,19 +183,29 @@ class UserController
         $errors = User::validateAccountUpdate($account, $userId);
         [$profileData, $profileErrors] = Profile::validate(array_intersect_key($_POST, array_flip(Profile::FIELDS)));
         $errors += $profileErrors;
+        $skillsRaw = is_string($_POST['skills'] ?? null) ? $_POST['skills'] : '';
+        [$skills, $skillsError] = Skill::parse($skillsRaw);
+        if ($skillsError !== null) {
+            $errors['skills'] = $skillsError;
+        }
 
         if (!empty($errors)) {
             http_response_code(422);
             View::render('users/edit', [
-                'user'    => array_merge($user, $account),
-                'profile' => array_merge(Profile::forUser($userId), array_intersect_key($_POST, array_flip(Profile::FIELDS))),
-                'errors'  => $errors,
+                'user'      => array_merge($user, $account),
+                'profile'   => array_merge(Profile::forUser($userId), array_intersect_key($_POST, array_flip(Profile::FIELDS))),
+                'skillsRaw' => $skillsRaw,
+                'errors'    => $errors,
             ]);
             return;
         }
 
         User::update($userId, $account);
         Profile::save($userId, $profileData);
+        // Form alanı gönderildiyse (eski formlarla uyum için yalnızca o zaman) yetenekler güncellenir
+        if (array_key_exists('skills', $_POST)) {
+            Skill::syncForUser($userId, $skills);
+        }
 
         // Oturumdaki ad/e-posta kendi profilinde güncellendiyse navbar da güncel görünsün
         $authUser = AuthMiddleware::user();

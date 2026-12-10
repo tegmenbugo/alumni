@@ -71,7 +71,7 @@
 
         <div class="card card-custom overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 table-stack">
                     <thead class="table-light small text-muted text-uppercase">
                         <tr>
                             <th class="ps-4"><?= __('İlan Başlığı & Şirket') ?></th>
@@ -85,16 +85,10 @@
                         <?php foreach ($applications as $app): ?>
                             <?php
                                 $st = $app['status'] ?? 'applied';
-                                $stClass = match ($st) {
-                                    'accepted'  => 'bg-success-subtle text-success',
-                                    'interview' => 'bg-primary-subtle text-primary',
-                                    'reviewing' => 'bg-warning-subtle text-warning-emphasis',
-                                    'rejected', 'withdrawn' => 'bg-danger-subtle text-danger',
-                                    default     => 'bg-info-subtle text-info-emphasis',
-                                };
+                                [$stClass, $stLabel] = ui_application_status($st);
                             ?>
                             <tr>
-                                <td class="ps-4">
+                                <td class="ps-4 stack-primary">
                                     <a href="/jobs/<?= (int)$app['job_posting_id'] ?>" class="fw-bold text-decoration-none text-dark">
                                         <?= htmlspecialchars(__field($app, 'job_title') ?: (__('İlan #') . $app['job_posting_id'])) ?>
                                     </a>
@@ -103,15 +97,17 @@
                                         <div class="small text-secondary fst-italic mt-1">"<?= htmlspecialchars($app['cover_letter']) ?>"</div>
                                     <?php endif; ?>
                                 </td>
-                                <td class="small">
-                                    <div><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($app['job_location'] ?? '—')) ?></div>
-                                    <div class="text-muted"><?= htmlspecialchars(__($app['job_type'] ?? '—')) ?></div>
+                                <td class="small" data-label="<?= __('Lokasyon & Şekil') ?>">
+                                    <div class="text-end text-md-start">
+                                        <div><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($app['job_location'] ?? '—')) ?></div>
+                                        <div class="text-muted"><?= htmlspecialchars(__($app['job_type'] ?? '—')) ?></div>
+                                    </div>
                                 </td>
-                                <td class="small text-muted"><?= htmlspecialchars($app['applied_at'] ?? '—') ?></td>
-                                <td><span class="badge <?= $stClass ?> px-3 py-2"><?= htmlspecialchars($st) ?></span></td>
-                                <td class="text-end pe-4">
+                                <td class="small text-muted" data-label="<?= __('Başvuru Tarihi') ?>"><?= !empty($app['applied_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime($app['applied_at']))) : '—' ?></td>
+                                <td data-label="<?= __('Durum') ?>"><span class="badge <?= $stClass ?> px-3 py-2"><?= htmlspecialchars($stLabel) ?></span></td>
+                                <td class="text-end pe-4 stack-actions">
                                     <?php if ($st !== 'withdrawn' && $st !== 'rejected' && $st !== 'accepted'): ?>
-                                        <form action="/my-applications/<?= (int)$app['id'] ?>/withdraw" method="POST" onsubmit="return confirm('Bu başvuruyu geri çekmek istediğinize emin misiniz?');"><?= \App\Core\Security::csrfField() ?>
+                                        <form action="/my-applications/<?= (int)$app['id'] ?>/withdraw" method="POST" data-confirm="<?= htmlspecialchars(__('Bu ilana yaptığınız başvuru geri çekilecek. İsterseniz daha sonra yeniden başvurabilirsiniz.')) ?>" data-confirm-ok="<?= htmlspecialchars(__('Evet, Geri Çek')) ?>"><?= \App\Core\Security::csrfField() ?>
                                             <button type="submit" class="btn btn-sm btn-outline-danger"><?= __('Geri Çek') ?></button>
                                         </form>
                                     <?php else: ?>

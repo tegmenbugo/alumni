@@ -58,7 +58,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2 text-wrap text-start lh-base">
-                        <?= $roleTitle ?> <?= __('· Rol:') ?> <?= htmlspecialchars(strtoupper($role)) ?>
+                        <?= $roleTitle ?>
                     </span>
                     <h1 class="h2 fw-bold mb-1"><?= __('Hoş Geldiniz,') ?> <?= htmlspecialchars($user['name']) ?></h1>
                     <p class="mb-0 opacity-75 small">
@@ -83,12 +83,30 @@
     </header>
 
     <main class="container pb-5" style="position: relative; z-index: 2;">
+        <?php
+            // Hafta 14 geri bildirim: eksik profil alanları için hatırlatma (ağ kalitesi)
+            $missingProfile = [];
+            if (empty($profile['bio']))          { $missingProfile[] = __('biyografi'); }
+            if (empty($profile['linkedin_url'])) { $missingProfile[] = __('LinkedIn'); }
+            if (empty($profile['github_url']))   { $missingProfile[] = __('GitHub'); }
+            if (empty($userSkills))              { $missingProfile[] = __('yetenekler'); }
+        ?>
+        <?php if ($missingProfile): ?>
+            <div class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 shadow-sm rounded-3">
+                <div class="small">
+                    <i class="bi bi-person-lines-fill text-primary" aria-hidden="true"></i>
+                    <strong><?= __('Profilini tamamla:') ?></strong> <?= htmlspecialchars(__('Eksik alanlar: {fields}.', ['fields' => implode(', ', $missingProfile)])) ?>
+                    <?= __('Tamamlanmış profiller mezun ağında daha çok görünür.') ?>
+                </div>
+                <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-sm btn-primary fw-semibold"><?= __('Profili Tamamla') ?></a>
+            </div>
+        <?php endif; ?>
         <!-- Rol Bazlı Hızlı İstatistikler -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="card card-custom p-4 h-100">
                     <div class="small text-muted fw-semibold"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap & Rol Yetkiniz') ?></div>
-                    <div class="h4 fw-bold text-primary mt-2 mb-1"><?= htmlspecialchars(strtoupper($role)) ?></div>
+                    <div class="h4 fw-bold text-primary mt-2 mb-1"><?= htmlspecialchars(ui_role_label($role)) ?></div>
                     <div class="small text-muted">
                         <?php if ($canPostJob && $canApplyJob): ?>
                             <i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('İlan açabilir ve ilanlara başvurabilirsiniz.') ?>
@@ -157,7 +175,7 @@
                                             </a>
                                             <div class="small text-muted"><?= ui_company_icon($app['job_company'] ?? '') ?> <?= htmlspecialchars($app['job_company'] ?? '') ?></div>
                                         </div>
-                                        <span class="badge bg-info-subtle text-info-emphasis border"><?= htmlspecialchars($app['status'] ?? 'applied') ?></span>
+                                        <?php [$dashAppClass, $dashAppLabel] = ui_application_status($app['status'] ?? 'applied'); ?><span class="badge <?= $dashAppClass ?>"><?= htmlspecialchars($dashAppLabel) ?></span>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
@@ -183,7 +201,7 @@
                                             </a>
                                             <div class="small text-muted"><?= ui_company_icon($mj['company_name']) ?> <?= htmlspecialchars($mj['company_name']) ?> · <?= (int)$mj['applicant_count'] ?> <?= __('Başvuru') ?></div>
                                         </div>
-                                        <span class="badge bg-success-subtle text-success"><?= htmlspecialchars($mj['status'] ?? 'active') ?></span>
+                                        <?php [$dashJobClass, $dashJobLabel] = ui_job_status($mj['status'] ?? 'active'); ?><span class="badge <?= $dashJobClass ?>"><?= htmlspecialchars($dashJobLabel) ?></span>
                                     </div>
                                 <?php endforeach; ?>
                             </div>

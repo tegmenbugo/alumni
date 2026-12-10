@@ -44,9 +44,32 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
             letter-spacing: -0.015em;
         }
         .text-gold { color: var(--brand-gold) !important; }
+        /* Mobilde tablo -> kart listesi (.table-stack): satır kart olur, hücre etiketi data-label'dan gelir */
+        @media (max-width: 767.98px) {
+            .table-stack thead { display: none; }
+            .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+            .table-stack tr { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; }
+            .table-stack td { border: 0 !important; padding: 4px 0 !important; text-align: left !important; }
+            .table-stack td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+            .table-stack td[data-label]::before { content: attr(data-label); font-size: 0.75rem; font-weight: 600; color: #64748b; white-space: nowrap; }
+            .table-stack td.stack-block { display: block; }
+            .table-stack td.stack-block::before { display: block; margin-bottom: 6px; }
+            .table-stack td.stack-primary { padding-bottom: 8px !important; }
+            .table-stack td.stack-actions { padding-top: 10px !important; }
+            .table-stack td.stack-actions .btn { width: 100%; }
+            .table-stack td.stack-actions form { display: block; }
+            .table-stack td.stack-actions > * + * { margin-top: 6px; }
+            .table-stack td.stack-actions .d-inline-flex { display: flex !important; width: 100%; }
+            .table-stack td.stack-actions .d-inline-flex > * { flex: 1; }
+        }
         /* Flex içinde metnin kısalabilmesi için (text-truncate / line-clamp ile birlikte) */
         .min-w-0 { min-width: 0; }
         /* Şirket logoları (Hafta 14): kare kutu ve satır içi küçük işaret */
+        .company-logo {
+            width: 40px; height: 40px; border-radius: 10px; border: 2px solid;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+        }
         img.company-logo-img { border: 1px solid #e2e8f0 !important; background: #fff; object-fit: cover; padding: 0; }
         img.company-inline-logo {
             width: 18px; height: 18px; border-radius: 4px; object-fit: cover;

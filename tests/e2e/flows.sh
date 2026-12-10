@@ -1,0 +1,81 @@
+#!/bin/bash
+# İlan/başvuru akışı, profil, sayfalama ve admin araması (Hafta 14 · ikinci geri bildirim turu)
+source "$(dirname "$0")/lib.sh"
+D=$WORK_DIR; J='Content-Type: application/json'
+reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":2020,\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
+login() { rm -f "$1"; curl -s -o /dev/null -c "$1" -X POST $B/api/auth/login -H "$J" -d "{\"email\":\"$2\",\"password\":\"Guvenli2026!x\"}"; }
+reg "Ilan Sahibi Akis" owner.flow@example.com alumnus
+reg "Baska Mezun Akis" other.flow@example.com alumnus
+reg "Ogrenci Akis" student.flow@example.com student
+O=$D/fo; X=$D/fx; S=$D/fs
+login $O owner.flow@example.com; login $X other.flow@example.com; login $S student.flow@example.com
+
+echo "== new job form: deadline + redirect after publish"
+ok "new-job modal has a deadline field" "$(curl -s -b $O $B/jobs | grep -c 'name="deadline"')" 1
+T=$(tok $O /jobs)
+ok "publish redirects to /jobs (refresh does not resubmit)" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -b $O -c $O -X POST $B/jobs --data-urlencode "_csrf=$T" --data-urlencode 'title=Akis Test Ilani' --data-urlencode 'company_name=Akis AS' --data-urlencode 'salary_min=1000' --data-urlencode 'salary_max=2000' --data-urlencode 'deadline=2099-01-15')" "302 $B/jobs"
+JID=$(curl -s "$B/api/jobs" | python3 -c "import json,sys; d=json.load(sys.stdin); d=d.get('data',d) if isinstance(d,dict) else d; print([j['id'] for j in d if j['title']=='Akis Test Ilani'][0])")
+ok "deadline saved" "$(curl -s $B/api/jobs/$JID | grep -o '"deadline": *"2099-01-15"' | wc -l | tr -d ' ')" 1
+ok "flash shown once after redirect" "$(curl -s -b $O $B/jobs | grep -c 'başarıyla yayınlandı')" 1
+ok "flash not repeated on reload" "$(curl -s -b $O $B/jobs | grep -c 'başarıyla yayınlandı')" 0
+
+echo "== edit / delete own job"
+ok "owner opens edit page" "$(code -b $O $B/my-jobs/$JID/edit)" 200
+ok "other alumnus cannot open edit page" "$(code -b $X $B/my-jobs/$JID/edit)" 403
+T=$(tok $O /my-jobs/$JID/edit)
+ok "invalid edit -> 422" "$(code -b $O -X POST $B/my-jobs/$JID/edit --data-urlencode "_csrf=$T" --data-urlencode 'title=X' --data-urlencode 'company_name=Akis AS' --data-urlencode 'salary_min=5000' --data-urlencode 'salary_max=10')" 422
+T=$(tok $O /my-jobs/$JID/edit)
+ok "valid edit -> redirect to /my-jobs" "$(code -b $O -X POST $B/my-jobs/$JID/edit --data-urlencode "_csrf=$T" --data-urlencode 'title=Akis Test Ilani Guncel' --data-urlencode 'company_name=Akis AS' --data-urlencode 'employment_type=Staj' --data-urlencode 'workplace_type=Hibrit' --data-urlencode 'status=active' --data-urlencode 'salary_min=' --data-urlencode 'salary_max=' --data-urlencode 'salary_currency=TRY' --data-urlencode 'deadline=2099-02-20' --data-urlencode 'title_en=Flow Test Job')" 302
+JS=$(curl -s $B/api/jobs/$JID)
+ok "edit saved title + English title" "$(echo "$JS" | grep -c '"title_en": *"Flow Test Job"')" 1
+ok "edit can clear the salary" "$(echo "$JS" | grep -c '"salary_min": *null')" 1
+ok "my-jobs shows readable status, no raw codes" "$(curl -s -b $O $B/my-jobs | perl -0pe 's/<!--.*?-->//gs' | grep -cE '>(active|closed|draft|archived|applied|reviewing)<')" 0
+T=$(tok $X /my-jobs)
+ok "other alumnus cannot delete" "$(code -b $X -X POST $B/my-jobs/$JID/delete --data-urlencode "_csrf=$T")" 403
+ok "delete uses the site confirm dialog (data-confirm)" "$(curl -s -b $O $B/my-jobs | grep -c "action=\"/my-jobs/$JID/delete\" method=\"POST\"")" 1
+
+echo "== withdraw from job detail"
+T=$(tok $S /jobs/$JID)
+curl -s -o /dev/null -b $S -X POST $B/jobs/$JID/apply --data-urlencode "_csrf=$T" --data-urlencode 'cover_letter=Merhaba, ilgileniyorum'
+ok "detail offers 'withdraw' to the applicant" "$(curl -s -b $S $B/jobs/$JID | grep -c 'Başvuruyu Geri Çek')" 1
+AID=$(curl -s -b $S $B/jobs/$JID | grep -o 'my-applications/[0-9]*/withdraw' | head -1 | grep -o '[0-9]*')
+T=$(tok $S /jobs/$JID)
+ok "withdraw from detail returns to the job" "$(curl -s -o /dev/null -w '%{redirect_url}' -b $S -X POST $B/my-applications/$AID/withdraw --data-urlencode "_csrf=$T" --data-urlencode 'return_to=job')" "$B/jobs/$JID"
+ok "my-applications shows readable status" "$(curl -s -b $S $B/my-applications | grep -c 'Geri Çekildi')" 1
+ok "no native confirm() left on my-applications" "$(curl -s -b $S $B/my-applications | grep -c 'onsubmit="return confirm(')" 0
+T=$(tok $O /my-jobs)
+ok "owner deletes the job" "$(code -b $O -X POST $B/my-jobs/$JID/delete --data-urlencode "_csrf=$T")" 302
+ok "deleted job is gone" "$(code $B/jobs/$JID)" 404
+
+echo "== jobs list: counter, clear, pagination"
+ok "result counter shown" "$(curl -s $B/jobs | grep -c 'ilan listeleniyor')" 1
+ok "clear-all appears with a filter" "$(curl -s "$B/jobs?type=Staj" | grep -c 'Tümünü Temizle')" 1
+ok "clear-all hidden without filters" "$(curl -s $B/jobs | grep -c 'Tümünü Temizle')" 0
+ok "invalid page number is safe" "$(code "$B/jobs?page=abc")" 200
+ok "out-of-range page is safe" "$(code "$B/users?page=999")" 200
+
+echo "== profile: skills, posted jobs, completion reminder"
+OID=$(curl -s -b $O $B/api/auth/me | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*$')
+ok "dashboard reminds to complete profile" "$(curl -s -b $O $B/dashboard | grep -c 'Profilini tamamla:')" 1
+ok "dashboard shows readable role (no ALUMNUS)" "$(curl -s -b $O $B/dashboard | grep -c 'ALUMNUS')" 0
+T=$(tok $O /users/$OID/edit)
+ok "too long skill -> 422" "$(code -b $O -X POST $B/users/$OID/update --data-urlencode "_csrf=$T" --data-urlencode 'name=Ilan Sahibi Akis' --data-urlencode 'email=owner.flow@example.com' --data-urlencode 'department=Iktisat' --data-urlencode "skills=PHP, $(printf 'x%.0s' $(seq 1 41))")" 422
+T=$(tok $O /users/$OID/edit)
+curl -s -o /dev/null -b $O -X POST $B/users/$OID/update --data-urlencode "_csrf=$T" --data-urlencode 'name=Ilan Sahibi Akis' --data-urlencode 'email=owner.flow@example.com' --data-urlencode 'department=Iktisat' --data-urlencode 'skills=Power BI, sql, SQL , Proje Yönetimi'
+P=$(curl -s -b $S $B/users/$OID)
+ok "skills shown on profile (duplicates merged)" "$(echo "$P" | grep -oE '>(Power BI|sql|SQL|Proje Yönetimi)</span>' | wc -l | tr -d ' ')" 3
+ok "edit form keeps saved skills" "$(curl -s -b $O $B/users/$OID/edit | grep -c 'value="Power BI, sql, Proje Yönetimi"')" 1
+ok "register page has live password rules" "$(curl -s $B/register | grep -c 'data-rule="match"')" 1
+
+echo "== admin: search and filters"
+db_exec "UPDATE users SET role='admin' WHERE email='other.flow@example.com'"
+login $X other.flow@example.com
+ok "admin user search finds one" "$(curl -s -b $X -G $B/admin --data-urlencode 'uq=owner.flow' | grep -o '[0-9]* sonuç' | head -1)" "1 sonuç"
+# Yalnızca Kullanıcılar sekmesi (e-posta günlüğü sekmesinde alıcı adresleri de geçer)
+ADMF=$(curl -s -b $X "$B/admin?urole=student" | sed -n '/id="users-pane"/,/id="jobs-pane"/p')
+ok "admin role filter keeps students" "$(echo "$ADMF" | grep -q 'student.flow@example.com' && echo yes)" yes
+ok "admin role filter drops alumni" "$(echo "$ADMF" | grep -q 'owner.flow@example.com' && echo yes || echo no)" no
+ok "admin bogus filter is ignored safely" "$(code -b $X "$B/admin?urole=hacker&upage=abc&jstatus=x")" 200
+ok "admin has no native confirm()" "$(curl -s -b $X $B/admin | grep -c 'onsubmit="return confirm(')" 0
+
+summary

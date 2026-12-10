@@ -72,6 +72,8 @@
             border-color: var(--color-accent);
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
         }
+            .pass-rules li { color: #94a3b8; transition: color .15s ease; }
+        .pass-rules li.is-ok { color: #15803d; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -354,6 +356,15 @@
                                 </div>
                             </div>
 
+                            <!-- Hafta 14 geri bildirim: parola kuralları yazarken canlı olarak yeşile döner (sunucu kuralıyla aynı) -->
+                            <div class="col-12">
+                                <ul class="list-unstyled small mb-0 d-flex flex-wrap gap-3 pass-rules" aria-live="polite">
+                                    <li data-rule="length"><i class="bi bi-circle" aria-hidden="true"></i> <?= __('En az 6 karakter') ?></li>
+                                    <li data-rule="mix"><i class="bi bi-circle" aria-hidden="true"></i> <?= __('En az 1 harf ve 1 rakam') ?></li>
+                                    <li data-rule="match"><i class="bi bi-circle" aria-hidden="true"></i> <?= __('Parolalar eşleşiyor') ?></li>
+                                </ul>
+                            </div>
+
                             <!-- Koşullar Onayı -->
                             <div class="col-12 mt-3">
                                 <div class="form-check">
@@ -386,6 +397,29 @@
     <?php include __DIR__ . '/../partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Canlı parola kuralları (User::validatePasswordStrength ile aynı: 6+ karakter, en az 1 harf [A-Za-z] ve 1 rakam)
+        (function () {
+            var pass = document.getElementById('regPassword');
+            var confirmInput = document.getElementById('regPasswordConfirm');
+            var rules = document.querySelector('.pass-rules');
+            if (!pass || !confirmInput || !rules) { return; }
+            function mark(name, ok) {
+                var li = rules.querySelector('[data-rule="' + name + '"]');
+                li.classList.toggle('is-ok', ok);
+                li.querySelector('i').className = 'bi ' + (ok ? 'bi-check-circle-fill' : 'bi-circle');
+            }
+            function update() {
+                var v = pass.value;
+                mark('length', v.length >= 6);
+                mark('mix', /[A-Za-z]/.test(v) && /[0-9]/.test(v));
+                mark('match', v.length > 0 && v === confirmInput.value);
+            }
+            pass.addEventListener('input', update);
+            confirmInput.addEventListener('input', update);
+            update();
+        })();
+    </script>
     <script>
         function togglePass(inputId, btn) {
             const el = document.getElementById(inputId);

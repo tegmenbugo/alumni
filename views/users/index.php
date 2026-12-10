@@ -172,8 +172,8 @@
                 </div>
                 <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-1">
                     <span class="small text-muted">
-                        <strong class="text-dark"><?= count($users) ?></strong> <?= __('kişi listeleniyor') ?><?= $activeFilterCount ? ' · ' . $activeFilterCount . ' filtre aktif' : '' ?>
-                        <?= isset($totalCount) && $activeFilterCount ? ' (toplam ' . (int)$totalCount . ')' : '' ?>
+                        <strong class="text-dark"><?= (int)($pager['total'] ?? count($users)) ?></strong> <?= __('kişi listeleniyor') ?><?= $activeFilterCount ? ' · ' . htmlspecialchars(__('{count} filtre aktif', ['count' => $activeFilterCount])) : '' ?>
+                        <?= isset($totalCount) && $activeFilterCount ? ' ' . htmlspecialchars(__('(toplam {total})', ['total' => (int)$totalCount])) : '' ?>
                     </span>
                     <div class="d-flex gap-2">
                         <?php if ($activeFilterCount): ?>
@@ -288,6 +288,7 @@
                 </table>
             </div>
         </div>
+        <?php include __DIR__ . '/../partials/pagination.php'; ?>
     </main>
 
     <!-- Yeni Mezun Ekleme Modalı (DESIGN.md Standartlarında) -->

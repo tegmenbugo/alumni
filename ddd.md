@@ -242,7 +242,7 @@ Mezunun kariyerindeki pozisyon değişimlerini, şirketleri ve çalışma sürel
 | `description` | `TEXT` | NULL | İş tanımı ve yürütülen sorumluluklar |
 
 ### 4.5. `skills` & `user_skills` Tabloları (Yetenek Havuzu - Many to Many)
-Mezunların sahip olduğu teknik ve sektörel yetenekleri N:M ilişki ile haritalandırır.
+Mezunların sahip olduğu teknik ve sektörel yetenekleri N:M ilişki ile haritalandırır. **Hafta 14:** Profil düzenleme formundan virgülle ayrılmış liste olarak güncellenir ve profil sayfasında rozet olarak gösterilir (`App\Models\Skill`, kurallar: [Bölüm 9.10](#skill-rules)); şema değişikliği yok.
 
 | Tablo | Sütun | Tip | Kısıtlamalar | Açıklama |
 | :--- | :--- | :--- | :--- | :--- |
@@ -876,6 +876,16 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 7. **Rehber Filtreleri:** `GET /users` ve `GET /api/users` aynı sorguyu kullanır (`User::directory()`): `q` (ad, şirket, bölüm, yıl; e-posta yalnızca üyeler için), `role`, `year`, `department` (tam eşleşme), `sort` = `newest` | `name_asc` | `year_desc`.
 8. **Düzenleme ve Silme Kontrolleri:** "Düzenle" butonları yalnızca hesabın sahibine ve `admin`'e, "Sil" yalnızca `admin`'e gösterilir; `admin` kendi hesabını web'den de silemez (`403`).
 
+<a id="skill-rules"></a>
+### 9.10. Yetenekler, İlan Düzenleme ve Listeler (Hafta 14)
+
+1. **Yetenek Sayısı ve Uzunluğu:** Kullanıcı başına en fazla 15 yetenek; her biri 2–40 karakter. Aykırı girişte profil kaydedilmez (`422`).
+2. **Tekillik:** Büyük/küçük harf ve Türkçe karakter farkı aynı yetenek sayılır (`sql` ve `SQL` tek kayıt). Var olan yetenek yeniden kullanılır, yoksa `skills` tablosuna `Genel` kategorisiyle eklenir; liste her kayıtta kullanıcının seçimiyle değiştirilir.
+3. **İlan Düzenleme/Silme (Web):** `GET/POST /my-jobs/{id}/edit` ve `POST /my-jobs/{id}/delete` yalnızca ilan sahibine ve `admin`'e açıktır (`AuthMiddleware::requireCanManageJob`, aksi halde `403`). Silme, ilana gelen başvuruları da siler (`ON DELETE CASCADE`). Düzenlemede boş bırakılan maaş ve son başvuru tarihi `NULL` olur; son tarihi değişmemiş eski bir ilan "geçmiş tarih" hatası almadan düzenlenebilir.
+4. **Başvuru Geri Çekme:** İlan detayından geri çekme (`return_to=job`) kullanıcıyı aynı ilana döndürür; geri çekilen başvuru daha sonra yeniden gönderilebilir (Kural 9.3).
+5. **Yayın Sonrası Yönlendirme:** Web'den yayınlanan ilan sonrası `/jobs`'a yönlendirilir (Post/Redirect/Get); sayfa yenilendiğinde form yeniden gönderilmez.
+6. **Sayfalama:** `/jobs` sayfa başına 12, `/users` ve `/admin` sekmeleri 15 kayıt gösterir (`App\Core\Paginator`, `?page=`, admin'de `upage` / `jpage` / `apage`). Geçersiz veya aralık dışı sayfa numarası en yakın geçerli sayfaya çekilir. Admin aramasında rol (`urole`) ve ilan durumu (`jstatus`) yalnızca izin verilen değerleri kabul eder.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -962,4 +972,4 @@ Sistemin ilk açılışta zengin ve dinamik mezun verileriyle dolup taşması i�
 * [x] **Hafta 11:** Kimlik doğrulama ve yetkilendirme — Hafta 09'da işlendi (kayıt, giriş/çıkış, `AuthMiddleware`, RBAC matrisi Bölüm 8, `010`–`011` migrasyonları).
 * [x] **Hafta 12:** Servis Katmanı ve Dış Servisler — `MailtrapService` (Sandbox API / SMTP / log yedeği), kayıt, başvuru, rol değişikliği ve admin test e-postaları; **Şifre Sıfırlama** (`PasswordResetService`, `password_resets` tablosu, `012_create_password_resets_table.sql`, `/forgot-password`, `/reset-password`, `/api/auth/forgot-password`, `/api/auth/reset-password`); ikinci dış servis olarak **Frankfurter (ECB) döviz kurları** ile maaş çevirisi (`ExchangeRateService`, `/api/exchange-rates`, önbellek ve servis kesintisi yedeği — şema değişikliği yok); Hafta 06'dan bekleyen `008` ve `009` migrasyonları uygulandı (eksik sütunlar nedeniyle ilan yayınlama ve başvuru `500` hatası giderildi).
 * [x] **Hafta 13:** Canlıya alma (DigitalOcean + Coolify). Canlı veritabanı Docker volume'daki SQLite dosyasıdır (`/var/www/html/data/alumni.sqlite`) ve konteyner açılışında `RUN_MIGRATIONS=true` ile tüm migrasyonlar sırayla uygulanır. Sıfırdan kurulum için `008`/`009`'daki `updated_at` sütunları `DEFAULT CURRENT_TIMESTAMP` olmadan eklenir (SQLite kısıtı); değer model tarafından yazılır. Migrasyon motoru `--` yorum satırlarını SQL'i bölmeden önce temizler. `013_seed_demo_job_postings.sql` ile canlıya örnek ilanlar eklendi. Canlı ortam güvenlik denetimi: `/api/users` ve `/api/applications` uçlarına yetki kontrolleri, parolasız tohum hesaplara canlıda girişin kapatılması, `014_create_login_attempts_table.sql` ile brute-force koruması, CSRF token'ları ve güvenli oturum çerezi ([Bölüm 9.7](#login-throttle-rules), 9.8). Canlı ortam sağlamlığı: `/api/health` veritabanı ve disk kontrolü yapar (Dockerfile `HEALTHCHECK`), `BackupService` ile `data/backups/` altına `VACUUM INTO` yedekleri alınır (deploy öncesi, günlük, elle; şema değişikliği yok), GitHub Actions her push'ta uçtan uca testleri koşar. Rol bazlı menü (`AuthMiddleware::getNavigationMenu()`) öğeleri `main` / `cta` / `user` / `admin` gruplarına ayrıldı; yetki kuralları değişmedi. Mezun profilleri: `profiles` tablosu arayüze bağlandı (biyografi, şehir, LinkedIn, GitHub) ve mezun rehberine rol / yıl / bölüm filtreleri ile çalışan sıralama eklendi ([Bölüm 9.9](#profile-rules); şema değişikliği yok). Çok dilli arayüz (TR/EN): `App\Core\Lang` + `lang/en.php`; dil tercihi `lang` çerezinde saklanır, veritabanında dil sütunu yoktur (şema değişikliği yok); kullanıcı içeriği çevrilmez.
-* [x] **Hafta 14:** Sistem teslimi (bu dönem sunum yapılmadı). Son sürümde şema değişikliği: `015_add_english_fields_to_job_postings.sql` (ilanlar için isteğe bağlı İngilizce başlık / açıklama / nitelikler).
+* [x] **Hafta 14:** Sistem teslimi (bu dönem sunum yapılmadı). Son sürümde şema değişikliği: `015_add_english_fields_to_job_postings.sql` (ilanlar için isteğe bağlı İngilizce başlık / açıklama / nitelikler). İkinci geri bildirim turunda (şema değişikliği yok): web'den ilan düzenleme/silme, ilan formunda son başvuru tarihi, yetenekler arayüze bağlandı, sayfalama ve admin araması ([Bölüm 9.10](#skill-rules)).

@@ -166,6 +166,18 @@
                         </div>
                     <?php endif; ?>
 
+                    <!-- Hafta 14 geri bildirim: yetenek rozetleri -->
+                    <?php if (!empty($skills)): ?>
+                        <h5 class="fw-bold mb-3 text-secondary"><?= __('Yetenekler') ?></h5>
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            <?php foreach ($skills as $skillName): ?>
+                                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle px-3 py-2 fw-semibold"><?= htmlspecialchars($skillName) ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php elseif ($isOwn): ?>
+                        <p class="small text-muted mb-4"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Henüz yetenek eklemediniz.') ?> <a href="/users/<?= (int)$user['id'] ?>/edit"><?= __('Yetenek ekle →') ?></a></p>
+                    <?php endif; ?>
+
                     <!-- Detay Bilgi Kutuları -->
                     <h5 class="fw-bold mb-3 text-secondary"><?= __('Akademik ve İletişim Bilgileri') ?></h5>
                     <div class="row g-3 mb-4">
@@ -181,7 +193,7 @@
                             <div class="info-box">
                                 <small class="text-muted d-block mb-1"><?= __('Mezuniyet Yılı') ?></small>
                                 <strong class="text-primary">
-                                    <?= htmlspecialchars((string)($user['graduationYear'] ?? 'Belirtilmedi')) ?>
+                                    <?= htmlspecialchars((string)($user['graduationYear'] ?? __('Belirtilmedi'))) ?>
                                 </strong>
                             </div>
                         </div>
@@ -197,11 +209,28 @@
                             <div class="info-box">
                                 <small class="text-muted d-block mb-1"><?= __('Mevcut Şirket / Pozisyon') ?></small>
                                 <strong class="text-dark">
-                                    <?= htmlspecialchars($user['company'] ?? 'Serbest / Belirtilmedi') ?>
+                                    <?= htmlspecialchars($user['company'] ?: __('Belirtilmedi')) ?>
                                 </strong>
                             </div>
                         </div>
                     </div>
+
+                    <!-- Hafta 14 geri bildirim: mezunun yayındaki ilanları (öğrenci profilden ilana geçebilir) -->
+                    <?php if (!empty($postedJobs)): ?>
+                        <h5 class="fw-bold mb-3 text-secondary"><?= __('Yayındaki İlanları') ?> <span class="badge bg-light text-secondary border align-middle"><?= count($postedJobs) ?></span></h5>
+                        <div class="list-group mb-4">
+                            <?php foreach (array_slice($postedJobs, 0, 6) as $pj): ?>
+                                <a href="/jobs/<?= (int)$pj['id'] ?>" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                                    <?= ui_company_mark($pj['company_name'] ?? '', 'company-logo') ?>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="fw-semibold text-dark text-truncate"><?= htmlspecialchars(__field($pj, 'title')) ?></div>
+                                        <div class="small text-muted text-truncate"><?= htmlspecialchars($pj['company_name'] ?? '') ?> · <?= htmlspecialchars(__place($pj['location'] ?? '')) ?> · <?= htmlspecialchars(__($pj['employment_type'] ?? 'Tam Zamanlı')) ?></div>
+                                    </div>
+                                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
 
                     <!-- Aksiyon Barı: düzenleme yalnızca sahibi/admin, silme yalnızca admin -->
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
@@ -218,7 +247,7 @@
                                 <?php endif; ?>
                                 <?php if ($canDelete): ?>
                                     <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
-                                          onsubmit="return confirm(<?= htmlspecialchars(json_encode(__('{name} isimli mezun kaydını silmek istediğinize emin misiniz?', ['name' => $user['name']]), JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
+                                          data-confirm="<?= htmlspecialchars(__('{name} kullanıcısı ve tüm verileri (ilanları, başvuruları) kalıcı olarak silinecek. Bu işlem geri alınamaz.', ['name' => $user['name']])) ?>" data-confirm-ok="<?= htmlspecialchars(__('Evet, Sil')) ?>"><?= \App\Core\Security::csrfField() ?>
                                         <button type="submit" class="btn btn-outline-danger">
                                             <i class="bi bi-trash" aria-hidden="true"></i> <?= __('Sil') ?>
 

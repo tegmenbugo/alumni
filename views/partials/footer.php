@@ -79,6 +79,88 @@
 </style>
 <script>
 /**
+ * Başarı bildirimleri 5 saniye sonra yumuşakça kapanır (Hafta 14 geri bildirim).
+ * Yalnızca kapatılabilir yeşil uyarılar (.alert-success.alert-dismissible); hata ve uyarılar sabit kalır.
+ * Fare üzerindeyken kapanmaz; data-persist taşıyan uyarılar hariçtir.
+ */
+(function () {
+    if (window.__autoDismissInstalled) { return; }
+    window.__autoDismissInstalled = true;
+    window.addEventListener('load', function () {
+        if (!window.bootstrap || !window.bootstrap.Alert) { return; }
+        document.querySelectorAll('.alert-success.alert-dismissible:not([data-persist])').forEach(function (el) {
+            var hovered = false, due = false;
+            el.addEventListener('mouseenter', function () { hovered = true; });
+            el.addEventListener('mouseleave', function () { hovered = false; if (due) { close(); } });
+            function close() { window.bootstrap.Alert.getOrCreateInstance(el).close(); }
+            setTimeout(function () { due = true; if (!hovered) { close(); } }, 5000);
+        });
+    });
+})();
+</script>
+<script>
+/**
+ * Onay Penceresi (Hafta 14 geri bildirim): data-confirm="Mesaj" taşıyan formlar, tarayıcının gri
+ * confirm() kutusu yerine sitenin tasarımındaki Bootstrap modalıyla onay ister.
+ *   - data-confirm-ok: onay butonunun yazısı (varsayılan "Onayla"), buton kırmızıdır (tehlikeli işlem).
+ *   - Yakalama (capture) aşamasında çalışır; onaylanmamış gönderim çift gönderim korumasına ulaşmaz.
+ */
+(function () {
+    if (window.__confirmModalInstalled) { return; }
+    window.__confirmModalInstalled = true;
+
+    var modalEl = null, okBtn = null, bodyEl = null, pending = null;
+
+    function ensureModal() {
+        if (modalEl) { return; }
+        modalEl = document.createElement('div');
+        modalEl.className = 'modal fade';
+        modalEl.tabIndex = -1;
+        modalEl.setAttribute('aria-hidden', 'true');
+        modalEl.innerHTML =
+            '<div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4">' +
+            '<div class="modal-body p-4">' +
+            '<div class="d-flex gap-3 align-items-start">' +
+            '<span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger flex-shrink-0" style="width:44px;height:44px;font-size:1.25rem;"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>' +
+            '<div><h2 class="h6 fw-bold mb-1"><?= __js('Emin misiniz?') ?></h2><p class="small text-muted mb-0" data-confirm-body></p></div>' +
+            '</div></div>' +
+            '<div class="modal-footer border-0 pt-0 px-4 pb-4">' +
+            '<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= __js('Vazgeç') ?></button>' +
+            '<button type="button" class="btn btn-danger fw-semibold" data-confirm-ok></button>' +
+            '</div></div></div>';
+        document.body.appendChild(modalEl);
+        bodyEl = modalEl.querySelector('[data-confirm-body]');
+        okBtn = modalEl.querySelector('[data-confirm-ok]');
+        okBtn.addEventListener('click', function () {
+            if (!pending) { return; }
+            var form = pending.form, submitter = pending.submitter;
+            pending = null;
+            form.dataset.confirmed = '1';
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            if (form.requestSubmit) { form.requestSubmit(submitter || undefined); } else { form.submit(); }
+        });
+    }
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) { return; }
+        if (form.dataset.confirmed === '1') { delete form.dataset.confirmed; return; }
+        // Bootstrap yüklenemediyse onaysız gönderim olmasın: tarayıcının kendi onay kutusuna düş
+        if (!window.bootstrap || !window.bootstrap.Modal) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) { event.preventDefault(); }
+            return;
+        }
+        event.preventDefault();
+        ensureModal();
+        bodyEl.textContent = form.getAttribute('data-confirm');
+        okBtn.textContent = form.getAttribute('data-confirm-ok') || '<?= __js('Onayla') ?>';
+        pending = { form: form, submitter: event.submitter || null };
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }, true);
+})();
+</script>
+<script>
+/**
  * Çift Gönderim Koruması (Feedback 3c): Bir POST formu gönderildikten sonra ikinci tıklama
  * engellenir ve gönder butonu "işleniyor" durumuna geçer. Mailtrap gibi dış servis beklenirken
  * aynı ilanın/başvurunun iki kez kaydedilmesini önler.

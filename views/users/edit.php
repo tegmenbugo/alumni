@@ -137,6 +137,13 @@
                             <?= $fieldError('github_url') ?>
                         </div>
                         <div class="col-12">
+                            <label class="form-label fw-semibold small" for="skills"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Yetenekler') ?></label>
+                            <input type="text" name="skills" id="skills" class="form-control<?= $fieldClass('skills') ?>" maxlength="700"
+                                   placeholder="<?= __('Örn: PHP, SQL, Power BI, Proje Yönetimi') ?>" value="<?= htmlspecialchars((string)($skillsRaw ?? '')) ?>">
+                            <div class="form-text"><?= __('Virgülle ayırın; en fazla {max} yetenek. Profilinizde rozet olarak görünür.', ['max' => \App\Models\Skill::MAX_PER_USER]) ?></div>
+                            <?= $fieldError('skills') ?>
+                        </div>
+                        <div class="col-12">
                             <div class="d-flex justify-content-between align-items-end">
                                 <label class="form-label fw-semibold small" for="bio"><?= __('Hakkında (kısa biyografi)') ?></label>
                                 <small class="text-muted mb-2"><span id="bioCount"><?= $bioLen ?></span>/<?= \App\Models\Profile::BIO_MAX ?></small>
@@ -163,7 +170,7 @@
                                 <small class="text-danger-emphasis"><?= __('Bu mezun kaydını ve profilini sistemden kalıcı olarak siler.') ?></small>
                             </div>
                             <form action="/users/<?= (int)$user['id'] ?>/delete" method="POST"
-                                  onsubmit="return confirm(<?= htmlspecialchars(json_encode(__('{name} kaydını silmek istediğinize emin misiniz?', ['name' => $user['name']]), JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);"><?= \App\Core\Security::csrfField() ?>
+                                  data-confirm="<?= htmlspecialchars(__('{name} kullanıcısı ve tüm verileri (ilanları, başvuruları) kalıcı olarak silinecek. Bu işlem geri alınamaz.', ['name' => $user['name']])) ?>" data-confirm-ok="<?= htmlspecialchars(__('Evet, Sil')) ?>"><?= \App\Core\Security::csrfField() ?>
                                 <button type="submit" class="btn btn-danger btn-sm">
                                     <i class="bi bi-trash" aria-hidden="true"></i> <?= __('Mezunu Sil') ?>
 

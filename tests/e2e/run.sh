@@ -36,7 +36,7 @@ for i in $(seq 1 60); do
 done
 
 status=0
-for suite in security ux profile i18n ops; do
+for suite in security ux profile i18n ops flows; do
     echo
     echo "═══════════ $suite ═══════════"
     bash "tests/e2e/$suite.sh" || status=1

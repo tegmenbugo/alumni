@@ -38,6 +38,7 @@
             transition: all 0.2s ease;
         }
         .job-card {
+            position: relative; /* stretched-link tıklama alanı kartla sınırlı kalsın */
             background: #ffffff;
             border-radius: 16px;
             border: 1px solid var(--card-border);
@@ -69,18 +70,6 @@
             .quick-chips { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
             .quick-chip { white-space: nowrap; }
         }
-        .company-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            border: 2px solid;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 0.85rem;
-            flex-shrink: 0;
-        }
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -89,6 +78,10 @@
             min-height: 2.6em;
         }
         .job-card .stretched-title:hover { color: #2563eb !important; }
+        /* Kartın tamamı ilana gider (stretched-link); buton üstte kalır ki hover durumu görünsün */
+        .job-card { cursor: pointer; }
+        .job-card .btn { position: relative; z-index: 2; }
+        .job-card:hover .stretched-title { color: #2563eb !important; }
     </style>
 </head>
 <body>
@@ -156,8 +149,9 @@
 
         <!-- Bildirim Mesajı -->
         <?php if (!empty($message)): ?>
-            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
-                <span class="fs-4 me-2"><i class="bi bi-stars" aria-hidden="true"></i></span>
+            <?php $messageIsError = !empty($errors); ?>
+            <div class="alert alert-<?= $messageIsError ? 'danger' : 'success' ?> alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
+                <span class="fs-4 me-2"><i class="bi bi-<?= $messageIsError ? 'exclamation-triangle' : 'stars' ?>" aria-hidden="true"></i></span>
                 <div class="flex-grow-1">
                     <?= htmlspecialchars($message) ?>
                 </div>
@@ -237,6 +231,15 @@
                     </a>
                 <?php endforeach; ?>
             </div>
+            <?php $jobsResultCount = (int)($resultCount ?? count($jobs)); $jobsActiveFilters = count($chipBase); ?>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-3 border-top">
+                <span class="small text-muted">
+                    <strong class="text-dark"><?= $jobsResultCount ?></strong> <?= __('ilan listeleniyor') ?><?php if ($jobsActiveFilters): ?> · <?= __('{count} filtre aktif', ['count' => $jobsActiveFilters]) ?><?php endif; ?>
+                </span>
+                <?php if ($jobsActiveFilters): ?>
+                    <a href="/jobs" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> <?= __('Tümünü Temizle') ?></a>
+                <?php endif; ?>
+            </div>
         </div>
 
         <?php include_once __DIR__ . '/../partials/ui_helpers.php'; ?>
@@ -263,7 +266,7 @@
                                     </div>
                                 </div>
                                 <h5 class="fw-bold mb-2">
-                                    <a href="/jobs/<?= $job['id'] ?>" class="text-decoration-none text-dark stretched-title">
+                                    <a href="/jobs/<?= $job['id'] ?>" class="text-decoration-none text-dark stretched-title stretched-link">
                                         <?= htmlspecialchars(__field($job, 'title')) ?>
                                     </a>
                                 </h5>
@@ -326,6 +329,7 @@
                 </div>
             <?php endif; ?>
         </div>
+        <?php include __DIR__ . '/../partials/pagination.php'; ?>
     </main>
 
     <!-- Yeni İlan Modalı (DESIGN.md Kuralları & 120 Karakter Kontrolü) -->
@@ -406,6 +410,11 @@
                         <div class="col-12">
                             <div class="form-text mt-0"><i class="bi bi-currency-exchange" aria-hidden="true"></i> <?= __('Maaş girildiğinde ilan kartlarında diğer para birimlerindeki karşılığı ECB güncel kurlarıyla otomatik gösterilir.') ?></div>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small" for="newJobDeadline"><?= __('Son Başvuru Tarihi (Opsiyonel)') ?></label>
+                            <input type="date" name="deadline" id="newJobDeadline" class="form-control" min="<?= date('Y-m-d') ?>">
+                            <div class="form-text"><?= __('İlan kartında "X gün kaldı" olarak gösterilir.') ?></div>
+                        </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold small"><?= __('İş Tanımı & Sorumluluklar (Opsiyonel)') ?></label>
                             <textarea name="description" class="form-control" rows="3" placeholder="<?= __('Pozisyon detayları...') ?>"></textarea>
@@ -458,6 +467,10 @@
                 if (modalEl) {
                     new bootstrap.Modal(modalEl).show();
                 }
+                // Hafta 14 geri bildirim: sayfa yenilenince modal tekrar açılmasın diye ?new=1 adresten silinir
+                params.delete('new');
+                const query = params.toString();
+                history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
             }
         });
     </script>

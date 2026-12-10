@@ -5,6 +5,7 @@ use App\Models\JobPosting;
 use App\Models\JobApplication;
 use App\Models\User;
 use App\Core\View;
+use App\Core\Paginator;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 use App\Services\MailtrapService;
@@ -37,12 +38,23 @@ class JobPostingController
         $users = User::all();
         $totalJobs = JobPosting::count();
 
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+        $flashMessage = $_SESSION['jobs_flash'] ?? null;
+        unset($_SESSION['jobs_flash']);
+
+        // Hafta 14 geri bildirim: sayfa başına 12 ilan; kur dönüşümü yalnızca görünen ilanlar için yapılır
+        $pager = Paginator::paginate($jobs, 12);
+
         View::render('jobs/index', [
-            'jobs'      => ExchangeRateService::attachSalaryConversions($jobs),
-            'users'     => $users,
-            'totalJobs' => $totalJobs,
-            'filters'   => $filters,
-            'message'   => null
+            'jobs'        => ExchangeRateService::attachSalaryConversions($pager['items']),
+            'pager'       => $pager,
+            'resultCount' => $pager['total'],
+            'users'       => $users,
+            'totalJobs'   => $totalJobs,
+            'filters'     => $filters,
+            'message'     => $flashMessage
         ]);
     }
 
@@ -136,7 +148,12 @@ class JobPostingController
                 'description_en'     => $_POST['description_en'] ?? null,
                 'requirements_en'    => $_POST['requirements_en'] ?? null,
             ]);
-            $message = __('\'{title}\' ({company}) ilanı başarıyla yayınlandı!', ['title' => $title, 'company' => $company]);
+            if (session_status() === PHP_SESSION_NONE) {
+                @session_start();
+            }
+            $_SESSION['jobs_flash'] = __('\'{title}\' ({company}) ilanı başarıyla yayınlandı!', ['title' => $title, 'company' => $company]);
+            header('Location: /jobs');
+            exit;
         } else {
             $message = __('İlan oluşturulamadı: {errors}', ['errors' => implode(' | ', $errors)]);
         }

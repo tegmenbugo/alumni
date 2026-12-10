@@ -6,6 +6,7 @@ use App\Middlewares\AuthMiddleware;
 use App\Models\User;
 use App\Models\JobPosting;
 use App\Models\JobApplication;
+use App\Models\Skill;
 
 /**
  * DashboardController (Kullanıcıya Özel Sayfalar - Hafta 09 Görev 7)
@@ -45,6 +46,7 @@ class DashboardController
         View::render('dashboard/index', [
             'user'           => $fullUser,
             'profile'        => $profile,
+            'userSkills'     => Skill::forUser($userId),
             'canPostJob'     => $canPostJob,
             'canApplyJob'    => $canApplyJob,
             'myJobs'         => $myJobs,
@@ -111,7 +113,14 @@ class DashboardController
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
         }
-        $_SESSION['user_flash_success'] = __('#{appId} numaralı başvurunuz geri çekildi (withdrawn).', ['appId' => $appId]);
+        // İlan detayındaki "Başvuruyu Geri Çek" kısayolu kullanıcıyı aynı ilana döndürür
+        $jobId = (int)$app['job_posting_id'];
+        if (($_POST['return_to'] ?? '') === 'job') {
+            $_SESSION['job_flash'] = ['type' => 'success', 'text' => __('Başvurunuz geri çekildi. İsterseniz daha sonra yeniden başvurabilirsiniz.')];
+            header('Location: /jobs/' . $jobId);
+            exit;
+        }
+        $_SESSION['user_flash_success'] = __('Başvurunuz geri çekildi. İsterseniz daha sonra yeniden başvurabilirsiniz.');
         header('Location: /my-applications');
         exit;
     }
@@ -172,9 +181,142 @@ class DashboardController
             $_SESSION['user_flash_error'] = __('Geçersiz ilan durumu seçildi.');
         } else {
             JobPosting::update($jId, ['status' => $status]);
-            $_SESSION['user_flash_success'] = __('\'{title}\' ilanı \'{status}\' durumuna güncellendi.', ['title' => $job['title'], 'status' => $status]);
+            $_SESSION['user_flash_success'] = __('"{title}" ilanının durumu güncellendi: {status}.', ['title' => $job['title'], 'status' => self::jobStatusLabel($status)]);
         }
 
+        header('Location: /my-jobs');
+        exit;
+    }
+
+    /** İlan durum kodunun okunur adı (mesajlarda ham kod gösterilmez) */
+    private static function jobStatusLabel(string $status): string
+    {
+        return match ($status) {
+            'closed'   => __('Kapandı'),
+            'draft'    => __('Taslak'),
+            'archived' => __('Arşivlendi'),
+            default    => __('Yayında'),
+        };
+    }
+
+    /** Başvuru durum kodunun okunur adı */
+    private static function applicationStatusLabel(string $status): string
+    {
+        return match ($status) {
+            'reviewing' => __('İnceleniyor'),
+            'interview' => __('Mülakat Aşamasında'),
+            'accepted'  => __('Kabul Edildi'),
+            'rejected'  => __('Olumsuz Sonuçlandı'),
+            'withdrawn' => __('Geri Çekildi'),
+            default     => __('Başvuru Alındı'),
+        };
+    }
+
+    /** Düzenleme/silme için ilanı bulur ve sahiplik (veya admin) yetkisini doğrular */
+    private function ownedJobOr404(string $jobId): array
+    {
+        $job = JobPosting::find((int)$jobId);
+        if (!$job) {
+            http_response_code(404);
+            echo __('404 - İş ilanı bulunamadı (ID: {jId})', ['jId' => (int)$jobId]);
+            exit;
+        }
+        AuthMiddleware::requireCanManageJob($job, false);
+        return $job;
+    }
+
+    /** Formdaki ilan alanları (yalnızca beklenen anahtarlar alınır) */
+    private static function jobFormData(array $post): array
+    {
+        $fields = ['title', 'company_name', 'employment_type', 'workplace_type', 'location', 'experience_level',
+                   'salary_min', 'salary_max', 'salary_currency', 'deadline', 'status', 'description', 'requirements',
+                   'contact_email', 'application_url', 'title_en', 'description_en', 'requirements_en'];
+        $data = [];
+        foreach ($fields as $f) {
+            $data[$f] = is_string($post[$f] ?? null) ? trim($post[$f]) : '';
+        }
+        // Seçim alanları boş/izin dışı gelirse gönderilmemiş sayılır (mevcut değer korunur)
+        $choices = [
+            'employment_type'  => ['Tam Zamanlı', 'Yarı Zamanlı', 'Staj', 'Sözleşmeli', 'Freelance'],
+            'workplace_type'   => ['Ofisten', 'Hibrit', 'Uzaktan / Remote'],
+            'experience_level' => ['Giriş Seviyesi', 'Orta Seviye', 'Kıdemli', 'Uzman'],
+            'status'           => ['active', 'closed', 'draft', 'archived'],
+            'salary_currency'  => ['TRY', 'USD', 'EUR'],
+        ];
+        foreach ($choices as $f => $allowed) {
+            if (!in_array($data[$f], $allowed, true)) {
+                unset($data[$f]);
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * GET /my-jobs/{jobId}/edit - İlan sahibinin (veya admin'in) ilanı düzenlediği form
+     */
+    public function editJob(string $jobId): void
+    {
+        $authUser = AuthMiddleware::requireAuth(false);
+        $job = $this->ownedJobOr404($jobId);
+
+        View::render('dashboard/job_edit', [
+            'user'   => $authUser,
+            'job'    => $job,
+            'old'    => $job,
+            'errors' => [],
+        ]);
+    }
+
+    /**
+     * POST /my-jobs/{jobId}/edit - İlan güncelleme (başlık, maaş, açıklama, İngilizce sürüm, son tarih, durum)
+     */
+    public function updateJob(string $jobId): void
+    {
+        $authUser = AuthMiddleware::requireAuth(false);
+        $job = $this->ownedJobOr404($jobId);
+        $data = self::jobFormData($_POST);
+
+        $toValidate = $data;
+        // Son tarihi değişmemiş eski bir ilanı düzenlerken "geçmiş tarih" hatası verilmez
+        if ($data['deadline'] !== '' && $data['deadline'] === (string)($job['deadline'] ?? '')) {
+            unset($toValidate['deadline']);
+        }
+        $errors = JobPosting::validate($toValidate, true);
+
+        if (!empty($errors)) {
+            http_response_code(422);
+            View::render('dashboard/job_edit', [
+                'user'   => $authUser,
+                'job'    => $job,
+                'old'    => array_merge($job, $data),
+                'errors' => $errors,
+            ]);
+            return;
+        }
+
+        JobPosting::update((int)$job['id'], $data);
+
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+        $_SESSION['user_flash_success'] = __('"{title}" ilanı güncellendi.', ['title' => $data['title']]);
+        header('Location: /my-jobs');
+        exit;
+    }
+
+    /**
+     * POST /my-jobs/{jobId}/delete - İlan sahibinin (veya admin'in) ilanı kalıcı olarak silmesi
+     */
+    public function deleteJob(string $jobId): void
+    {
+        AuthMiddleware::requireAuth(false);
+        $job = $this->ownedJobOr404($jobId);
+        JobPosting::delete((int)$job['id']);
+
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+        $_SESSION['user_flash_success'] = __('"{title}" ilanı silindi.', ['title' => $job['title']]);
         header('Location: /my-jobs');
         exit;
     }
@@ -214,7 +356,7 @@ class DashboardController
             $_SESSION['user_flash_error'] = __('Geçersiz değerlendirme durumu.');
         } else {
             JobApplication::updateStatus($aId, $status);
-            $_SESSION['user_flash_success'] = __('Aday \'{applicant_name}\' başvurusu \'{status}\' aşamasına alındı.', ['applicant_name' => $app['applicant_name'], 'status' => $status]);
+            $_SESSION['user_flash_success'] = __('{applicant_name} adlı adayın başvuru durumu güncellendi: {status}.', ['applicant_name' => $app['applicant_name'], 'status' => self::applicationStatusLabel($status)]);
         }
 
         header('Location: /my-jobs');

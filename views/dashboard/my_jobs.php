@@ -89,15 +89,23 @@
 
                                 </div>
                             </div>
-                            <form action="/my-jobs/<?= (int)$job['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
-                                <select name="status" class="form-select form-select-sm" style="width: 130px;">
-                                    <option value="active" <?= (($job['status'] ?? '') === 'active') ? 'selected' : '' ?>><?= __('active') ?></option>
-                                    <option value="closed" <?= (($job['status'] ?? '') === 'closed') ? 'selected' : '' ?>><?= __('closed') ?></option>
-                                    <option value="draft" <?= (($job['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= __('draft') ?></option>
-                                    <option value="archived" <?= (($job['status'] ?? '') === 'archived') ? 'selected' : '' ?>><?= __('archived') ?></option>
-                                </select>
-                                <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Durumu Kaydet') ?></button>
-                            </form>
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <form action="/my-jobs/<?= (int)$job['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
+                                    <select name="status" class="form-select form-select-sm" style="width: 130px;" aria-label="<?= __('Yayın Durumu') ?>">
+                                        <?php foreach (['active', 'closed', 'draft', 'archived'] as $jobSt): ?>
+                                            <option value="<?= $jobSt ?>" <?= (($job['status'] ?? '') === $jobSt) ? 'selected' : '' ?>><?= htmlspecialchars(ui_job_status($jobSt)[1]) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Durumu Kaydet') ?></button>
+                                </form>
+                                <a href="/my-jobs/<?= (int)$job['id'] ?>/edit" class="btn btn-sm btn-outline-secondary fw-semibold"><i class="bi bi-pencil" aria-hidden="true"></i> <?= __('Düzenle') ?></a>
+                                <form action="/my-jobs/<?= (int)$job['id'] ?>/delete" method="POST"
+                                      data-confirm="<?= htmlspecialchars(__('"{title}" ilanı ve gelen tüm başvurular kalıcı olarak silinecek. Bu işlem geri alınamaz.', ['title' => $job['title']])) ?>"
+                                      data-confirm-ok="<?= htmlspecialchars(__('Evet, Sil')) ?>">
+                                    <?= \App\Core\Security::csrfField() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __('İlanı Sil') ?>" aria-label="<?= __('İlanı Sil') ?>"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </form>
+                            </div>
                         </div>
 
                         <!-- Bu İlana Gelen Başvurular -->
@@ -125,7 +133,7 @@
                                                         <form action="/my-jobs/<?= (int)$job['id'] ?>/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                             <select name="status" class="form-select form-select-sm" style="width: 145px;">
                                                                 <?php foreach (['applied', 'reviewing', 'interview', 'accepted', 'rejected'] as $st): ?>
-                                                                    <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= $st ?></option>
+                                                                    <option value="<?= $st ?>" <?= (($app['status'] ?? '') === $st) ? 'selected' : '' ?>><?= htmlspecialchars(ui_application_status($st)[1]) ?></option>
                                                                 <?php endforeach; ?>
                                                             </select>
                                                             <button type="submit" class="btn btn-sm btn-outline-success"><?= __('Güncelle') ?></button>
