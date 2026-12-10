@@ -87,7 +87,8 @@ ok "expired job hidden from /jobs" "$(curl -s "$B/jobs?q=Suresi" | grep -c "href
 ok "expired job hidden from API list" "$(curl -s $B/api/jobs | grep -c '"title": "Suresi Gecen Ilan"')" 0
 ok "expired job detail has no apply form" "$(curl -s -b $S $B/jobs/$EID | grep -c "action=\"/jobs/$EID/apply\"")" 0
 ok "API apply to expired job -> 400" "$(code -b $S -X POST $B/api/jobs/$EID/applications -H "$J" -d '{"cover_letter":"x"}')" 400
-T=$(tok $S /jobs/$EID)
+# Süresi geçen ilanın sayfasında form (dolayısıyla CSRF token'ı) yok; token oturum geneli olduğu için /jobs'tan alınır
+T=$(tok $S /jobs)
 curl -s -o /dev/null -b $S -X POST $B/jobs/$EID/apply --data-urlencode "_csrf=$T" --data-urlencode 'cover_letter=x'
 ok "web apply to expired job is refused" "$(curl -s -b $S $B/jobs/$EID | grep -c 'son başvuru tarihi geçti')" 1
 ok "owner sees 'expired' badge" "$(curl -s -b $O $B/my-jobs | grep -c 'Süresi doldu')" 1
