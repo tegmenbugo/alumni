@@ -257,7 +257,7 @@ class UserController
         $users = User::all();
         View::render('users/index', [
             'users'   => $users,
-            'message' => "🗑️ '{$name}' isimli mezun silindi. (POST /users/{$userId}/delete → UserController::destroy)",
+            'message' => __('{name} kullanıcısı silindi.', ['name' => $name]),
         ]);
     }
 }

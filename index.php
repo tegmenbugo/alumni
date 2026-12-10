@@ -47,6 +47,7 @@ use App\Controllers\ErrorController;
 use App\Controllers\AuthController;
 use App\Controllers\AdminController;
 use App\Controllers\DashboardController;
+use App\Controllers\AccountController;
 
 // 1a. Girdi normalleştirme: ?q[]=a gibi dizi parametreleri metin bekleyen kodda 500 hatası üretiyordu
 \App\Core\Security::normalizeRequestInput();
@@ -121,6 +122,9 @@ $router->get('/my-applications',                                 [DashboardContr
 $router->post('/my-applications/{id}/withdraw',                  [DashboardController::class, 'withdrawApplication']);
 $router->get('/my-jobs',                                         [DashboardController::class, 'myJobs']);
 $router->post('/my-jobs/{jobId}/status',                         [DashboardController::class, 'updateMyJobStatus']);
+$router->get('/account',                                         [AccountController::class, 'show']);
+$router->post('/account/password',                               [AccountController::class, 'updatePassword']);
+$router->post('/account/delete',                                 [AccountController::class, 'destroy']);
 $router->get('/my-jobs/{jobId}/edit',                            [DashboardController::class, 'editJob']);
 $router->post('/my-jobs/{jobId}/edit',                           [DashboardController::class, 'updateJob']);
 $router->post('/my-jobs/{jobId}/delete',                         [DashboardController::class, 'deleteJob']);

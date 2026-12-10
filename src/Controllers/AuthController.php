@@ -182,6 +182,8 @@ class AuthController
             $success = __('Oturumunuz başarıyla kapatıldı. Tekrar giriş yapabilirsiniz.');
         } elseif (!empty($_GET['reset'])) {
             $success = __('Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.');
+        } elseif (!empty($_GET['deleted'])) {
+            $success = __('Hesabınız ve tüm verileriniz silindi.');
         }
 
         View::render('auth/login', [

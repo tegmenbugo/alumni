@@ -903,6 +903,14 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 2. **Şifre Sıfırlama:** Aynı IP'den 15 dakikada en fazla 5 istek (`RATE_LIMIT_RESET_PER_15MIN`); kayıtlı olmayan e-postalar için yapılan istekler de sayılır (e-postanın kayıtlı olup olmadığı anlaşılmaz). Kullanıcı başına sınır (Kural 9.6) ayrıca geçerlidir.
 3. **Kapsam:** Girişteki deneme sınırı (Kural 9.7) değişmez; sayaçlar ayrı tablolarda tutulur. Uçtan uca test konteynerinde sınırlar yükseltilir, sınırlayıcı ayrı bir testle doğrulanır.
 
+<a id="account-rules"></a>
+### 9.12. Hesap Ayarları: Parola Değiştirme ve Hesap Silme (Hafta 14)
+
+1. **Mevcut Parola Zorunlu:** `POST /account/password` ve `POST /account/delete` mevcut parolayı ister; doğrulama `User::authenticate()` ile yapılır (canlıda herkese açık demo parolalar reddedilir).
+2. **Parola Tahmini Koruması:** Bu formlardaki yanlış parola denemeleri giriş kilidine sayılır (Kural 9.7).
+3. **Yeni Parola:** Kayıttaki güç kuralına uyar ve mevcut paroladan farklı olmalıdır; değişiklikten sonra oturum kimliği yenilenir ve kullanıcıya bilgilendirme e-postası gönderilir.
+4. **Hesap Silme:** Onay kutusu da gerekir. Profil, yetenekler, yayınlanan ilanlar ve başvurular silinir (`ON DELETE CASCADE`); oturum kapatılır. `admin` kendi hesabını silemez (`403`).
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:

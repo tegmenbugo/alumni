@@ -93,4 +93,23 @@ curl -s -o /dev/null -b $S -X POST $B/jobs/$EID/apply --data-urlencode "_csrf=$T
 ok "web apply to expired job is refused" "$(curl -s -b $S $B/jobs/$EID | grep -c 'son başvuru tarihi geçti')" 1
 ok "owner sees 'expired' badge" "$(curl -s -b $O $B/my-jobs | grep -c 'Süresi doldu')" 1
 
+echo "== account settings: change password, delete account"
+reg "Hesap Silinecek" account.flow@example.com student
+A=$D/fa; login $A account.flow@example.com
+ok "guest cannot open /account" "$(code $B/account)" 302
+ok "user menu links to account settings" "$(curl -s -b $A $B/dashboard | grep -c 'href="/account"')" 1
+T=$(tok $A /account)
+ok "wrong current password -> 422" "$(code -b $A -X POST $B/account/password --data-urlencode "_csrf=$T" -d current_password=yanlis -d new_password=YeniParola99 -d new_password_confirm=YeniParola99)" 422
+T=$(tok $A /account)
+ok "valid password change -> redirect" "$(code -b $A -c $A -X POST $B/account/password --data-urlencode "_csrf=$T" --data-urlencode 'current_password=Guvenli2026!x' -d new_password=YeniParola99 -d new_password_confirm=YeniParola99)" 302
+ok "old password no longer works" "$(code -X POST $B/api/auth/login -H "$J" -d '{"email":"account.flow@example.com","password":"Guvenli2026!x"}')" 401
+ok "new password works" "$(code -X POST $B/api/auth/login -H "$J" -d '{"email":"account.flow@example.com","password":"YeniParola99"}')" 200
+T=$(tok $A /account)
+ok "delete without confirmation box -> 422" "$(code -b $A -X POST $B/account/delete --data-urlencode "_csrf=$T" -d delete_password=YeniParola99)" 422
+T=$(tok $A /account)
+ok "delete own account -> login page" "$(curl -s -o /dev/null -w '%{redirect_url}' -b $A -c $A -X POST $B/account/delete --data-urlencode "_csrf=$T" -d delete_password=YeniParola99 -d confirm_delete=1)" "$B/login?deleted=1"
+ok "deleted account cannot sign in" "$(code -X POST $B/api/auth/login -H "$J" -d '{"email":"account.flow@example.com","password":"YeniParola99"}')" 401
+T=$(tok $X /account)
+ok "admin cannot delete own account" "$(code -b $X -X POST $B/account/delete --data-urlencode "_csrf=$T" --data-urlencode 'delete_password=Guvenli2026!x' -d confirm_delete=1)" 403
+
 summary
