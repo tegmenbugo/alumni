@@ -25,3 +25,21 @@
 
 # Dizin içeriklerini listeleme
 Options -Indexes
+
+# Statik dosyalar (assets/, favicon) tarayıcıda 7 gün önbelleklenir (Hafta 14 tarama).
+# Dosya adlarında sürüm yok: aynı adla değiştirilen bir görsel en geç 7 gün sonra yenilenir.
+# HTML sayfaları PHP tarafında no-store gönderir; bu ayar onları etkilemez.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/webp "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 7 days"
+    ExpiresByType image/x-icon "access plus 7 days"
+    ExpiresByType image/vnd.microsoft.icon "access plus 7 days"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|webp|svg|ico)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>

@@ -40,4 +40,8 @@ ok "admin: add-user button" "$(curl -s -b $A $B/users | grep -c 'data-bs-target=
 ADMIN_ID=$(docker exec "$CONTAINER" php -r '$db=new PDO("sqlite:/var/www/html/data/alumni.sqlite"); echo $db->query("SELECT id FROM users WHERE email=\"yedek.admin@example.com\"")->fetchColumn();')
 T=$(tok $A /users/1)
 ok "admin cannot delete own account via web" "$(curl -s -b $A -X POST $B/users/$ADMIN_ID/delete --data-urlencode "_csrf=$T" | grep -c 'Kendi admin hesabınızı silemezsiniz')" 1
+echo "== static asset caching"
+ok "images cached for 7 days" "$(curl -s -o /dev/null -D - $B/assets/img/logos/microsoft.png | grep -ci 'cache-control: public, max-age=604800')" 1
+ok "HTML pages are not cached" "$(curl -s -o /dev/null -D - $B/ | grep -ci 'cache-control: no-store')" 1
+
 summary

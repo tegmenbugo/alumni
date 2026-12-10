@@ -1,7 +1,8 @@
 FROM php:8.3-apache
 
 # Apache mod_rewrite modülünü aktif et ve MySQL PDO sürücüsünü kur
-RUN a2enmod rewrite && docker-php-ext-install pdo pdo_mysql
+# headers + expires: statik dosyalar için önbellek başlıkları (.htaccess)
+RUN a2enmod rewrite headers expires && docker-php-ext-install pdo pdo_mysql
 
 # Canlı ortam PHP ayarları: hatalar ekrana basılmaz, günlüğe yazılır (docker/php-production.ini)
 # Önceden hiç php.ini yüklenmiyordu (display_errors=1, log_errors=0).
