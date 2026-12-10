@@ -1,6 +1,7 @@
 <?php
 namespace App\Middlewares;
 
+use App\Core\View;
 use App\Core\Response;
 
 /**
@@ -53,9 +54,13 @@ class NotFoundGuardianMiddleware
             return;
         }
 
-        // Hafta 07 (Görev 7): Web Arayüzü için Generic 404 Sayfasına Yönlendir (Redirect Invalid Request)
-        $redirectUrl = '/404?from=' . urlencode($path) . '&reason=' . urlencode($analysis['reason']);
-        Response::redirect($redirectUrl, 302);
+        // Web arayüzü: 404 sayfası yönlendirmeden, doğrudan 404 koduyla gösterilir.
+        // (Eskiden /404?reason=... adresine 302 ile gidiliyordu: arama motorları bunu "soft 404" sayar
+        // ve URL'deki metin sayfada gösterildiği için sahte mesajlı bağlantı üretilebiliyordu.)
+        View::render('errors/404', [
+            'path'   => mb_substr($path, 0, 120),
+            'reason' => null,
+        ]);
     }
 
     /**

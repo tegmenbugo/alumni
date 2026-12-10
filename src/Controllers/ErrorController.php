@@ -18,12 +18,10 @@ class ErrorController
     {
         http_response_code(404);
 
-        $path = $_GET['from'] ?? ($_SERVER['REQUEST_URI'] ?? '/');
-        $reason = $_GET['reason'] ?? 'Talep edilen web sayfası bulunamadı veya taşındı.';
-
+        // URL'deki from/reason parametreleri artık okunmaz: sayfada saldırganın yazdığı metin gösterilemez
         View::render('errors/404', [
-            'path'   => $path,
-            'reason' => $reason
+            'path'   => null,
+            'reason' => null,
         ]);
     }
 }
