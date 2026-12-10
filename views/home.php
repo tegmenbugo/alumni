@@ -139,10 +139,8 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.03);
             transition: all 0.2s ease;
         }
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-        }
+        /* Hafta 14 tasarım: rakamlar tek renk (marka mürekkebi), bilgi kartları hareket etmez */
+        .stat-value { color: var(--brand-ink); }
         .feature-card {
             background: #ffffff;
             border-radius: 18px;
@@ -151,20 +149,18 @@
             height: 100%;
             transition: all 0.25s ease;
         }
-        .feature-card:hover {
-            transform: translateY(-5px);
-            border-color: #93c5fd;
-            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.08);
-        }
+        .feature-card:hover { border-color: #c3cfe8; }
         .feature-icon {
-            width: 55px;
-            height: 55px;
-            border-radius: 14px;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.6rem;
-            margin-bottom: 20px;
+            font-size: 1.35rem;
+            margin-bottom: 18px;
+            background: #e8edf7;
+            color: var(--brand-navy);
         }
         .dev-console {
             background: #ffffff;
@@ -295,7 +291,7 @@
                                 <i class="bi bi-people" aria-hidden="true"></i> <?= __('Mezunları Keşfet') ?>
                             </a>
                             <a href="/jobs" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
-                                <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Kariyer Fırsatları ➔') ?>
+                                <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Kariyer Fırsatları →') ?>
                             </a>
                         <?php endif; ?>
                     </div>
@@ -315,25 +311,25 @@
         <div class="row g-3 justify-content-center">
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-primary mb-1"><?= isset($stats['users']) ? (int)$stats['users'] : '-' ?></div>
+                    <div class="h2 fw-bold stat-value mb-1"><?= isset($stats['users']) ? (int)$stats['users'] : '-' ?></div>
                     <div class="text-muted small fw-semibold"><?= __('Kayıtlı Kullanıcı') ?></div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-success mb-1"><?= isset($stats['activeJobs']) ? (int)$stats['activeJobs'] : '-' ?></div>
+                    <div class="h2 fw-bold stat-value mb-1"><?= isset($stats['activeJobs']) ? (int)$stats['activeJobs'] : '-' ?></div>
                     <div class="text-muted small fw-semibold"><?= __('Aktif İş & Staj İlanı') ?></div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-warning mb-1"><?= !empty($stats['years']) ? (int)$stats['years']['min'] . '–' . (int)$stats['years']['max'] : '-' ?></div>
+                    <div class="h2 fw-bold stat-value mb-1"><?= !empty($stats['years']) ? (int)$stats['years']['min'] . '–' . (int)$stats['years']['max'] : '-' ?></div>
                     <div class="text-muted small fw-semibold"><?= __('Mezuniyet Yelpazesi') ?></div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card text-center">
-                    <div class="h2 fw-bold text-info mb-1"><?= isset($stats['companies']) ? (int)$stats['companies'] : '-' ?></div>
+                    <div class="h2 fw-bold stat-value mb-1"><?= isset($stats['companies']) ? (int)$stats['companies'] : '-' ?></div>
                     <div class="text-muted small fw-semibold"><?= __('Farklı Şirket') ?></div>
                 </div>
             </div>
@@ -393,7 +389,7 @@
             <!-- Kart 1: Mezun Veritabanı -->
             <div class="col-md-4">
                 <div class="feature-card">
-                    <div class="feature-icon bg-primary-subtle text-primary">
+                    <div class="feature-icon">
                         <i class="bi bi-people" aria-hidden="true"></i>
                     </div>
                     <h5 class="fw-bold mb-2"><?= __('Mezun Portföyü & Ağ') ?></h5>
@@ -401,14 +397,14 @@
                         <?= __('İstanbul Üniversitesi mezunlarının çalıştığı şirketler, departmanlar, unvanlar ve mezuniyet yıllarına göre tam listesi ve profil detayları.') ?>
 
                     </p>
-                    <a href="/users" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Mezunlar Sayfası ➔') ?></a>
+                    <a href="/users" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Mezunlar Sayfası →') ?></a>
                 </div>
             </div>
 
             <!-- Kart 2: Kariyer & İlanlar -->
             <div class="col-md-4">
                 <div class="feature-card">
-                    <div class="feature-icon bg-success-subtle text-success">
+                    <div class="feature-icon">
                         <i class="bi bi-briefcase" aria-hidden="true"></i>
                     </div>
                     <h5 class="fw-bold mb-2"><?= __('İş & Staj İlanları') ?></h5>
@@ -416,14 +412,14 @@
                         <?= __('Mezunların ve şirketlerin açtığı hibrit, uzaktan veya ofisten stajyer ve uzman pozisyonları. Maaş aralığı ve deneyim filtreleme.') ?>
 
                     </p>
-                    <a href="/jobs" class="btn btn-sm btn-outline-success fw-semibold"><?= __('İlanları İncele ➔') ?></a>
+                    <a href="/jobs" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('İlanları İncele →') ?></a>
                 </div>
             </div>
 
             <!-- Kart 3: Mezun profilleri ve mentorluk (teknik ayrıntılar Hakkında sayfasında) -->
             <div class="col-md-4">
                 <div class="feature-card">
-                    <div class="feature-icon bg-warning-subtle text-warning-emphasis">
+                    <div class="feature-icon">
                         <i class="bi bi-person-badge" aria-hidden="true"></i>
                     </div>
                     <h5 class="fw-bold mb-2"><?= __('Profiller & Mentorluk') ?></h5>
@@ -431,7 +427,7 @@
                         <?= __('Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.') ?>
 
                     </p>
-                    <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="btn btn-sm btn-outline-warning fw-semibold text-warning-emphasis"><?= $homeUser ? __('Profilini Tamamla ➔') : __('Profilini Oluştur ➔') ?></a>
+                    <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="btn btn-sm btn-outline-primary fw-semibold"><?= $homeUser ? __('Profilini Tamamla →') : __('Profilini Oluştur →') ?></a>
                 </div>
             </div>
         </div>

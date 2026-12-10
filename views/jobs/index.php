@@ -332,7 +332,7 @@
                                         <small class="text-muted">#<?= htmlspecialchars((string)$job['id']) ?></small>
                                     <?php endif; ?>
                                     <a href="/jobs/<?= $job['id'] ?>" class="btn btn-sm btn-outline-primary fw-semibold">
-                                        <?= __('İlan Detayı & Başvur ➔') ?>
+                                        <?= __('İlan Detayı & Başvur →') ?>
 
                                     </a>
                                 </div>
