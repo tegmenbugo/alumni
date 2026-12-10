@@ -77,6 +77,8 @@ $router->get('/hello/{name}',     [HomeController::class, 'helloName']);
 $router->get('/sum/{a}/{b}',      [HomeController::class, 'sum']);
 $router->get('/about',            [HomeController::class, 'about']);
 $router->get('/privacy',          [HomeController::class, 'privacy']); // Gizlilik ve Kişisel Veriler
+$router->get('/robots.txt',       [HomeController::class, 'robots']);  // Arama motorları: taranacak / taranmayacak alanlar
+$router->get('/sitemap.xml',      [HomeController::class, 'sitemap']); // Herkese açık sayfalar + başvuruya açık ilanlar
 $router->get('/404',              [ErrorController::class, 'notFound']); // Hafta 07 (Görev 7): Generic 404 Sayfası
 
 // -------------------------------------------------------------

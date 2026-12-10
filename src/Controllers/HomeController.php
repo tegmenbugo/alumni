@@ -88,6 +88,54 @@ class HomeController
         View::render('about');
     }
 
+    /** Sitenin mutlak adresi: APP_URL, tanımlı değilse isteğin adresi */
+    private static function baseUrl(): string
+    {
+        $appUrl = rtrim((string)\App\Core\Env::get('APP_URL', ''), '/');
+        if ($appUrl !== '') {
+            return $appUrl;
+        }
+        $https = (($_SERVER['HTTPS'] ?? '') === 'on') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $host = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+        return ($https ? 'https' : 'http') . '://' . $host;
+    }
+
+    /** GET /robots.txt - Herkese açık sayfalar taranır; hesap, panel, yönetim ve API alanları taranmaz */
+    public function robots(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        $disallow = ['/admin', '/dashboard', '/my-jobs', '/my-applications', '/account', '/api/', '/login', '/forgot-password', '/reset-password', '/404'];
+        echo "User-agent: *\n";
+        foreach ($disallow as $path) {
+            echo "Disallow: {$path}\n";
+        }
+        echo "\nSitemap: " . self::baseUrl() . "/sitemap.xml\n";
+    }
+
+    /** GET /sitemap.xml - Herkese açık sayfalar ve başvuruya açık ilanlar (profiller giriş gerektirdiği için yok) */
+    public function sitemap(): void
+    {
+        header('Content-Type: application/xml; charset=utf-8');
+        $base = self::baseUrl();
+        $urls = [];
+        foreach (['/' => 'daily', '/jobs' => 'daily', '/users' => 'weekly', '/about' => 'monthly', '/privacy' => 'yearly', '/register' => 'yearly'] as $path => $freq) {
+            $urls[] = ['loc' => $base . $path, 'changefreq' => $freq, 'lastmod' => null];
+        }
+        foreach (JobPosting::active() as $job) {
+            $date = substr((string)($job['updated_at'] ?? '') ?: (string)($job['created_at'] ?? ''), 0, 10);
+            $urls[] = ['loc' => $base . '/jobs/' . (int)$job['id'], 'changefreq' => 'weekly', 'lastmod' => $date !== '' ? $date : null];
+        }
+
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($urls as $u) {
+            echo '  <url><loc>' . htmlspecialchars($u['loc'], ENT_XML1) . '</loc>'
+                . ($u['lastmod'] ? '<lastmod>' . htmlspecialchars($u['lastmod'], ENT_XML1) . '</lastmod>' : '')
+                . '<changefreq>' . $u['changefreq'] . '</changefreq></url>' . "\n";
+        }
+        echo '</urlset>' . "\n";
+    }
+
     /** GET /privacy - Gizlilik ve Kişisel Veriler (kayıt formundaki onayın bağlantısı) */
     public function privacy(): void
     {

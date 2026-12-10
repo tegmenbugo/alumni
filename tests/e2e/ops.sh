@@ -44,4 +44,9 @@ echo "== static asset caching"
 ok "images cached for 7 days" "$(curl -s -o /dev/null -D - $B/assets/img/logos/microsoft.png | grep -ci 'cache-control: public, max-age=604800')" 1
 ok "HTML pages are not cached" "$(curl -s -o /dev/null -D - $B/ | grep -ci 'cache-control: no-store')" 1
 
+echo "== SEO files"
+ok "robots.txt is plain text" "$(curl -s -o /dev/null -D - $B/robots.txt | grep -ci 'content-type: text/plain')" 1
+ok "robots.txt hides private areas and points to the sitemap" "$(curl -s $B/robots.txt | grep -cE '^Disallow: /admin$|^Disallow: /account$|^Sitemap: .*/sitemap.xml$')" 3
+ok "sitemap.xml is valid XML with the jobs page" "$(curl -s $B/sitemap.xml | python3 -c "import sys,xml.dom.minidom as m; d=m.parseString(sys.stdin.read()); print(any(l.firstChild.data.endswith('/jobs') for l in d.getElementsByTagName('loc')))")" True
+
 summary

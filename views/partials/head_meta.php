@@ -94,6 +94,9 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
     <meta property="og:title" content="<?= htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:url" content="<?= htmlspecialchars($metaAppUrl . $metaPath, ENT_QUOTES, 'UTF-8') ?>">
+    <?php if ($metaAppUrl !== ''): ?>
+    <link rel="canonical" href="<?= htmlspecialchars($metaAppUrl . $metaPath, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
     <meta property="og:image" content="<?= htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
