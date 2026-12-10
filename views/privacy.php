@@ -52,7 +52,7 @@ $sections = [
             __('Hesap, profil, ilan ve başvuru verileri hesabınız silinene kadar saklanır.'),
             __('Başarısız giriş denemeleri ile kayıt ve şifre sıfırlama istek sayaçları 1 gün sonra otomatik silinir. Şifre sıfırlama bağlantıları kısa süre sonra geçersiz olur; talep kaydı hesabınızla birlikte silinir.'),
             __('Veritabanı yedekleri sunucuda sınırlı sayıda tutulur (ör. son 14 günlük yedek); yeni yedek alındıkça en eskisi silinir.'),
-            __('Sunucu istek günlüğü proje sunucusunda tutulur; sunucu kapatıldığında silinir.'),
+            __('Sunucu istek günlüğünün boyutu sınırlıdır: yaklaşık 2 MB dolunca yeni dosyaya geçilir ve yalnızca bir önceki dosya saklanır; daha eski kayıtlar kendiliğinden silinir.'),
         ],
     ],
     [

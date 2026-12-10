@@ -287,6 +287,6 @@ class ExchangeRateService
     private static function writeLog(string $status, string $detail): void
     {
         $line = sprintf("[%s] [%s] provider:frankfurter detail:\"%s\"\n", date('Y-m-d H:i:s'), $status, $detail);
-        @file_put_contents(LoggerMiddleware::getLogDirectory() . '/exchange.log', $line, FILE_APPEND | LOCK_EX);
+        LoggerMiddleware::append(LoggerMiddleware::getLogDirectory() . '/exchange.log', $line);
     }
 }

@@ -830,7 +830,6 @@ return [
     'Hesap, profil, ilan ve başvuru verileri hesabınız silinene kadar saklanır.' => 'Account, profile, job and application data are kept until your account is deleted.',
     'Başarısız giriş denemeleri ile kayıt ve şifre sıfırlama istek sayaçları 1 gün sonra otomatik silinir. Şifre sıfırlama bağlantıları kısa süre sonra geçersiz olur; talep kaydı hesabınızla birlikte silinir.' => 'Failed sign-in attempts and the registration and password reset request counters are deleted automatically after 1 day. Password reset links expire shortly; the request record is deleted together with your account.',
     'Veritabanı yedekleri sunucuda sınırlı sayıda tutulur (ör. son 14 günlük yedek); yeni yedek alındıkça en eskisi silinir.' => 'A limited number of database backups are kept on the server (e.g. the last 14 daily backups); the oldest is deleted as new ones are taken.',
-    'Sunucu istek günlüğü proje sunucusunda tutulur; sunucu kapatıldığında silinir.' => 'The server request log is kept on the project server and is deleted when the server is shut down.',
     'Haklarınız' => 'Your rights',
     'Bilgilerinizi istediğiniz zaman profil düzenleme ekranından güncelleyebilirsiniz.' => 'You can update your details at any time from the profile edit page.',
     'Hesap Ayarları sayfasından parolanızı değiştirebilir ve hesabınızı tüm verilerinizle birlikte kalıcı olarak silebilirsiniz.' => 'From the Account Settings page you can change your password and permanently delete your account together with all of your data.',
@@ -858,4 +857,5 @@ return [
     'Son başvuru tarihi yaklaşan' => 'Deadline soonest',
     'En yüksek maaş' => 'Highest salary',
     'Uygula' => 'Apply',
+    'Sunucu istek günlüğünün boyutu sınırlıdır: yaklaşık 2 MB dolunca yeni dosyaya geçilir ve yalnızca bir önceki dosya saklanır; daha eski kayıtlar kendiliğinden silinir.' => 'The server request log is size-limited: at about 2 MB a new file is started and only the previous file is kept; older records are deleted automatically.',
 ];

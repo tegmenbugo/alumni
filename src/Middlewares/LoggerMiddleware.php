@@ -20,6 +20,20 @@ class LoggerMiddleware
     private static ?string $logDir = null;
 
     /**
+     * Günlük dosyasına satır ekler; dosya LOG_MAX_BYTES'ı (varsayılan 2 MB) aşınca ".1" yedeğine
+     * taşınır ve yeni dosya başlar (Hafta 14 tarama: günlükler sınırsız büyüyordu).
+     * Her günlükten en fazla iki dosya kalır; en eski kayıtlar böylece kendiliğinden silinir.
+     */
+    public static function append(string $file, string $line): void
+    {
+        $max = (int)\App\Core\Env::get('LOG_MAX_BYTES', 2 * 1024 * 1024);
+        if ($max > 0 && is_file($file) && @filesize($file) > $max) {
+            @rename($file, $file . '.1');
+        }
+        @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
+    }
+
+    /**
      * Log dizini yolunu döndürür ve yoksa otomatik oluşturur.
      */
     public static function getLogDirectory(): string
@@ -99,7 +113,7 @@ class LoggerMiddleware
 
         // Tüm isteklerin genel kayıt dosyası (logs/requests.log)
         $requestLine = sprintf("[%s] IP:%s %s", $fullDate, $ip, $logMessage);
-        @file_put_contents($logDir . '/requests.log', $requestLine, FILE_APPEND | LOCK_EX);
+        self::append($logDir . '/requests.log', $requestLine);
 
         // Hata durumunda (4xx Client Error veya 5xx Server Error) -> logs/error.logs
         if ($statusCode >= 400) {
@@ -113,9 +127,9 @@ class LoggerMiddleware
                 $durationMs
             );
             // Hocanın istediği logs/error.logs dosyasına yaz
-            @file_put_contents($logDir . '/error.logs', $errorLine, FILE_APPEND | LOCK_EX);
+            self::append($logDir . '/error.logs', $errorLine);
             // Standart error.log dosyasına da yaz
-            @file_put_contents($logDir . '/error.log', $errorLine, FILE_APPEND | LOCK_EX);
+            self::append($logDir . '/error.log', $errorLine);
         }
     }
 
@@ -135,7 +149,7 @@ class LoggerMiddleware
             $contextJson
         );
 
-        @file_put_contents($logDir . '/error.logs', $errorEntry, FILE_APPEND | LOCK_EX);
-        @file_put_contents($logDir . '/error.log', $errorEntry, FILE_APPEND | LOCK_EX);
+        self::append($logDir . '/error.logs', $errorEntry);
+        self::append($logDir . '/error.log', $errorEntry);
     }
 }

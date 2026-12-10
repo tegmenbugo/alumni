@@ -603,6 +603,6 @@ class MailtrapService
             $subject,
             $result['message'] ?? ''
         );
-        @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
+        LoggerMiddleware::append($logFile, $line);
     }
 }

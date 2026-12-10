@@ -19,7 +19,7 @@
 </IfModule>
 
 # İkinci savunma hattı: mod_rewrite çalışmasa bile hassas dosyalar asla sunulmaz.
-<FilesMatch "(\.(sqlite|sqlite3|db|log|logs|env|sql|sh|md|json|yml|yaml|lock|dist)|^Dockerfile|^migrate\.php|^seed\.php)$">
+<FilesMatch "(\.(sqlite|sqlite3|db|log|logs|env|sql|sh|md|json|yml|yaml|lock|dist)|\.logs?\.[0-9]+|^Dockerfile|^migrate\.php|^seed\.php)$">
     Require all denied
 </FilesMatch>
 

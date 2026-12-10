@@ -149,8 +149,8 @@ class ServerErrorGuardianMiddleware
             $trace
         );
 
-        @file_put_contents($logDir . '/error.logs', $entry, FILE_APPEND | LOCK_EX);
-        @file_put_contents($logDir . '/error.log', $entry, FILE_APPEND | LOCK_EX);
+        LoggerMiddleware::append($logDir . '/error.logs', $entry);
+        LoggerMiddleware::append($logDir . '/error.log', $entry);
     }
 
     /**
