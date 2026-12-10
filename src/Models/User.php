@@ -214,6 +214,68 @@ class User
     }
 
     /**
+     * Ana sayfa yıl grafiği (Hafta 14): en küçük-en büyük yıl arasındaki her yıl için kişi sayısı,
+     * öğrenciler (beklenen mezuniyet yılı) ve diğerleri ayrı. Boş yıllar 0 ile doldurulur.
+     * @return array<int, array{graduates: int, students: int}>
+     */
+    public static function graduationYearCounts(): array
+    {
+        $rows = self::getDb()->query("
+            SELECT graduationYear AS y,
+                   SUM(CASE WHEN role = 'student' THEN 1 ELSE 0 END) AS students,
+                   SUM(CASE WHEN role = 'student' THEN 0 ELSE 1 END) AS graduates
+            FROM users WHERE graduationYear IS NOT NULL
+            GROUP BY graduationYear
+        ")->fetchAll() ?: [];
+        if (!$rows) {
+            return [];
+        }
+        $byYear = [];
+        foreach ($rows as $r) {
+            $byYear[(int)$r['y']] = ['graduates' => (int)$r['graduates'], 'students' => (int)$r['students']];
+        }
+        $out = [];
+        for ($y = min(array_keys($byYear)); $y <= max(array_keys($byYear)); $y++) {
+            $out[$y] = $byYear[$y] ?? ['graduates' => 0, 'students' => 0];
+        }
+        return $out;
+    }
+
+    /**
+     * Ana sayfa şirket grafiği (Hafta 14): companyCount() ile aynı kaynak (kullanıcıların şirketleri +
+     * açık ilanların şirketleri). Büyük/küçük harf farkı aynı şirket sayılır; en sık yazılış gösterilir.
+     * @return array<int, array{name: string, people: int, jobs: int}> toplamı en büyükten küçüğe
+     */
+    public static function companyBreakdown(): array
+    {
+        $db = self::getDb();
+        $groups = [];
+        $add = static function (string $name, string $kind) use (&$groups): void {
+            $name = trim($name);
+            if ($name === '') {
+                return;
+            }
+            $key = mb_strtolower($name);
+            $groups[$key] ??= ['spellings' => [], 'people' => 0, 'jobs' => 0];
+            $groups[$key]['spellings'][$name] = ($groups[$key]['spellings'][$name] ?? 0) + 1;
+            $groups[$key][$kind]++;
+        };
+        foreach ($db->query("SELECT company FROM users WHERE company IS NOT NULL AND TRIM(company) <> ''")->fetchAll(PDO::FETCH_COLUMN) as $c) {
+            $add((string)$c, 'people');
+        }
+        foreach ($db->query("SELECT company_name FROM job_postings WHERE status = 'active' AND TRIM(company_name) <> ''")->fetchAll(PDO::FETCH_COLUMN) as $c) {
+            $add((string)$c, 'jobs');
+        }
+        $out = [];
+        foreach ($groups as $g) {
+            arsort($g['spellings']);
+            $out[] = ['name' => (string)array_key_first($g['spellings']), 'people' => $g['people'], 'jobs' => $g['jobs']];
+        }
+        usort($out, static fn ($a, $b) => [$b['people'] + $b['jobs'], $b['people'], $a['name']] <=> [$a['people'] + $a['jobs'], $a['people'], $b['name']]);
+        return $out;
+    }
+
+    /**
      * İsim, şirket veya bölüme göre arama yapar.
      */
     public static function search(string $keyword, bool $includeEmail = true): array

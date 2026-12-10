@@ -109,13 +109,54 @@
             color: rgba(255, 255, 255, 0.65);
         }
         .section-eyebrow { color: #a07d2c; }
-        .stat-card .h2 { font-family: var(--font-display); }
+        /* Hafta 14: dört ayrı kart yerine ayraçlı tek şerit; her öğe bir bağlantı veya grafik düğmesi */
         .stats-section { margin-top: 48px; }
-        .stats-section .stat-card { height: 100%; display: flex; flex-direction: column; justify-content: center; }
-        @media (max-width: 575.98px) {
+        .stats-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            background: #ffffff; border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden;
+        }
+        .stat-item {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+            padding: 22px 26px; text-align: left; text-decoration: none; color: inherit;
+            background: transparent; border: 0; border-left: 1px solid var(--card-border);
+            transition: background-color .15s ease;
+        }
+        .stat-item:first-child { border-left: 0; }
+        .stat-item:hover, .stat-item:focus-visible { background: #f6f8fc; color: inherit; }
+        .stat-item:focus-visible { outline: 2px solid var(--brand-navy); outline-offset: -2px; }
+        .stat-item[disabled] { cursor: default; }
+        .stat-value { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--brand-ink); white-space: nowrap; }
+        .stat-label { font-size: .9rem; font-weight: 600; color: #475569; }
+        .stat-hint { margin-top: 6px; font-size: .8rem; font-weight: 600; color: var(--brand-navy); opacity: .55; transition: opacity .15s ease; }
+        .stat-item:hover .stat-hint, .stat-item:focus-visible .stat-hint { opacity: 1; }
+        @media (max-width: 767.98px) {
             .stats-section { margin-top: 32px; }
-            .stats-section .stat-card { padding: 18px 12px; }
-            .stats-section .stat-card .h2 { font-size: 1.45rem; white-space: nowrap; }
+            .stats-strip { grid-template-columns: repeat(2, 1fr); }
+            .stat-item { padding: 16px 18px; }
+            .stat-item:nth-child(3) { border-left: 0; }
+            .stat-item:nth-child(n+3) { border-top: 1px solid var(--card-border); }
+            .stat-value { font-size: 1.5rem; }
+        }
+        /* Açılır penceredeki yatay çubuk grafikler (satırlar filtreli listeye bağlantı) */
+        .chart-legend { display: flex; gap: 16px; }
+        .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; }
+        .legend-graduates { background: var(--brand-navy); }
+        .legend-students { background: var(--brand-gold); }
+        .bar-chart { display: flex; flex-direction: column; gap: 2px; }
+        .bar-row {
+            display: grid; grid-template-columns: 52px 1fr 36px; align-items: center; gap: 10px;
+            padding: 5px 8px; border-radius: 8px; text-decoration: none; color: inherit;
+        }
+        .bar-chart-wide .bar-row { grid-template-columns: minmax(0, 260px) 1fr auto; }
+        a.bar-row:hover, a.bar-row:focus-visible { background: #f1f4fa; color: inherit; }
+        .bar-row.is-empty { color: #94a3b8; }
+        .bar-label { font-size: .85rem; font-weight: 600; }
+        .bar-track { display: flex; height: 14px; background: #eef1f6; border-radius: 4px; overflow: hidden; }
+        .bar-fill { display: block; height: 100%; }
+        .bar-count { font-size: .8rem; font-weight: 600; color: #475569; text-align: right; }
+        @media (max-width: 575.98px) {
+            .bar-chart-wide .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+            .bar-chart-wide .bar-track { grid-column: 1 / -1; grid-row: 2; }
         }
         .hero-signature {
             font-size: 1.05rem;
@@ -131,16 +172,6 @@
         .hero-signature a:hover {
             color: #fde68a;
         }
-        .stat-card {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 24px;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-            transition: all 0.2s ease;
-        }
-        /* Hafta 14 tasarım: rakamlar tek renk (marka mürekkebi), bilgi kartları hareket etmez */
-        .stat-value { color: var(--brand-ink); }
         .feature-card {
             background: #ffffff;
             border-radius: 18px;
@@ -307,34 +338,107 @@
 
     <!-- 3. CANLI İSTATİSTİK SAYAÇLARI (STATS) -->
     <!-- Kartlar hero'dan ayrı, nefes alan bir boşlukla durur (önceden hero'nun altına taşıyordu) -->
+    <!-- Hafta 14: tıklanabilir istatistik şeridi. Kullanıcı ve ilan sayısı ilgili sayfaya gider;
+         yıl ve şirket sayıları açılır pencerede grafik gösterir (grafik satırları filtreli listeye gider). -->
     <section class="container stats-section">
-        <div class="row g-3 justify-content-center">
-            <div class="col-6 col-md-3">
-                <div class="stat-card text-center">
-                    <div class="h2 fw-bold stat-value mb-1"><?= isset($stats['users']) ? (int)$stats['users'] : '-' ?></div>
-                    <div class="text-muted small fw-semibold"><?= __('Kayıtlı Kullanıcı') ?></div>
+        <div class="stats-strip">
+            <a class="stat-item" href="/users">
+                <span class="stat-value"><?= isset($stats['users']) ? (int)$stats['users'] : '-' ?></span>
+                <span class="stat-label"><?= __('Kayıtlı Kullanıcı') ?></span>
+                <span class="stat-hint"><?= __('Mezun rehberi') ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+            <a class="stat-item" href="/jobs">
+                <span class="stat-value"><?= isset($stats['activeJobs']) ? (int)$stats['activeJobs'] : '-' ?></span>
+                <span class="stat-label"><?= __('Aktif İş & Staj İlanı') ?></span>
+                <span class="stat-hint"><?= __('İlanları gör') ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+            <button type="button" class="stat-item" data-bs-toggle="modal" data-bs-target="#yearChartModal"<?= empty($yearCounts) ? ' disabled' : '' ?>>
+                <span class="stat-value"><?= !empty($stats['years']) ? (int)$stats['years']['min'] . '–' . (int)$stats['years']['max'] : '-' ?></span>
+                <span class="stat-label"><?= __('Mezuniyet Yelpazesi') ?></span>
+                <span class="stat-hint"><?= __('Yıllara göre dağılım') ?> <i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+            </button>
+            <button type="button" class="stat-item" data-bs-toggle="modal" data-bs-target="#companyChartModal"<?= empty($companyBreakdown) ? ' disabled' : '' ?>>
+                <span class="stat-value"><?= isset($stats['companies']) ? (int)$stats['companies'] : '-' ?></span>
+                <span class="stat-label"><?= __('Farklı Şirket') ?></span>
+                <span class="stat-hint"><?= __('Şirketleri gör') ?> <i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+            </button>
+        </div>
+    </section>
+
+    <?php
+        $yearMax = 1;
+        foreach ($yearCounts as $yc) { $yearMax = max($yearMax, $yc['graduates'] + $yc['students']); }
+        $companyMax = 1;
+        foreach ($companyBreakdown as $cb) { $companyMax = max($companyMax, $cb['people'] + $cb['jobs']); }
+    ?>
+    <!-- Mezuniyet yılı dağılımı -->
+    <div class="modal fade" id="yearChartModal" tabindex="-1" aria-labelledby="yearChartTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h2 class="modal-title h5 fw-bold" id="yearChartTitle"><?= __('Mezuniyet yıllarına göre dağılım') ?></h2>
+                        <p class="small text-muted mb-0"><?= __('Bir yıla tıklayınca o yılın kişileri mezun rehberinde listelenir.') ?></p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-card text-center">
-                    <div class="h2 fw-bold stat-value mb-1"><?= isset($stats['activeJobs']) ? (int)$stats['activeJobs'] : '-' ?></div>
-                    <div class="text-muted small fw-semibold"><?= __('Aktif İş & Staj İlanı') ?></div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-card text-center">
-                    <div class="h2 fw-bold stat-value mb-1"><?= !empty($stats['years']) ? (int)$stats['years']['min'] . '–' . (int)$stats['years']['max'] : '-' ?></div>
-                    <div class="text-muted small fw-semibold"><?= __('Mezuniyet Yelpazesi') ?></div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-card text-center">
-                    <div class="h2 fw-bold stat-value mb-1"><?= isset($stats['companies']) ? (int)$stats['companies'] : '-' ?></div>
-                    <div class="text-muted small fw-semibold"><?= __('Farklı Şirket') ?></div>
+                <div class="modal-body">
+                    <div class="chart-legend small text-muted mb-2">
+                        <span><i class="legend-dot legend-graduates"></i> <?= __('Mezun / akademisyen') ?></span>
+                        <span><i class="legend-dot legend-students"></i> <?= __('Öğrenci (beklenen yıl)') ?></span>
+                    </div>
+                    <div class="bar-chart">
+                        <?php foreach (array_reverse($yearCounts, true) as $year => $yc): $total = $yc['graduates'] + $yc['students']; ?>
+                            <?php $rowTag = $total > 0 ? 'a href="/users?year=' . (int)$year . '"' : 'div'; ?>
+                            <<?= $rowTag ?> class="bar-row<?= $total ? '' : ' is-empty' ?>" aria-label="<?= htmlspecialchars(__('{year}: {count} kişi', ['year' => $year, 'count' => $total])) ?>">
+                                <span class="bar-label"><?= (int)$year ?></span>
+                                <span class="bar-track">
+                                    <span class="bar-fill legend-graduates" style="width: <?= round($yc['graduates'] / $yearMax * 100, 1) ?>%"></span><span class="bar-fill legend-students" style="width: <?= round($yc['students'] / $yearMax * 100, 1) ?>%"></span>
+                                </span>
+                                <span class="bar-count"><?= $total ?></span>
+                            </<?= $total > 0 ? 'a' : 'div' ?>>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+
+    <!-- Şirket dağılımı (kişiler + açık ilanlar; "Farklı Şirket" sayısıyla aynı kaynak) -->
+    <div class="modal fade" id="companyChartModal" tabindex="-1" aria-labelledby="companyChartTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h2 class="modal-title h5 fw-bold" id="companyChartTitle"><?= __('Mezunların çalıştığı ve ilan veren şirketler') ?></h2>
+                        <p class="small text-muted mb-0"><?= __('Bir şirkete tıklayınca o şirketteki mezunlar ya da ilanları listelenir.') ?></p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="chart-legend small text-muted mb-2">
+                        <span><i class="legend-dot legend-graduates"></i> <?= __('Kişi') ?></span>
+                        <span><i class="legend-dot legend-students"></i> <?= __('Açık ilan') ?></span>
+                    </div>
+                    <div class="bar-chart bar-chart-wide">
+                        <?php foreach ($companyBreakdown as $cb): ?>
+                            <?php $href = $cb['people'] > 0 ? '/users?q=' . rawurlencode($cb['name']) : '/jobs?q=' . rawurlencode($cb['name']); ?>
+                            <a class="bar-row" href="<?= htmlspecialchars($href) ?>">
+                                <span class="bar-label text-truncate"><?= ui_company_icon($cb['name']) ?> <?= htmlspecialchars($cb['name']) ?></span>
+                                <span class="bar-track">
+                                    <span class="bar-fill legend-graduates" style="width: <?= round($cb['people'] / $companyMax * 100, 1) ?>%"></span><span class="bar-fill legend-students" style="width: <?= round($cb['jobs'] / $companyMax * 100, 1) ?>%"></span>
+                                </span>
+                                <span class="bar-count text-nowrap"><?= htmlspecialchars(implode(' · ', array_filter([
+                                    $cb['people'] ? __('{n} kişi', ['n' => $cb['people']]) : '',
+                                    $cb['jobs'] ? __('{n} ilan', ['n' => $cb['jobs']]) : '',
+                                ]))) ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 3b. SON EKLENEN İLANLAR VİTRİNİ (Feedback 1b) -->
     <?php if (!empty($latestJobs)): ?>

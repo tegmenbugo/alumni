@@ -111,4 +111,12 @@ ok "close buttons have an accessible name" "$(curl -s $B/jobs | grep -o '<button
 ok "new-job form labels are linked to fields" "$(curl -s $B/jobs | grep -c 'for="new-job-title"')" 1
 ok "about page has an h1" "$(curl -s $B/about | grep -c '<h1')" 1
 
+echo "== home stats strip"
+HOME=$(curl -s $B/)
+ok "users stat links to the directory" "$(echo "$HOME" | grep -c 'class="stat-item" href="/users"')" 1
+ok "jobs stat links to the jobs page" "$(echo "$HOME" | grep -c 'class="stat-item" href="/jobs"')" 1
+ok "year and company stats open chart dialogs" "$(echo "$HOME" | grep -cE 'data-bs-target="#(yearChartModal|companyChartModal)"')" 2
+ok "year chart rows link to the filtered directory" "$(echo "$HOME" | grep -c 'class="bar-row" href="/users?year=' | awk '{print ($1>0)?"yes":"no"}')" yes
+ok "company chart lists as many companies as the stat says" "$(echo "$HOME" | sed -n '/id="companyChartModal"/,$p' | grep -c 'class="bar-row" href=')" "$(echo "$HOME" | grep -A1 'data-bs-target="#companyChartModal"' | grep -o 'stat-value">[0-9]*' | grep -o '[0-9]*$')"
+
 summary

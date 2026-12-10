@@ -22,6 +22,8 @@ class HomeController
         // Hafta 13: İstatistikler sabit metin yerine veritabanından okunur (canlıdaki gerçek değerler)
         $stats = ['users' => null, 'activeJobs' => null, 'years' => null, 'companies' => null];
         $latestJobs = [];
+        $yearCounts = [];
+        $companyBreakdown = [];
         try {
             // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
             $latestJobs = array_slice(JobPosting::active(), 0, 3);
@@ -29,6 +31,9 @@ class HomeController
             $stats['activeJobs'] = JobPosting::count(['status' => 'active', 'open' => true]);
             $stats['years']      = User::graduationYearRange();
             $stats['companies']  = User::companyCount();
+            // Hafta 14: tıklanabilir istatistik şeridinin grafik verileri
+            $yearCounts       = User::graduationYearCounts();
+            $companyBreakdown = User::companyBreakdown();
         } catch (\Throwable $e) {
             // Veritabanına ulaşılamazsa ana sayfa yine açılır, sayılar "-" görünür
         }
@@ -39,6 +44,8 @@ class HomeController
 
         View::render('home', [
             'stats'          => $stats,
+            'yearCounts'     => $yearCounts,
+            'companyBreakdown' => $companyBreakdown,
             'latestJobs'     => $latestJobs,
             'showDevConsole' => $showDevConsole,
         ]);
