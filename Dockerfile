@@ -3,6 +3,11 @@ FROM php:8.3-apache
 # Apache mod_rewrite modülünü aktif et ve MySQL PDO sürücüsünü kur
 RUN a2enmod rewrite && docker-php-ext-install pdo pdo_mysql
 
+# Canlı ortam PHP ayarları: hatalar ekrana basılmaz, günlüğe yazılır (docker/php-production.ini)
+# Önceden hiç php.ini yüklenmiyordu (display_errors=1, log_errors=0).
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php-production.ini /usr/local/etc/php/conf.d/zz-alumni-production.ini
+
 # .htaccess dosyalarının okunabilmesi için AllowOverride All ayarını yap
 RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
