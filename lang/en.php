@@ -781,4 +781,7 @@ return [
     'Bu ilanın son başvuru tarihi ({date}) geçti.' => 'The application deadline for this job ({date}) has passed.',
     'İlan listelerde görünmüyor ve başvuru almıyor. Düzenleyerek yeni bir tarih verebilirsiniz.' => 'The job is hidden from listings and does not accept applications. Edit it to set a new date.',
     'Süresi doldu' => 'Expired',
+    'Bu bağlantıdan kısa sürede çok fazla hesap oluşturuldu. Lütfen {wait} sonra tekrar deneyin.' => 'Too many accounts were created from this connection recently. Please try again in {wait}.',
+    'Kayıt şu an tamamlanamıyor.' => 'Registration cannot be completed right now.',
+    'Kısa sürede çok fazla şifre sıfırlama isteği gönderildi. Lütfen {wait} sonra tekrar deneyin.' => 'Too many password reset requests were sent recently. Please try again in {wait}.',
 ];

@@ -322,6 +322,16 @@ Parola tahmini (brute-force) saldırılarına karşı başarısız giriş deneme
 | `ip_address` | `VARCHAR(45)` | NOT NULL, INDEX (`ip_address`, `attempted_at`) | - | İstemci IP'si (Traefik arkasında `X-Forwarded-For` başlığının vekilin eklediği son değeri) |
 | `attempted_at` | `DATETIME` | NOT NULL | - | Deneme zamanı. 1 günden eski kayıtlar otomatik temizlenir. |
 
+### 4.10. `rate_limits` Tablosu (IP Bazlı İstek Sınırı - Hafta 14)
+Kayıt ve şifre sıfırlama isteklerini IP başına sayar (her ikisi de e-posta gönderir). `login_attempts`'ten ayrıdır ki sayaçlar karışmasın. Migrasyon: `018_create_rate_limits_table.sql`. Kurallar: [Bölüm 9.11](#rate-limit-rules).
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Kayıt ID |
+| `action` | `VARCHAR(40)` | NOT NULL, INDEX (`action`, `ip_address`, `created_at`) | - | `register` veya `reset` |
+| `ip_address` | `VARCHAR(45)` | NOT NULL | - | İstemci IP'si (`LoginAttempt::clientIp()`) |
+| `created_at` | `DATETIME` | NOT NULL | - | İstek zamanı. 1 günden eski kayıtlar otomatik temizlenir. |
+
 ---
 
 ## 💻 5. Veri Tanımlama Dili (DDL - Data Definition Language)
@@ -886,6 +896,13 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 5. **Yayın Sonrası Yönlendirme:** Web'den yayınlanan ilan sonrası `/jobs`'a yönlendirilir (Post/Redirect/Get); sayfa yenilendiğinde form yeniden gönderilmez.
 6. **Sayfalama:** `/jobs` sayfa başına 12, `/users` ve `/admin` sekmeleri 15 kayıt gösterir (`App\Core\Paginator`, `?page=`, admin'de `upage` / `jpage` / `apage`). Geçersiz veya aralık dışı sayfa numarası en yakın geçerli sayfaya çekilir. Admin aramasında rol (`urole`) ve ilan durumu (`jstatus`) yalnızca izin verilen değerleri kabul eder.
 
+<a id="rate-limit-rules"></a>
+### 9.11. Kayıt ve Şifre Sıfırlama İstek Sınırı (Hafta 14)
+
+1. **Kayıt:** Aynı IP'den saatte en fazla 5 başarılı kayıt (`RATE_LIMIT_REGISTER_PER_HOUR`). Aşılırsa web'de ve API'de `429` + `Retry-After`; geçersiz kayıt denemeleri sayılmaz.
+2. **Şifre Sıfırlama:** Aynı IP'den 15 dakikada en fazla 5 istek (`RATE_LIMIT_RESET_PER_15MIN`); kayıtlı olmayan e-postalar için yapılan istekler de sayılır (e-postanın kayıtlı olup olmadığı anlaşılmaz). Kullanıcı başına sınır (Kural 9.6) ayrıca geçerlidir.
+3. **Kapsam:** Girişteki deneme sınırı (Kural 9.7) değişmez; sayaçlar ayrı tablolarda tutulur. Uçtan uca test konteynerinde sınırlar yükseltilir, sınırlayıcı ayrı bir testle doğrulanır.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -921,6 +938,7 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 | `014_create_login_attempts_table.sql` | (Hafta 13) Başarısız giriş denemeleri tablosu (brute-force koruması, [Bölüm 9.7](#login-throttle-rules)). `LoginAttempt::ensureTable()` ile ilk kullanımda da otomatik oluşturulur. | `login_attempts` |
 | `015_add_english_fields_to_job_postings.sql` | (Hafta 14) İlanlara isteğe bağlı İngilizce alanlar (`title_en`, `description_en`, `requirements_en`) ve demo ilanların İngilizce metinleri. `JobPosting::ensureEnglishColumns()` ile ilk kullanımda da otomatik eklenir. | `job_postings` |
 | `016_seed_more_demo_job_postings.sql` | (Hafta 14) Gerçek şirket logolu 3 örnek ilan: Microsoft (Dublin), Türkiye İş Bankası (Kartal Dragos Şubesi), Tümosan (Konya). Şirket adında "(Demo)" eki ve açıklamada "ilgili şirketle bağlantısı yoktur" notu bulunur. Türkçe ve İngilizce metinlidir. | `job_postings` |
+| `018_create_rate_limits_table.sql` | (Hafta 14) IP bazlı istek sınırı tablosu (kayıt ve şifre sıfırlama, [Bölüm 9.11](#rate-limit-rules)). `RateLimit` modeli ilk kullanımda da otomatik oluşturur. | `rate_limits` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:

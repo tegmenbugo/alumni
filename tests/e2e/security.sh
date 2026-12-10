@@ -94,4 +94,17 @@ ok "array query param -> no 500 (users)" "$(code -g "$B/users?q[]=a&year[]=1")" 
 ok "array JSON field -> 422, not 500" "$(code -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{"email":["a"],"password":["b"]}')" 422
 ok "invalid JSON still -> 400" "$(code -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{bad')" 400
 
+echo "== IP rate limits (register / password reset)"
+# Test konteynerinde sınır 100 (testler aynı IP'den çok kayıt açar). Sınırı aşmak için bu IP'nin
+# son kaydı 120 kez çoğaltılır (zaman damgası kopyalanır), sonra temizlenir.
+curl -s -o /dev/null -X POST $B/api/auth/register -H 'Content-Type: application/json' -d '{"name":"Limit Kontrol","email":"limit.kontrol@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2020,"department":"Iktisat","role":"student"}'
+curl -s -o /dev/null -X POST $B/api/auth/forgot-password -H 'Content-Type: application/json' -d '{"email":"nobody@example.com"}'
+for act in register reset; do
+  db_exec "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<120) INSERT INTO rate_limits (action, ip_address, created_at) SELECT r.action, r.ip_address, r.created_at FROM n, (SELECT action, ip_address, created_at FROM rate_limits WHERE action='$act' ORDER BY id DESC LIMIT 1) r"
+done
+ok "register over the IP limit -> 429" "$(code -X POST $B/api/auth/register -H 'Content-Type: application/json' -d '{"name":"Limit Asim","email":"limit.asim@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2020,"department":"Iktisat","role":"student"}')" 429
+ok "password reset over the IP limit -> 429" "$(code -X POST $B/api/auth/forgot-password -H 'Content-Type: application/json' -d '{"email":"nobody@example.com"}')" 429
+ok "login is not affected by these limits" "$(code -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{"email":"limit.kontrol@example.com","password":"Guvenli2026!x"}')" 200
+db_exec "DELETE FROM rate_limits"
+
 summary

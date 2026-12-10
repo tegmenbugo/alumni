@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Models\LoginAttempt;
+use App\Models\RateLimit;
 use App\Core\View;
 use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
@@ -65,7 +66,23 @@ class AuthController
             return;
         }
 
+        // Hafta 14: IP başına kayıt sınırı (her kayıt e-posta gönderir)
+        $clientIp = LoginAttempt::clientIp();
+        $wait = RateLimit::retryAfter('register', $clientIp);
+        if ($wait > 0) {
+            http_response_code(429);
+            header('Retry-After: ' . $wait);
+            View::render('auth/register', [
+                'errors'         => ['rate' => __('Bu bağlantıdan kısa sürede çok fazla hesap oluşturuldu. Lütfen {wait} sonra tekrar deneyin.', ['wait' => LoginAttempt::humanWait($wait)])],
+                'old'            => $input,
+                'registeredUser' => null,
+                'message'        => __('Kayıt şu an tamamlanamıyor.'),
+            ]);
+            return;
+        }
+
         $newUser = User::register($input);
+        RateLimit::hit('register', $clientIp);
 
         // Mailtrap Dış Servisi üzerinden Hoş Geldiniz e-postası gönder
         MailtrapService::sendWelcomeEmail($newUser);
@@ -124,7 +141,20 @@ class AuthController
             return;
         }
 
+        $clientIp = LoginAttempt::clientIp();
+        $wait = RateLimit::retryAfter('register', $clientIp);
+        if ($wait > 0) {
+            header('Retry-After: ' . $wait);
+            Response::json([
+                'error'       => 'Çok Fazla İstek (429 Too Many Requests)',
+                'message'     => 'Bu IP adresinden kısa sürede çok fazla hesap oluşturuldu. ' . LoginAttempt::humanWait($wait) . ' sonra tekrar deneyiniz.',
+                'retry_after' => $wait,
+            ], 429);
+            return;
+        }
+
         $newUser = User::register($data);
+        RateLimit::hit('register', $clientIp);
         $mailResult = MailtrapService::sendWelcomeEmail($newUser);
 
         Response::json([
@@ -465,7 +495,23 @@ class AuthController
     public function forgotPassword(): void
     {
         $email  = trim($_POST['email'] ?? '');
-        $result = PasswordResetService::requestReset($email, $_SERVER['REMOTE_ADDR'] ?? null);
+
+        // Hafta 14: IP başına şifre sıfırlama isteği sınırı (her istek e-posta gönderebilir)
+        $clientIp = LoginAttempt::clientIp();
+        $wait = RateLimit::retryAfter('reset', $clientIp);
+        if ($wait > 0) {
+            http_response_code(429);
+            header('Retry-After: ' . $wait);
+            View::render('auth/forgot_password', [
+                'errors'  => ['email' => __('Kısa sürede çok fazla şifre sıfırlama isteği gönderildi. Lütfen {wait} sonra tekrar deneyin.', ['wait' => LoginAttempt::humanWait($wait)])],
+                'old'     => ['email' => $email],
+                'message' => null,
+            ]);
+            return;
+        }
+        RateLimit::hit('reset', $clientIp);
+
+        $result = PasswordResetService::requestReset($email, $clientIp);
 
         if (!$result['ok']) {
             http_response_code(422);
@@ -538,7 +584,19 @@ class AuthController
     public function apiForgotPassword(): void
     {
         $data = $this->readJsonBody();
-        $result = PasswordResetService::requestReset((string)($data['email'] ?? ''), $_SERVER['REMOTE_ADDR'] ?? null);
+        $clientIp = LoginAttempt::clientIp();
+        $wait = RateLimit::retryAfter('reset', $clientIp);
+        if ($wait > 0) {
+            header('Retry-After: ' . $wait);
+            Response::json([
+                'error'       => 'Çok Fazla İstek (429 Too Many Requests)',
+                'message'     => 'Kısa sürede çok fazla şifre sıfırlama isteği gönderildi. ' . LoginAttempt::humanWait($wait) . ' sonra tekrar deneyiniz.',
+                'retry_after' => $wait,
+            ], 429);
+            return;
+        }
+        RateLimit::hit('reset', $clientIp);
+        $result = PasswordResetService::requestReset((string)($data['email'] ?? ''), $clientIp);
 
         if (!$result['ok']) {
             Response::json([

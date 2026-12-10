@@ -23,6 +23,7 @@ docker run -d --name "$CONTAINER" -p "$PORT:80" \
     -e RUN_MIGRATIONS=true -e APP_ENV=production -e APP_DEBUG=false \
     -e DB_CONNECTION=sqlite -e DB_DATABASE=/var/www/html/data/alumni.sqlite \
     -e MAILTRAP_API_TOKEN= -e MAIL_USERNAME= -e MAIL_PASSWORD= \
+    -e RATE_LIMIT_REGISTER_PER_HOUR=100 -e RATE_LIMIT_RESET_PER_15MIN=100 \
     "$IMAGE" >/dev/null
 
 # İlk açılışta veritabanı boştur; ikinci açılış deploy'u taklit eder (pre-deploy yedeği alınmalı)
