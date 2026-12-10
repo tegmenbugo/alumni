@@ -21,6 +21,34 @@
         .about-facts dd { margin-bottom: 1.1rem; color: var(--brand-ink); font-weight: 500; }
         .about-links a { text-decoration: none; font-weight: 600; }
         .about-links a:hover { text-decoration: underline; }
+        /* Köşelerden çapraz inen lacivert bant + ince altın çizgi (yalnızca dekor; metne değmez) */
+        .about-backdrop {
+            --decor-big: 190px;
+            --decor-small: 110px;
+            background:
+                linear-gradient(225deg,
+                    var(--brand-navy) 0 var(--decor-big),
+                    transparent var(--decor-big) calc(var(--decor-big) + 14px),
+                    var(--brand-gold) calc(var(--decor-big) + 14px) calc(var(--decor-big) + 18px),
+                    transparent calc(var(--decor-big) + 18px)) top right / 50% 100% no-repeat,
+                linear-gradient(135deg,
+                    var(--brand-navy) 0 var(--decor-small),
+                    transparent var(--decor-small) calc(var(--decor-small) + 10px),
+                    var(--brand-gold) calc(var(--decor-small) + 10px) calc(var(--decor-small) + 13px),
+                    transparent calc(var(--decor-small) + 13px)) top left / 50% 100% no-repeat;
+        }
+        /* Metin sütunu (760px) ortada; kenar boşluğu daraldıkça süsleme küçülür, başlığa değmez */
+        @media (max-width: 1399.98px) {
+            .about-backdrop { --decor-big: 130px; --decor-small: 80px; }
+        }
+        @media (max-width: 1199.98px) {
+            .about-backdrop { --decor-big: 90px; --decor-small: 56px; }
+        }
+        @media (max-width: 575.98px) {
+            /* Telefonda yalnızca sağ köşe kalır (sol katman tamamen gizlenir, altın çizgi başıboş kalmasın) */
+            .about-backdrop { --decor-big: 64px; background-size: 50% 100%, 0 0; }
+            .about-backdrop .about-page { padding-top: 1.5rem; }
+        }
     </style>
 </head>
 <body>
@@ -31,6 +59,7 @@
         include __DIR__ . '/partials/navbar.php';
     ?>
 
+    <div class="about-backdrop">
     <main id="main" class="container py-5">
         <article class="about-page mx-auto">
             <span class="eyebrow"><?= __('Hakkında') ?></span>
@@ -77,6 +106,7 @@
             </p>
         </article>
     </main>
+    </div>
 
     <?php include __DIR__ . '/partials/footer.php'; ?>
 
