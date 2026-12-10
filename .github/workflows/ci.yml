@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: php -l (PHP 8.3)
         run: |
           docker run --rm -v "$PWD":/app -w /app php:8.3-cli sh -c \
@@ -42,6 +42,6 @@ jobs:
     needs: lint
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Testleri çalıştır
         run: bash tests/e2e/run.sh
