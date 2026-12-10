@@ -37,7 +37,6 @@ class JobPostingController
         ];
 
         $jobs = JobPosting::all(array_filter($filters));
-        $users = User::all();
         $totalJobs = JobPosting::count();
 
         if (session_status() === PHP_SESSION_NONE) {
@@ -56,7 +55,6 @@ class JobPostingController
             'jobs'        => ExchangeRateService::attachSalaryConversions($pager['items']),
             'pager'       => $pager,
             'resultCount' => $pager['total'],
-            'users'       => $users,
             'totalJobs'   => $totalJobs,
             'filters'     => $filters,
             'message'     => $flashMessage
@@ -192,12 +190,10 @@ class JobPostingController
         }
 
         $jobs = JobPosting::all();
-        $users = User::all();
         $totalJobs = JobPosting::count();
 
         View::render('jobs/index', [
             'jobs'      => ExchangeRateService::attachSalaryConversions($jobs),
-            'users'     => $users,
             'totalJobs' => $totalJobs,
             'filters'   => [],
             'message'   => $message,

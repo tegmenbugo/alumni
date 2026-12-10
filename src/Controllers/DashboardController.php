@@ -37,10 +37,10 @@ class DashboardController
 
         // İlan sahibi için toplam gelen başvuru sayısını hesapla
         $incomingCount = 0;
+        $appsByJob = JobApplication::forPostings(array_column($myJobs, 'id'));
         foreach ($myJobs as &$mj) {
-            $apps = JobApplication::forPosting((int)$mj['id']);
-            $mj['applicant_count'] = count($apps);
-            $incomingCount += count($apps);
+            $mj['applicant_count'] = count($appsByJob[(int)$mj['id']] ?? []);
+            $incomingCount += $mj['applicant_count'];
         }
         unset($mj);
 
@@ -143,8 +143,9 @@ class DashboardController
         unset($_SESSION['user_flash_success'], $_SESSION['user_flash_error']);
 
         $myJobs = JobPosting::byUser($userId);
+        $appsByJob = JobApplication::forPostings(array_column($myJobs, 'id'));
         foreach ($myJobs as &$job) {
-            $job['applications'] = JobApplication::forPosting((int)$job['id']);
+            $job['applications'] = $appsByJob[(int)$job['id']] ?? [];
         }
         unset($job);
 

@@ -80,6 +80,35 @@ class JobApplication
     }
 
     /**
+     * Birden fazla ilanın başvurularını tek sorguda getirir, ilan ID'sine göre gruplar (Hafta 14:
+     * panel ve /my-jobs her ilan için ayrı sorgu çalıştırıyordu - N+1).
+     * @param int[] $postingIds
+     * @return array<int, array> [ilan_id => başvurular]
+     */
+    public static function forPostings(array $postingIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $postingIds)));
+        $grouped = array_fill_keys($ids, []);
+        if (!$ids) {
+            return $grouped;
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = self::getDb()->prepare("
+            SELECT ja.*, u.name as applicant_name, u.email as applicant_email,
+                   u.department as applicant_department, u.graduationYear as applicant_year
+            FROM job_applications ja
+            INNER JOIN users u ON ja.applicant_user_id = u.id
+            WHERE ja.job_posting_id IN ($placeholders)
+            ORDER BY ja.applied_at DESC
+        ");
+        $stmt->execute($ids);
+        foreach ($stmt->fetchAll() ?: [] as $row) {
+            $grouped[(int)$row['job_posting_id']][] = $row;
+        }
+        return $grouped;
+    }
+
+    /**
      * Belirli bir kullanıcının yaptığı tüm başvuruları getirir (Nested Route için).
      */
     public static function forUser(int $userId): array
