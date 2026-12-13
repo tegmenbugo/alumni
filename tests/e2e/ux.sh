@@ -112,20 +112,20 @@ ok "new-job form labels are linked to fields" "$(curl -s $B/jobs | grep -c 'for=
 ok "about page has an h1" "$(curl -s $B/about | grep -c '<h1')" 1
 
 echo "== home stats strip"
-HOME=$(curl -s $B/)
-ok "users stat links to the directory" "$(echo "$HOME" | grep -c 'class="stat-item" href="/users"')" 1
-ok "jobs stat links to the jobs page" "$(echo "$HOME" | grep -c 'class="stat-item" href="/jobs"')" 1
-ok "year and company stats open chart dialogs" "$(echo "$HOME" | grep -cE 'data-bs-target="#(yearChartModal|companyChartModal)"')" 2
-ok "year chart rows link to the filtered directory" "$(echo "$HOME" | grep -cE 'href="/users\?year=[0-9]+" class="bar-row' | awk '{print ($1>0)?"yes":"no"}')" yes
-ok "company chart lists as many companies as the stat says" "$(echo "$HOME" | sed -n '/id="companyChartModal"/,$p' | grep -c 'class="bar-row" href=')" "$(echo "$HOME" | grep -A1 'data-bs-target="#companyChartModal"' | grep -o 'stat-value">[0-9]*' | grep -o '[0-9]*$')"
+HOME_HTML=$(curl -s $B/)
+ok "users stat links to the directory" "$(echo "$HOME_HTML" | grep -c 'class="stat-item" href="/users"')" 1
+ok "jobs stat links to the jobs page" "$(echo "$HOME_HTML" | grep -c 'class="stat-item" href="/jobs"')" 1
+ok "year and company stats open chart dialogs" "$(echo "$HOME_HTML" | grep -cE 'data-bs-target="#(yearChartModal|companyChartModal)"')" 2
+ok "year chart rows link to the filtered directory" "$(echo "$HOME_HTML" | grep -cE 'href="/users\?year=[0-9]+" class="bar-row' | awk '{print ($1>0)?"yes":"no"}')" yes
+ok "company chart lists as many companies as the stat says" "$(echo "$HOME_HTML" | sed -n '/id="companyChartModal"/,$p' | grep -c 'class="bar-row" href=')" "$(echo "$HOME_HTML" | grep -A1 'data-bs-target="#companyChartModal"' | grep -o 'stat-value">[0-9]*' | grep -o '[0-9]*$')"
 
 echo "== home hero slides"
-ok "hero has five photo slides" "$(echo "$HOME" | grep -cE 'class="hero-slide( |")')" 5
-ok "only the first slide image loads with the page" "$(echo "$HOME" | grep -c -- "--img: url(")" 1
-MISSING=0
-for IMG in $(echo "$HOME" | grep -oE 'data-img(-m)?="/assets/img/hero-[a-z-]+\.jpg"' | cut -d'"' -f2); do
-  [ "$(curl -s -o /dev/null -w '%{http_code}' "$B$IMG")" = "200" ] || MISSING=$((MISSING+1))
+ok "hero has five photo slides" "$(echo "$HOME_HTML" | grep -cE 'class="hero-slide( |")')" 5
+ok "only the first slide image loads with the page" "$(echo "$HOME_HTML" | grep -c -- "--img: url(")" 1
+MISSING=""
+for IMG in $(echo "$HOME_HTML" | grep -oE 'data-img(-m)?="/assets/img/hero-[a-z-]+\.jpg"' | cut -d'"' -f2); do
+  C=$(code "$B$IMG"); [ "$C" = "200" ] || MISSING="$MISSING $IMG:$C"
 done
-ok "every hero photo (desktop and mobile) is served" "$MISSING" 0
+ok "every hero photo (desktop and mobile) is served" "${MISSING:-none}" none
 
 summary
