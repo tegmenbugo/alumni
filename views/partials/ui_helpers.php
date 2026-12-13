@@ -135,6 +135,8 @@ if (!function_exists('ui_initials')) {
             'tumosan'               => 'tumosan',
             'trakya birlik'         => 'trakya-birlik',
             'trakyabirlik'          => 'trakya-birlik',
+            'fiskobirlik'           => 'fiskobirlik',
+            'fisko birlik'          => 'fiskobirlik',
         ];
         $name = trim((string)$name);
         if ($name === '') {
