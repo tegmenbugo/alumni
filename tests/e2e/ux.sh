@@ -68,6 +68,7 @@ ok "loading state uses spinner" "$(curl -s $B/ | grep -c 'spinner-border spinner
 echo "== Company logos (data-bound, initials fallback)"
 ok "logo file served" "$(code $B/assets/img/logos/trendyol.png)" 200
 ok "Fiskobirlik logo file served" "$(code $B/assets/img/logos/fiskobirlik.png)" 200
+ok "BMO logo file served" "$(code $B/assets/img/logos/bmo.png)" 200
 # Hafta 14: etiketler sitenin lacivert-altın etiket sistemini kullanır (Bootstrap pastel rozetleri yok)
 PASTEL='badge [^"]*bg-(success|info|warning|danger|primary)-subtle'
 ok "jobs page has no pastel Bootstrap badges" "$(curl -s $B/jobs | grep -cE "$PASTEL")" 0
