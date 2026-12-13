@@ -21,18 +21,28 @@
         .about-facts dd { margin-bottom: 1.1rem; color: var(--brand-ink); font-weight: 500; }
         .about-links a { text-decoration: none; font-weight: 600; }
         .about-links a:hover { text-decoration: underline; }
-        /* Hafta 14: tek bir çerçeveli fotoğraf (ana sayfadaki altın paspartu ile aynı dil) */
-        .about-photo { margin: 2rem 0 0; padding: 10px; border: 1px solid var(--brand-gold); border-radius: 24px; background: #ffffff; }
+        /* Hafta 14: makale içi görsel. Çerçevesiz, alçak ve geniş (5:2), altında sade açıklama */
+        .about-photo { margin: 2.5rem 0 0; }
         .about-photo img {
             display: block;
             width: 100%;
             height: auto;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 5 / 2;
             object-fit: cover;
-            object-position: center 55%;
-            border-radius: 16px;
+            object-position: center 62%;
+            border-radius: 14px;
         }
-        .about-photo figcaption { font-size: .78rem; color: #64748b; padding: 10px 6px 2px; }
+        .about-photo figcaption {
+            margin-top: .6rem;
+            padding-left: .75rem;
+            border-left: 2px solid var(--brand-gold);
+            font-size: .8rem;
+            line-height: 1.5;
+            color: #64748b;
+        }
+        @media (max-width: 575.98px) {
+            .about-photo img { aspect-ratio: 16 / 9; }
+        }
         /* Köşelerden çapraz inen lacivert bant + ince altın çizgi (yalnızca dekor; metne değmez) */
         .about-backdrop {
             --decor-big: 190px;
@@ -80,12 +90,6 @@
                 <?= __('Alumni Tracking System, İstanbul Üniversitesi öğrencilerinin mezunlara ulaşabildiği, mezunların da iş ve staj ilanı paylaşabildiği bir portal. Proje, YBSB3001 Web Programming dersi için bir dönem boyunca adım adım geliştirildi.') ?>
             </p>
 
-            <figure class="about-photo">
-                <img src="/assets/img/hero-suleymaniye-mobile.jpg" width="1300" height="866" loading="lazy" decoding="async"
-                     alt="<?= htmlspecialchars(__('Süleymaniye Camii, Beyazıt Kampüsü ve Haliç\'in havadan görünümü')) ?>">
-                <figcaption><?= __('Süleymaniye, Beyazıt Kampüsü ve Haliç: üniversitenin merkez kampüsü tarihi yarımadanın ortasında.') ?></figcaption>
-            </figure>
-
             <h2 class="fw-bold"><?= __('Neler yapabilirsiniz?') ?></h2>
             <ul>
                 <li><?= __('Mezun rehberinde bölüme, mezuniyet yılına ve şirkete göre arama yapabilir, mezunların profillerini inceleyebilirsiniz.') ?></li>
@@ -96,6 +100,13 @@
                 <li><?= __('Üyeler birbirine site içinden mesaj gönderebilir; okunmamış mesajlar menüde görünür.') ?></li>
                 <li><?= __('Siteyi Türkçe veya İngilizce kullanabilirsiniz.') ?></li>
             </ul>
+
+            <!-- Hafta 14: makale içi görsel (iki bölüm arasında, alçak şerit; sayfa açılınca içerik görünür kalır) -->
+            <figure class="about-photo">
+                <img src="/assets/img/hero-suleymaniye-mobile.jpg" width="1300" height="866" loading="lazy" decoding="async"
+                     alt="<?= htmlspecialchars(__('Süleymaniye Camii, Beyazıt Kampüsü ve Haliç\'in havadan görünümü')) ?>">
+                <figcaption><?= __('Süleymaniye, Beyazıt Kampüsü ve Haliç: üniversitenin merkez kampüsü tarihi yarımadanın ortasında.') ?></figcaption>
+            </figure>
 
             <h2 class="fw-bold"><?= __('Nasıl yapıldı?') ?></h2>
             <p>
