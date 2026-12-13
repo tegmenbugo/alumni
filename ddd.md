@@ -332,6 +332,18 @@ Kayıt ve şifre sıfırlama isteklerini IP başına sayar (her ikisi de e-posta
 | `ip_address` | `VARCHAR(45)` | NOT NULL | - | İstemci IP'si (`LoginAttempt::clientIp()`) |
 | `created_at` | `DATETIME` | NOT NULL | - | İstek zamanı. 1 günden eski kayıtlar otomatik temizlenir. |
 
+### 4.11. `messages` Tablosu (Site İçi Mesajlaşma - Hafta 14)
+İki kullanıcı arasındaki mesajlar. Ayrı bir konuşma tablosu yoktur: bir konuşma, iki kişi arasındaki tüm mesajlardır. Migrasyon: `020_create_messages_table.sql`. Kurallar: [Bölüm 9.14](#messaging-rules).
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Mesaj ID |
+| `sender_id` | `INTEGER` | NOT NULL, FK → `users(id)` ON DELETE CASCADE | - | Gönderen |
+| `recipient_id` | `INTEGER` | NOT NULL, FK → `users(id)` ON DELETE CASCADE, INDEX (`recipient_id`, `read_at`) | - | Alıcı |
+| `body` | `TEXT` | NOT NULL | - | Mesaj metni (1–2000 karakter, düz metin) |
+| `created_at` | `DATETIME` | NOT NULL | - | Gönderilme zamanı |
+| `read_at` | `DATETIME` | NULL | `NULL` | Alıcının okuduğu zaman. `NULL` = okunmamış (navbar rozeti). |
+
 ---
 
 ## 💻 5. Veri Tanımlama Dili (DDL - Data Definition Language)
@@ -921,6 +933,18 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 5. **Zorunlu mod:** `EMAIL_VERIFICATION_REQUIRED=true` ise doğrulanmamış hesaplar ilan yayınlayamaz ve başvuru yapamaz (`403`, admin hariç). Varsayılan `false`: e-postalar gerçek gelen kutularına ulaşmıyorsa (Mailtrap Sandbox) kimse kilitlenmez, yalnızca panelde ve Hesap Ayarları'nda hatırlatma gösterilir.
 6. **Şema yoksa:** `users.email_verified_at` sütunu yoksa (migrasyon uygulanmamış yerel veritabanı) özellik kapalı sayılır; sütun yalnızca migrasyonla eklenir.
 
+<a id="messaging-rules"></a>
+### 9.14. Site İçi Mesajlaşma (Hafta 14)
+
+Ana sayfa "sorularınızı doğrudan sorun" diyordu ama mezunlara ulaşmanın bir yolu yoktu. Canlı e-posta sürücüsü test kutusuna gittiği için mesajlar e-postayla değil, site içinde iletilir.
+
+1. **Rotalar:** `GET /messages` (gelen kutusu, en yeni konuşma üstte), `GET /messages/{userId}` (konuşma), `POST /messages/{userId}` (gönder, ardından `/messages/{userId}#latest`'e yönlendirir). Profil sayfasında başkasının profilinde "Mesaj Gönder" butonu bulunur.
+2. **Erişim:** Yalnızca giriş yapmış kullanıcılar (misafir giriş sayfasına `?from=` ile yönlenir). Konuşma her zaman oturumdaki kullanıcı ile URL'deki kişi arasında okunur, başkalarının konuşması açılamaz. Kendine mesaj → gelen kutusuna yönlendirme, olmayan kullanıcı → `404`.
+3. **Okundu bilgisi:** Konuşma açılınca karşı taraftan gelen mesajlar okundu işaretlenir. Okunmamış sayısı navbar'daki mesaj simgesinde, hesap menüsünde ve mobilde ☰ butonundaki kırmızı noktada gösterilir. Gönderen kendi mesajının altında "Gönderildi / Okundu" görür.
+4. **Doğrulama:** Mesaj 1–2000 karakter (boş/uzun → `422`). Pasif veya yasaklı hesap gönderemez ve alamaz (`403`, formu gizlenir). `EMAIL_VERIFICATION_REQUIRED=true` iken doğrulanmamış hesap gönderemez.
+5. **Spam sınırı:** Kullanıcı başına 10 dakikada 20 mesaj (`RATE_LIMIT_MESSAGES_PER_10MIN`, `rate_limits` tablosunda `message` eylemi, anahtar `user:<id>`). Aşılırsa `429` ve `Retry-After`.
+6. **Güvenlik ve gizlilik:** Formlar CSRF korumalıdır, metin her zaman `htmlspecialchars` ile basılır. Hesap silinince gönderdiği ve aldığı mesajlar karşı tarafın gelen kutusundan da silinir (`ON DELETE CASCADE`). Gizlilik sayfası buna göre güncellendi.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -958,6 +982,7 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 | `016_seed_more_demo_job_postings.sql` | (Hafta 14) Gerçek şirket logolu 3 örnek ilan: Microsoft (Dublin), Türkiye İş Bankası (Kartal Dragos Şubesi), Tümosan (Konya). Şirket adında "(Demo)" eki ve açıklamada "ilgili şirketle bağlantısı yoktur" notu bulunur. Türkçe ve İngilizce metinlidir. | `job_postings` |
 | `019_add_email_verification.sql` | (Hafta 14) `users.email_verified_at` sütunu ve `email_verifications` tablosu (e-posta doğrulama, [Bölüm 9.13](#email-verification-rules)). Mevcut hesaplar doğrulanmış işaretlenir. | `users`, `email_verifications` |
 | `018_create_rate_limits_table.sql` | (Hafta 14) IP bazlı istek sınırı tablosu (kayıt ve şifre sıfırlama, [Bölüm 9.11](#rate-limit-rules)). `RateLimit` modeli ilk kullanımda da otomatik oluşturur. | `rate_limits` |
+| `020_create_messages_table.sql` | (Hafta 14) Site içi mesajlaşma tablosu ([Bölüm 4.11](#411-messages-tablosu-site-içi-mesajlaşma---hafta-14), [Bölüm 9.14](#messaging-rules)). `Message` modeli ilk kullanımda da otomatik oluşturur. | `messages` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:

@@ -625,7 +625,7 @@ git push origin main  →  GitHub webhook  →  Coolify yeni commit'i çeker  �
 
 #### CI (GitHub Actions) · Healthcheck · Yedekleme
 ```text
-git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  231 uçtan uca test
+git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docker imajı (APP_ENV=production, boş DB)  →  320+ uçtan uca test
           └─▶ Coolify (CD): deploy öncesi DB yedeği → migrasyonlar → HEALTHCHECK "healthy" → trafiğe alınır
 ```
 * **CI** ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)): Her push ve pull request'te tüm PHP dosyaları `php -l` ile denetlenir, ardından [`tests/e2e/run.sh`](./tests/e2e/run.sh) Docker imajını canlıyla aynı ayarlarla başlatıp şu testleri koşar:
@@ -634,6 +634,10 @@ git push ─┬─▶ GitHub Actions (CI): php -l + çeviri denetimi  →  Docke
   * `profile.sh` (32): rehber filtreleri ve sıralama, profil alanlarının doğrulanması (LinkedIn/GitHub alan adı, biyografi sınırı, başkasına ait e-posta), profil sayfası, yetkisiz düzenleme/silme kontrollerinin gizlenmesi
   * `i18n.sh` (27): Türkçe varsayılan, TR/EN geçişi ve çerez, parametrelerin korunması, İngilizce sayfalar ve hata/doğrulama mesajları, çerezsiz API'nin Türkçe kalması
   * `ops.sh` (20): healthcheck, yedek alma/indirme, yedeklerin web'den erişilemezliği, admin menüsü, admin'in kendi hesabını silememesi
+  * `flows.sh`: ilan düzenleme/silme, başvuru geri çekme, sayfalama, hesap ayarları, e-posta doğrulama
+  * `messages.sh` (29): site içi mesajlaşma: gönderme, okunmamış rozeti, başkasının konuşmasının açılamaması, HTML kaçışı, pasif hesaplar, hesap silinince mesajların silinmesi, spam sınırı (`429`)
+
+  GitHub Actions'ta başarısız her test, adı ve beklenen/gelen değerle birlikte çalışmanın özetine ve bildirim e-postasına "annotation" olarak yazılır.
 
   Aynı komut yerelde de çalışır: `bash tests/e2e/run.sh`.
 * **Healthcheck:** `GET /api/health` artık yalnızca "çalışıyorum" demiyor; veritabanına `SELECT 1` gönderir ve `data/` klasörünün yazılabilir olduğunu kontrol eder, sorun varsa `503` döner. Dockerfile'daki `HEALTHCHECK` her 30 saniyede bir bunu çağırır. Coolify yeni sürümü ancak *healthy* olduğunda trafiğe alır: deploy sırasındaki kısa `502`'ler biter ve bozuk bir sürüm canlıya çıkmaz.
@@ -679,6 +683,8 @@ Temiz bir Docker imajı boş veritabanıyla yerelde denenerek bulunan ve düzelt
   * **İlan ve başvuru akışı (ikinci geri bildirim turu):** İlan sahibi ilanını web'den düzenleyip silebiliyor (`/my-jobs/{id}/edit`), yeni ilan formunda son başvuru tarihi seçilebiliyor, ilan kartının tamamı tıklanabiliyor ve başvuru ilan detayından geri çekilebiliyor. Durumlar her yerde okunur etiketlerle ("Başvuru Alındı", "Yayında") gösteriliyor; silme ve geri çekme işlemleri sitenin kendi onay penceresiyle soruluyor, başarı bildirimleri 5 saniye sonra kapanıyor.
   * **Listeler ve profiller:** `/jobs`, `/users` ve admin sekmelerinde sayfalama; `/jobs`'ta sonuç sayacı ve "Tümünü Temizle"; admin'de kullanıcı/ilan araması ve rol/durum filtresi; tablolar mobilde kart görünümüne geçiyor. Mezun profilinde yetenek rozetleri ve mezunun yayındaki ilanları; kayıt formunda canlı parola kuralları; panelde eksik profil hatırlatması.
   * **Şirket logoları:** İlan kartlarında, ana sayfa vitrininde, ilan detayında, mezun rehberinde, profilde ve panellerde, veride geçen şirketlerin gerçek logoları gösteriliyor (McKinsey & Company, QNB Finansbank, Trendyol, Hepsiburada, İstanbul Üniversitesi, Akadal Technology, Microsoft, Türkiye İş Bankası, Tümosan, Trakya Birlik). Microsoft (Dublin), İş Bankası (Kartal Dragos Şubesi) ve Tümosan (Konya) logolu örnek ilanlar migrasyon 016 ile eklendi; bunlar şirketlerin gerçek ilanları değildir, adlarında "(Demo)" eki ve açıklamalarında tanıtım notu bulunur. Aylık maaşlar migrasyon 017 ile eklendi (5.200 EUR, 110.000 TRY, 53.450 TRY). Logosu olmayan şirketler renkli baş harf rozetiyle görünüyor. Logo duvarı yok; footer'da logoların ilgili şirketlere ait olduğu belirtiliyor.
+  * **Site içi mesajlaşma:** Başkasının profilinde "Mesaj Gönder" butonu, `/messages` gelen kutusu (en yeni konuşma üstte, okunmamışlar vurgulu) ve sohbet balonlu konuşma sayfası (Ctrl/⌘ + Enter ile gönderme, "Gönderildi / Okundu" bilgisi). Okunmamış mesaj sayısı navbar'daki simgede ve mobilde ☰ butonunda görünüyor. Mesajlar e-postayla değil site içinde iletiliyor (canlı e-posta test kutusuna gidiyor); kullanıcı başına 10 dakikada 20 mesaj sınırı var, hesap silinince mesajları da siliniyor. Kurallar: [ddd.md Bölüm 9.14](./ddd.md#messaging-rules).
+  * **Hero fotoğraf geçişi:** Ana sayfa hero'sunda beş kampüs fotoğrafı (Beyazıt Kapısı, Rektörlük, kampüsten Süleymaniye, Süleymaniye ve Haliç, gece Beyazıt Kulesi) 7 saniyede bir yumuşak geçişle değişiyor; mobilde küçük sürümler yükleniyor, hareket azaltma tercihinde tek fotoğraf gösteriliyor.
   * Sitenin tamamında emojiler yerine **Bootstrap Icons** kullanılıyor: navbar, footer, sayfa başlıkları, kartlar, butonlar ve formlar. İkon konulamayan yerlerden (`<option>`, placeholder) emojiler kaldırıldı, "⏳ Kaydediliyor..." gibi yükleniyor metinleri dönen simgeye (spinner) çevrildi. Rol ve başvuru durumu rozetleri sade metin. Her işletim sisteminde aynı görünüyor.
   * "Yeni Mezun Kaydı" butonu yalnızca admin'e gösteriliyor (önceden herkese görünüyordu, form ise yalnızca admin için çalışıyordu).
 * **Türkçe / İngilizce arayüz (dış geri bildirim 7):**
