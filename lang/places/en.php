@@ -36,6 +36,27 @@ return [
     'Karabük' => 'Karabuk', 'Kırıkkale' => 'Kirikkale', 'Kırklareli' => 'Kirklareli', 'Kırşehir' => 'Kirsehir',
     'Kütahya' => 'Kutahya', 'Muğla' => 'Mugla', 'Muş' => 'Mus', 'Nevşehir' => 'Nevsehir', 'Niğde' => 'Nigde',
     'Şanlıurfa' => 'Sanliurfa', 'Şırnak' => 'Sirnak', 'Tekirdağ' => 'Tekirdag', 'Uşak' => 'Usak',
+    // İlçeler (Türkçe karakterli olanlar; İngilizcede karaktersiz yazılır) - Hafta 14
+    // İstanbul
+    'Arnavutköy' => 'Arnavutkoy', 'Ataşehir' => 'Atasehir', 'Avcılar' => 'Avcilar', 'Bağcılar' => 'Bagcilar',
+    'Bahçelievler' => 'Bahcelievler', 'Bakırköy' => 'Bakirkoy', 'Başakşehir' => 'Basaksehir', 'Bayrampaşa' => 'Bayrampasa',
+    'Beşiktaş' => 'Besiktas', 'Beylikdüzü' => 'Beylikduzu', 'Beyoğlu' => 'Beyoglu', 'Büyükçekmece' => 'Buyukcekmece',
+    'Çatalca' => 'Catalca', 'Çekmeköy' => 'Cekmekoy', 'Eyüpsultan' => 'Eyupsultan', 'Eyüp' => 'Eyup',
+    'Gaziosmanpaşa' => 'Gaziosmanpasa', 'Güngören' => 'Gungoren', 'Kadıköy' => 'Kadikoy', 'Kağıthane' => 'Kagithane',
+    'Küçükçekmece' => 'Kucukcekmece', 'Sarıyer' => 'Sariyer', 'Şile' => 'Sile', 'Şişli' => 'Sisli',
+    'Ümraniye' => 'Umraniye', 'Üsküdar' => 'Uskudar', 'Beyazıt' => 'Beyazit', 'Levent' => 'Levent', 'Maslak' => 'Maslak',
+    // Ankara
+    'Altındağ' => 'Altindag', 'Çankaya' => 'Cankaya', 'Gölbaşı' => 'Golbasi', 'Keçiören' => 'Kecioren',
+    'Polatlı' => 'Polatli', 'Kızılay' => 'Kizilay',
+    // İzmir
+    'Balçova' => 'Balcova', 'Bayraklı' => 'Bayrakli', 'Çeşme' => 'Cesme', 'Çiğli' => 'Cigli', 'Karabağlar' => 'Karabaglar',
+    'Karşıyaka' => 'Karsiyaka', 'Narlıdere' => 'Narlidere', 'Torbalı' => 'Torbali', 'Menemen' => 'Menemen',
+    // Bursa, Antalya, Kocaeli, Eskişehir ve diğer büyük şehirler
+    'Nilüfer' => 'Nilufer', 'Yıldırım' => 'Yildirim', 'İnegöl' => 'Inegol', 'Muratpaşa' => 'Muratpasa',
+    'Konyaaltı' => 'Konyaalti', 'İzmit' => 'Izmit', 'Gölcük' => 'Golcuk', 'Darıca' => 'Darica', 'Tepebaşı' => 'Tepebasi',
+    'Odunpazarı' => 'Odunpazari', 'Selçuklu' => 'Selcuklu', 'Karatay' => 'Karatay', 'Şahinbey' => 'Sahinbey',
+    'Şehitkamil' => 'Sehitkamil', 'Atakum' => 'Atakum', 'İlkadım' => 'Ilkadim', 'Çorlu' => 'Corlu',
+    'Süleymanpaşa' => 'Suleymanpasa', 'Lüleburgaz' => 'Luleburgaz', 'Bodrum' => 'Bodrum', 'Fethiye' => 'Fethiye',
     // Konum alanında sık yazılan çalışma biçimi ifadeleri
     'Hibrit' => 'Hybrid', 'Uzaktan' => 'Remote', 'Uzaktan / Remote' => 'Remote', 'Ofisten' => 'On-site',
     'Her Yerden' => 'Anywhere', 'Türkiye Geneli' => 'Nationwide (Türkiye)', 'Avrupa' => 'Europe',
