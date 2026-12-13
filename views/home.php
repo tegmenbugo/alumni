@@ -198,14 +198,8 @@
         }
         /* Hafta 14 · ilk izlenim: "Neler sunuyoruz" fotoğraf + numaralı satırlar (simgeli kartların yerine) */
         .features-editorial { padding-top: 72px; padding-bottom: 64px; }
-        .features-photo { position: relative; margin: 0 14px 14px 0; }
-        .features-photo::before {
-            content: "";
-            position: absolute;
-            inset: 14px -14px -14px 14px;
-            border: 1px solid var(--brand-gold);
-            border-radius: 20px;
-        }
+        /* Fotoğraf altın çerçevenin içinde, dört yandan eşit (12 px) boşlukla durur */
+        .features-photo { position: relative; margin: 0; padding: 12px; border: 1px solid var(--brand-gold); border-radius: 28px; }
         .features-photo img {
             position: relative;
             display: block;
@@ -214,13 +208,13 @@
             aspect-ratio: 4 / 5;
             object-fit: cover;
             object-position: 50% 60%;
-            border-radius: 20px;
-            box-shadow: 0 24px 48px rgba(11, 22, 48, 0.18);
+            border-radius: 18px;
+            box-shadow: 0 18px 36px rgba(11, 22, 48, 0.16);
         }
         .features-photo figcaption {
             position: absolute;
-            left: 16px;
-            bottom: 14px;
+            left: 28px;
+            bottom: 26px;
             padding: 4px 10px;
             border-radius: 999px;
             background: rgba(11, 22, 48, 0.6);
