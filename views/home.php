@@ -37,16 +37,27 @@
         }
         /* Fotoğraf büyütülmez (keskin kalsın): hero yüksekliğine sığar (3:2), sağa yaslanır ve kendi
            sol kenarı maskeyle koyu zemine erir; hangi ekran genişliğinde olursa olsun dikiş görünmez. */
-        .hero-section::before {
-            content: "";
+        /* Hafta 14: birden fazla fotoğraf, yumuşak geçişle (crossfade). Ok/nokta yok; yazı sabit kalır. */
+        .hero-slides {
             position: absolute;
             top: 0;
             right: 0;
             height: 100%;
             aspect-ratio: 3 / 2;
-            background: url('/assets/img/hero-gate.jpg') center 42% / cover no-repeat;
             -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
                     mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
+        }
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background: var(--img, none) center 42% / cover no-repeat;
+            opacity: 0;
+            transition: opacity 1.6s ease;
+        }
+        .hero-slide.is-active { opacity: 1; }
+        .hero-caption { transition: opacity .6s ease; }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-slide, .hero-caption { transition: none; }
         }
         /* Metnin okunabilirliği: soldan koyu, alttan hafif karartma */
         .hero-section::after {
@@ -245,16 +256,20 @@
                 min-height: auto;
                 padding: 72px 0 88px;
             }
-            .hero-section::before {
+            .hero-slides {
                 width: 100%;
                 aspect-ratio: auto;
-                background-image: url('/assets/img/hero-gate-mobile.jpg');
-                background-position: 60% 40%;
                 -webkit-mask-image: none;
                         mask-image: none;
             }
+            /* Mobilde daha hafif sürüm ve her karenin kendi odak noktası */
+            .hero-slide {
+                background-image: var(--img-m, none);
+                background-position: var(--pos-m, 50% 50%);
+            }
             .hero-section::after {
-                background: linear-gradient(180deg, rgba(11, 22, 48, 0.78) 0%, rgba(11, 22, 48, 0.9) 100%);
+                /* Fotoğraf üstte biraz daha görünür, yazının olduğu alanda koyu (okunurluk) */
+                background: linear-gradient(180deg, rgba(11, 22, 48, 0.55) 0%, rgba(11, 22, 48, 0.8) 35%, rgba(11, 22, 48, 0.9) 100%);
             }
             .hero-caption { display: none; }
         }
@@ -282,6 +297,26 @@
 
     <!-- 2. HERO SECTION (KARŞILAMA ALANI) -->
     <section id="main" class="hero-section" aria-label="<?= __('İstanbul Üniversitesi Mezun Ağı') ?>">
+        <?php
+            // İlk kare hemen yüklenir; diğerleri sayfa açıldıktan sonra, sırası gelmeden hemen önce yüklenir.
+            // --pos-m: mobilde (tam genişlik, kırpılmış) karenin odak noktası
+            $heroSlides = [
+                ['img' => 'hero-gate',        'pos' => '60% 40%', 'caption' => __('Beyazıt Kapısı · İstanbul Üniversitesi')],
+                ['img' => 'hero-campus',      'pos' => '50% 55%', 'caption' => __('Rektörlük Binası · Beyazıt Kampüsü')],
+                ['img' => 'hero-courtyard',   'pos' => '55% 60%', 'caption' => __('Kampüsten Süleymaniye\'ye')],
+                ['img' => 'hero-suleymaniye', 'pos' => '45% 60%', 'caption' => __('Süleymaniye ve Haliç')],
+                ['img' => 'hero-tower-night', 'pos' => '62% 55%', 'caption' => __('Beyazıt Kulesi')],
+            ];
+        ?>
+        <div class="hero-slides" aria-hidden="true">
+            <?php foreach ($heroSlides as $i => $slide): ?>
+                <?php $desk = '/assets/img/' . $slide['img'] . '.jpg'; $mob = '/assets/img/' . $slide['img'] . '-mobile.jpg'; ?>
+                <div class="hero-slide<?= $i === 0 ? ' is-active' : '' ?>"
+                     data-caption="<?= htmlspecialchars($slide['caption']) ?>"
+                     data-img="<?= $desk ?>" data-img-m="<?= $mob ?>"
+                     style="--pos-m: <?= $slide['pos'] ?>;<?= $i === 0 ? " --img: url('{$desk}'); --img-m: url('{$mob}');" : '' ?>"></div>
+            <?php endforeach; ?>
+        </div>
         <div class="container">
             <div class="row">
                 <div class="col-lg-7 col-xl-6">
@@ -333,7 +368,7 @@
                 </div>
             </div>
         </div>
-        <div class="hero-caption" aria-hidden="true"><?= __('Beyazıt Kapısı · İstanbul Üniversitesi') ?></div>
+        <div class="hero-caption" aria-hidden="true"><?= htmlspecialchars($heroSlides[0]['caption']) ?></div>
     </section>
 
     <!-- 3. CANLI İSTATİSTİK SAYAÇLARI (STATS) -->
@@ -660,6 +695,53 @@
     <?php include __DIR__ . '/partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Hero fotoğrafları: 7 sn'de bir yumuşak geçiş. Bir sonraki kare, gösterilmeden önce arka planda yüklenir;
+        // yüklenmediyse beklenir (yarım görüntü olmaz). Hareket azaltma tercihinde yalnızca ilk kare gösterilir,
+        // sekme arka plandayken geçiş durur.
+        (function () {
+            var slides = Array.prototype.slice.call(document.querySelectorAll('.hero-slide'));
+            var caption = document.querySelector('.hero-caption');
+            if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+            var mobile = window.matchMedia('(max-width: 991.98px)');
+            var current = 0, timer = null, ready = {0: true}, loading = {};
+
+            function load(i, done) {
+                var el = slides[i];
+                if (ready[i]) { if (done) { done(); } return; }
+                if (loading[i]) { return; } // aynı kare ikinci kez istenmez; bir sonraki turda gösterilir
+                loading[i] = true;
+                var url = mobile.matches ? el.dataset.imgM : el.dataset.img;
+                var img = new Image();
+                img.onload = function () {
+                    el.style.setProperty('--img', "url('" + el.dataset.img + "')");
+                    el.style.setProperty('--img-m', "url('" + el.dataset.imgM + "')");
+                    ready[i] = true;
+                    if (done) { done(); }
+                };
+                img.src = url;
+            }
+            function show(i) {
+                slides[current].classList.remove('is-active');
+                slides[i].classList.add('is-active');
+                current = i;
+                if (caption) {
+                    caption.style.opacity = 0;
+                    setTimeout(function () { caption.textContent = slides[i].dataset.caption; caption.style.opacity = 1; }, 600);
+                }
+                load((i + 1) % slides.length); // bir sonrakini önceden yükle
+            }
+            function tick() {
+                var next = (current + 1) % slides.length;
+                load(next, function () { show(next); });
+            }
+            function start() { if (!timer) { timer = setInterval(tick, 7000); } }
+            function stop() { clearInterval(timer); timer = null; }
+
+            window.addEventListener('load', function () { load(1); start(); });
+            document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+        })();
+    </script>
     <?php include __DIR__ . '/partials/ui_motion.php'; ?>
 </body>
 </html>

@@ -119,4 +119,13 @@ ok "year and company stats open chart dialogs" "$(echo "$HOME" | grep -cE 'data-
 ok "year chart rows link to the filtered directory" "$(echo "$HOME" | grep -cE 'href="/users\?year=[0-9]+" class="bar-row' | awk '{print ($1>0)?"yes":"no"}')" yes
 ok "company chart lists as many companies as the stat says" "$(echo "$HOME" | sed -n '/id="companyChartModal"/,$p' | grep -c 'class="bar-row" href=')" "$(echo "$HOME" | grep -A1 'data-bs-target="#companyChartModal"' | grep -o 'stat-value">[0-9]*' | grep -o '[0-9]*$')"
 
+echo "== home hero slides"
+ok "hero has five photo slides" "$(echo "$HOME" | grep -cE 'class="hero-slide( |")')" 5
+ok "only the first slide image loads with the page" "$(echo "$HOME" | grep -c -- "--img: url(")" 1
+MISSING=0
+for IMG in $(echo "$HOME" | grep -oE 'data-img(-m)?="/assets/img/hero-[a-z-]+\.jpg"' | cut -d'"' -f2); do
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "$B$IMG")" = "200" ] || MISSING=$((MISSING+1))
+done
+ok "every hero photo (desktop and mobile) is served" "$MISSING" 0
+
 summary

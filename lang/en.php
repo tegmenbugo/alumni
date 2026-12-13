@@ -922,4 +922,8 @@ return [
     'Profil bilgileri güncellendi. Yeni e-posta adresinize doğrulama bağlantısı gönderildi.' => 'Profile updated. A verification link was sent to your new email address.',
     'İlan yayınlamak için önce e-posta adresinizi doğrulamanız gerekiyor. Doğrulama bağlantısını Hesap Ayarları sayfasından yeniden gönderebilirsiniz.' => 'You need to verify your email address before posting jobs. You can resend the verification link from the Account Settings page.',
     'Başvuru yapmak için önce e-posta adresinizi doğrulamanız gerekiyor. Doğrulama bağlantısını Hesap Ayarları sayfasından yeniden gönderebilirsiniz.' => 'You need to verify your email address before applying. You can resend the verification link from the Account Settings page.',
+    'Rektörlük Binası · Beyazıt Kampüsü' => 'Rectorate Building · Beyazıt Campus',
+    'Kampüsten Süleymaniye\'ye' => 'From the campus to Süleymaniye',
+    'Süleymaniye ve Haliç' => 'Süleymaniye and the Golden Horn',
+    'Beyazıt Kulesi' => 'Beyazıt Tower',
 ];
