@@ -196,26 +196,68 @@
         .hero-signature a:hover {
             color: #fde68a;
         }
-        .feature-card {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 30px;
-            border: 1px solid var(--card-border);
-            height: 100%;
-            transition: all 0.25s ease;
+        /* Hafta 14 · ilk izlenim: "Neler sunuyoruz" fotoğraf + numaralı satırlar (simgeli kartların yerine) */
+        .features-editorial { padding-top: 72px; padding-bottom: 64px; }
+        .features-photo { position: relative; margin: 0 14px 14px 0; }
+        .features-photo::before {
+            content: "";
+            position: absolute;
+            inset: 14px -14px -14px 14px;
+            border: 1px solid var(--brand-gold);
+            border-radius: 20px;
         }
-        .feature-card:hover { border-color: #c3cfe8; }
-        .feature-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-            margin-bottom: 18px;
-            background: #e8edf7;
-            color: var(--brand-navy);
+        .features-photo img {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: auto; /* width/height özellikleri en-boy oranını ezmesin */
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            object-position: 50% 60%;
+            border-radius: 20px;
+            box-shadow: 0 24px 48px rgba(11, 22, 48, 0.18);
+        }
+        .features-photo figcaption {
+            position: absolute;
+            left: 16px;
+            bottom: 14px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(11, 22, 48, 0.6);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+        }
+        .feature-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--card-border); }
+        .feature-row {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 8px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .feature-num {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: 500;
+            font-style: italic;
+            color: var(--brand-gold);
+            transition: transform .25s ease;
+        }
+        .feature-row:hover .feature-num { transform: translateX(4px); }
+        .feature-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin-bottom: 6px; color: var(--brand-ink); }
+        .feature-note { display: block; margin-top: 6px; font-weight: 600; color: #6b5317; }
+        .feature-link { font-size: 0.88rem; font-weight: 600; color: var(--brand-navy); text-decoration: none; }
+        .feature-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .feature-link-muted { color: #64748b; }
+        @media (max-width: 991.98px) {
+            .features-editorial { padding-top: 56px; }
+            .features-photo img { aspect-ratio: 16 / 10; }
+        }
+        @media (max-width: 575.98px) {
+            .feature-row { grid-template-columns: 48px 1fr; }
+            .feature-num { font-size: 1.6rem; }
         }
         .dev-console {
             background: #ffffff;
@@ -632,64 +674,55 @@
     </section>
     <?php endif; ?>
 
-    <!-- 4. TEMEL SİSTEM ÖZELLİKLERİ (FEATURES) -->
-    <section class="container py-5 mt-3">
-        <div class="text-center mb-5">
-            <div class="eyebrow section-eyebrow mb-2"><?= __('Neler Sunuyoruz') ?></div>
-            <h2 class="fw-bold"><?= __('Mezun ağının gücü tek bir yerde') ?></h2>
-            <p class="text-muted"><?= __('Öğrenciler, mezunlar ve akademisyenler için kariyer yolculuğunun her adımı') ?></p>
-        </div>
-
-        <div class="row g-4">
-            <!-- Kart 1: Mezun Veritabanı -->
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-people" aria-hidden="true"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2"><?= __('Mezun Portföyü & Ağ') ?></h5>
-                    <p class="text-muted small mb-4">
-                        <?= __('İstanbul Üniversitesi mezunlarının çalıştığı şirketler, departmanlar, unvanlar ve mezuniyet yıllarına göre tam listesi ve profil detayları.') ?>
-
-                    </p>
-                    <a href="/users" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Mezunlar Sayfası →') ?></a>
-                </div>
+    <!-- 4. NELER SUNUYORUZ (Hafta 14 · ilk izlenim): simgeli üç kart yerine fotoğraf + numaralı satırlar -->
+    <section class="container features-editorial" aria-labelledby="featuresTitle">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-lg-5">
+                <figure class="features-photo mb-0" data-reveal>
+                    <img src="/assets/img/hero-campus-mobile.jpg" width="1300" height="866" loading="lazy" decoding="async"
+                         alt="<?= htmlspecialchars(__('Beyazıt Kampüsü\'nde Rektörlük Binası\'na doğru yürüyen öğrenciler')) ?>">
+                    <figcaption><?= __('Rektörlük Binası · Beyazıt Kampüsü') ?></figcaption>
+                </figure>
             </div>
+            <div class="col-lg-7">
+                <div class="eyebrow section-eyebrow mb-2"><?= __('Neler Sunuyoruz') ?></div>
+                <h2 id="featuresTitle" class="fw-bold mb-2"><?= __('Mezun ağının gücü tek bir yerde') ?></h2>
+                <p class="text-muted mb-4"><?= __('Öğrenciler, mezunlar ve akademisyenler için kariyer yolculuğunun her adımı') ?></p>
 
-            <!-- Kart 2: Kariyer & İlanlar -->
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-briefcase" aria-hidden="true"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2"><?= __('İş & Staj İlanları') ?></h5>
-                    <p class="text-muted small mb-4">
-                        <?= __('Mezunların ve şirketlerin açtığı hibrit, uzaktan veya ofisten stajyer ve uzman pozisyonları. Maaş aralığı ve deneyim filtreleme.') ?>
-
-                    </p>
-                    <a href="/jobs" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('İlanları İncele →') ?></a>
-                </div>
-            </div>
-
-            <!-- Kart 3: Mezun profilleri ve mentorluk (teknik ayrıntılar Hakkında sayfasında) -->
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-person-badge" aria-hidden="true"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2"><?= __('Profiller & Mentorluk') ?></h5>
-                    <p class="text-muted small mb-4">
-                        <?= __('Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.') ?>
-                        <?php if (!empty($mentorCount)): ?>
-                            <span class="d-block mt-2 fw-semibold" style="color: #6b5317;"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= htmlspecialchars(__('{count} mezun ve akademisyen mentorluk veriyor.', ['count' => (int)$mentorCount])) ?></span>
-                        <?php endif; ?>
-                    </p>
-                    <!-- Hafta 14: önce mentor listesine, profil tamamlama ikincil bağlantı -->
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <a href="/users?mentor=1" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Mentorları Gör →') ?></a>
-                        <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="small fw-semibold text-decoration-none"><?= $homeUser ? __('Profilini Tamamla →') : __('Profilini Oluştur →') ?></a>
-                    </div>
-                </div>
+                <ol class="feature-list">
+                    <li class="feature-row" data-reveal>
+                        <span class="feature-num" aria-hidden="true">01</span>
+                        <div>
+                            <h3 class="feature-title"><?= __('Mezun Portföyü & Ağ') ?></h3>
+                            <p class="text-muted small mb-2"><?= __('İstanbul Üniversitesi mezunlarının çalıştığı şirketler, departmanlar, unvanlar ve mezuniyet yıllarına göre tam listesi ve profil detayları.') ?></p>
+                            <a href="/users" class="feature-link"><?= __('Mezunlar Sayfası →') ?></a>
+                        </div>
+                    </li>
+                    <li class="feature-row" data-reveal>
+                        <span class="feature-num" aria-hidden="true">02</span>
+                        <div>
+                            <h3 class="feature-title"><?= __('İş & Staj İlanları') ?></h3>
+                            <p class="text-muted small mb-2"><?= __('Mezunların ve şirketlerin açtığı hibrit, uzaktan veya ofisten stajyer ve uzman pozisyonları. Maaş aralığı ve deneyim filtreleme.') ?></p>
+                            <a href="/jobs" class="feature-link"><?= __('İlanları İncele →') ?></a>
+                        </div>
+                    </li>
+                    <li class="feature-row" data-reveal>
+                        <span class="feature-num" aria-hidden="true">03</span>
+                        <div>
+                            <h3 class="feature-title"><?= __('Profiller & Mentorluk') ?></h3>
+                            <p class="text-muted small mb-2">
+                                <?= __('Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.') ?>
+                                <?php if (!empty($mentorCount)): ?>
+                                    <span class="feature-note"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= htmlspecialchars(__('{count} mezun ve akademisyen mentorluk veriyor.', ['count' => (int)$mentorCount])) ?></span>
+                                <?php endif; ?>
+                            </p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <a href="/users?mentor=1" class="feature-link"><?= __('Mentorları Gör →') ?></a>
+                                <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="feature-link feature-link-muted"><?= $homeUser ? __('Profilini Tamamla →') : __('Profilini Oluştur →') ?></a>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
             </div>
         </div>
     </section>

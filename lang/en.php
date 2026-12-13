@@ -990,4 +990,5 @@ return [
     'CV\'nden mülakata, staj aramaktan yurt dışında kariyere kadar sorularını, o yoldan geçmiş mezunlara ve akademisyenlere sor.' => 'From your CV to interviews, from finding an internship to a career abroad, ask alumni and faculty who have walked that path.',
     'Tüm mentorlar ({count}) →' => 'All mentors ({count}) →',
     'Profili gör ve mesaj gönder →' => 'View profile and send a message →',
+    'Beyazıt Kampüsü\'nde Rektörlük Binası\'na doğru yürüyen öğrenciler' => 'Students walking towards the Rectorate Building on the Beyazıt Campus',
 ];
