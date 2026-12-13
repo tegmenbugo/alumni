@@ -89,7 +89,7 @@
         <div class="row g-4 align-items-stretch">
             <!-- Sol Panel: Marka & Rol Yetkilendirme Bilgilendirmesi (ddd.md Bölüm 8) -->
             <div class="col-lg-5 order-2 order-lg-1">
-                <div class="brand-panel d-flex flex-column justify-content-between">
+                <div class="brand-panel d-flex flex-column justify-content-between photo-band photo-band-even" style="--band-photo: url('/assets/img/hero-gate-mobile.jpg'); --band-pos: 60% 40%;">
                     <div>
                         <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3">
                             <i class="bi bi-bank" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Ağı') ?>

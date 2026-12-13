@@ -79,6 +79,26 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         html body .form-check-input:checked { background-color: #1e3a8a; border-color: #1e3a8a; }
         /* "Yeni" rozeti her yerde aynı: altın vurgu */
         .badge-new { background: var(--brand-gold-soft) !important; color: #6b5317 !important; }
+        /* Hafta 14: lacivert başlıklarda çok silik kampüs fotoğrafı. Kullanım: class="... photo-band"
+           style="--band-photo: url('/assets/img/hero-campus-mobile.jpg')". Fotoğraf yazının olduğu sol tarafta
+           neredeyse görünmez, sağa doğru belirginleşir. photo-band-even: ortalanmış başlıklar ve paneller için eşit. */
+        .photo-band { position: relative; overflow: hidden; isolation: isolate; }
+        .photo-band::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--band-photo, none) var(--band-pos, center 55%) / cover no-repeat;
+            opacity: 0.22;
+            filter: grayscale(0.35);
+            -webkit-mask-image: linear-gradient(90deg, transparent 10%, rgba(0, 0, 0, 0.7) 55%, #000 85%);
+                    mask-image: linear-gradient(90deg, transparent 10%, rgba(0, 0, 0, 0.7) 55%, #000 85%);
+            pointer-events: none;
+        }
+        .photo-band.photo-band-even::before { opacity: 0.15; -webkit-mask-image: none; mask-image: none; }
+        @media (max-width: 767.98px) {
+            .photo-band::before { opacity: 0.16; -webkit-mask-image: none; mask-image: none; }
+        }
         /* Hafta 14: mentor rozeti ve konu etiketleri (altın palet) */
         /* .badge.badge-mentor: bootstrap.css bu dosyadan sonra yüklenir, .badge rengini (beyaz) ezmemek için seçici güçlendirildi */
         .badge.badge-mentor { background: var(--brand-gold-soft); color: #6b5317; border: 1px solid rgba(201, 162, 75, 0.45); font-weight: 600; }

@@ -112,7 +112,7 @@
     ?>
 
     <!-- Header Bölümü -->
-    <div class="profile-header text-center">
+    <div class="profile-header text-center photo-band photo-band-even" style="--band-photo: url('/assets/img/hero-courtyard-mobile.jpg'); --band-pos: center 55%;">
         <div class="container">
             <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
                 <?= __('Mezun Kimlik No: #') ?><?= htmlspecialchars((string)$user['id']) ?>

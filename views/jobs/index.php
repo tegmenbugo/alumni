@@ -94,7 +94,7 @@
     ?>
 
     <!-- Sayfa Başlığı -->
-    <header class="page-header">
+    <header class="page-header photo-band" style="--band-photo: url('/assets/img/hero-suleymaniye-mobile.jpg'); --band-pos: center 45%;">
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
