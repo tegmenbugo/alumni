@@ -52,7 +52,7 @@
             inset: 0;
             background: var(--img, none) center 42% / cover no-repeat;
             opacity: 0;
-            transition: opacity 1.6s ease;
+            transition: opacity 1.2s ease;
         }
         .hero-slide.is-active { opacity: 1; }
         .hero-caption { transition: opacity .6s ease; }
@@ -268,8 +268,13 @@
                 background-position: var(--pos-m, 50% 50%);
             }
             .hero-section::after {
-                /* Fotoğraf üstte biraz daha görünür, yazının olduğu alanda koyu (okunurluk) */
-                background: linear-gradient(180deg, rgba(11, 22, 48, 0.55) 0%, rgba(11, 22, 48, 0.8) 35%, rgba(11, 22, 48, 0.9) 100%);
+                /* Mobil: fotoğraf daha belirgin; okunurluğu yazıların hafif gölgesi ve alttaki koyu geçiş sağlar */
+                background: linear-gradient(180deg, rgba(11, 22, 48, 0.35) 0%, rgba(11, 22, 48, 0.58) 40%, rgba(11, 22, 48, 0.78) 100%);
+            }
+            .hero-section .hero-title,
+            .hero-section .hero-lead,
+            .hero-section .hero-eyebrow {
+                text-shadow: 0 1px 2px rgba(11, 22, 48, 0.55), 0 2px 14px rgba(11, 22, 48, 0.45);
             }
             .hero-caption { display: none; }
         }
@@ -696,7 +701,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Hero fotoğrafları: 7 sn'de bir yumuşak geçiş. Bir sonraki kare, gösterilmeden önce arka planda yüklenir;
+        // Hero fotoğrafları: 5 sn'de bir yumuşak geçiş. Bir sonraki kare, gösterilmeden önce arka planda yüklenir;
         // yüklenmediyse beklenir (yarım görüntü olmaz). Hareket azaltma tercihinde yalnızca ilk kare gösterilir,
         // sekme arka plandayken geçiş durur.
         (function () {
@@ -735,7 +740,7 @@
                 var next = (current + 1) % slides.length;
                 load(next, function () { show(next); });
             }
-            function start() { if (!timer) { timer = setInterval(tick, 7000); } }
+            function start() { if (!timer) { timer = setInterval(tick, 5000); } }
             function stop() { clearInterval(timer); timer = null; }
 
             window.addEventListener('load', function () { load(1); start(); });
