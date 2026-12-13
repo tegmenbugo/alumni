@@ -92,6 +92,9 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
             line-height: 1.2;
             vertical-align: middle;
         }
+        /* Esnek satırlarda etiketler satır yüksekliğine uzar; içerik her zaman dikeyde ortada kalsın
+           (ana sayfa ilan kartında küçük yazılı "YENİ" üstte kalıyordu) */
+        .badge.tag, .badge.badge-new, .badge.badge-mentor { display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
         .badge.tag-navy    { background: #eef2fa; color: var(--brand-navy); border-color: rgba(30, 58, 138, 0.18); }
         .badge.tag-outline { background: #ffffff; color: #334155; border-color: #d5dbe5; }
         .badge.tag-gold    { background: #fbf6ea; color: #6b5317; border-color: rgba(201, 162, 75, 0.45); }
