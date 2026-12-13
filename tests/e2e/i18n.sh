@@ -33,6 +33,15 @@ ok "English 404 page" "$(curl -s -b $E $B/jobs/99999 | grep -q 'could not be fou
 
 ok "place names translated in English (Berlin, Germany)" "$(curl -s -b $E $B/jobs | grep -q 'Berlin, Germany' && echo yes)" yes
 ok "place names unchanged in Turkish (Berlin, Almanya)" "$(curl -s $B/jobs | grep -q 'Berlin, Almanya' && echo yes)" yes
+# Hafta 14: Türkçe karakterli il adları İngilizcede karaktersiz yazılır (Eskişehir -> Eskisehir)
+curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d '{"name":"Sehir Ceviri Deneme","email":"sehir.ceviri@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2021,"department":"Iktisat","role":"alumnus"}'
+CT=$WORK_DIR/city; rm -f $CT
+curl -s -o /dev/null -c $CT -X POST $B/api/auth/login -H "$J" -d '{"email":"sehir.ceviri@example.com","password":"Guvenli2026!x"}'
+CID=$(curl -s -b $CT $B/api/auth/me | python3 -c "import json,sys; d=json.load(sys.stdin); print((d.get('user') or d.get('data') or d)['id'])")
+curl -s -o /dev/null -b $CT -X PATCH $B/api/users/$CID -H "$J" -d '{"city":"Eskişehir"}'
+ok "Turkish city shown as-is in Turkish (Eskişehir)" "$(curl -s -b $CT "$B/users?q=Sehir+Ceviri" | grep -c 'geo-alt" aria-hidden="true"></i> Eskişehir')" 1
+curl -s -o /dev/null -b $CT -c $CT "$B/users?lang=en"
+ok "Turkish city without Turkish letters in English (Eskisehir)" "$(curl -s -b $CT "$B/users?q=Sehir+Ceviri" | grep -c 'geo-alt" aria-hidden="true"></i> Eskisehir')" 1
 
 ok "demo job English title (EN)" "$(curl -s -b $E $B/jobs | grep -q 'Business Intelligence (BI) Intern' && echo yes)" yes
 ok "demo job Turkish title (TR)" "$(curl -s $B/jobs | grep -q 'İş Zekası (BI) Stajyeri' && echo yes)" yes

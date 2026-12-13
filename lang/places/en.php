@@ -28,6 +28,14 @@ return [
     'Roma' => 'Rome', 'Milano' => 'Milan', 'Cenevre' => 'Geneva', 'Zürih' => 'Zurich', 'Lahey' => 'The Hague',
     'Pekin' => 'Beijing', 'Şanghay' => 'Shanghai', 'Seul' => 'Seoul', 'Kahire' => 'Cairo', 'Doha' => 'Doha',
     'Dubai' => 'Dubai', 'New York' => 'New York', 'Frankfurt' => 'Frankfurt', 'Hamburg' => 'Hamburg',
+    // Türkiye illeri: İngilizcede Türkçe karakterler olmadan yazılır (Hafta 14)
+    'Adıyaman' => 'Adiyaman', 'Ağrı' => 'Agri', 'Aydın' => 'Aydin', 'Balıkesir' => 'Balikesir', 'Bartın' => 'Bartin',
+    'Bingöl' => 'Bingol', 'Çanakkale' => 'Canakkale', 'Çankırı' => 'Cankiri', 'Çorum' => 'Corum',
+    'Diyarbakır' => 'Diyarbakir', 'Düzce' => 'Duzce', 'Elazığ' => 'Elazig', 'Eskişehir' => 'Eskisehir',
+    'Gümüşhane' => 'Gumushane', 'Hakkâri' => 'Hakkari', 'Iğdır' => 'Igdir', 'Kahramanmaraş' => 'Kahramanmaras',
+    'Karabük' => 'Karabuk', 'Kırıkkale' => 'Kirikkale', 'Kırklareli' => 'Kirklareli', 'Kırşehir' => 'Kirsehir',
+    'Kütahya' => 'Kutahya', 'Muğla' => 'Mugla', 'Muş' => 'Mus', 'Nevşehir' => 'Nevsehir', 'Niğde' => 'Nigde',
+    'Şanlıurfa' => 'Sanliurfa', 'Şırnak' => 'Sirnak', 'Tekirdağ' => 'Tekirdag', 'Uşak' => 'Usak',
     // Konum alanında sık yazılan çalışma biçimi ifadeleri
     'Hibrit' => 'Hybrid', 'Uzaktan' => 'Remote', 'Uzaktan / Remote' => 'Remote', 'Ofisten' => 'On-site',
     'Her Yerden' => 'Anywhere', 'Türkiye Geneli' => 'Nationwide (Türkiye)', 'Avrupa' => 'Europe',
