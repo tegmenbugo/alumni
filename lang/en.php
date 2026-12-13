@@ -991,4 +991,8 @@ return [
     'Tüm mentorlar ({count}) →' => 'All mentors ({count}) →',
     'Profili gör ve mesaj gönder →' => 'View profile and send a message →',
     'Beyazıt Kampüsü\'nde Rektörlük Binası\'na doğru yürüyen öğrenciler' => 'Students walking towards the Rectorate Building on the Beyazıt Campus',
+    'Süleymaniye Camii, Beyazıt Kampüsü ve Haliç\'in havadan görünümü' => 'Aerial view of the Süleymaniye Mosque, the Beyazıt Campus and the Golden Horn',
+    'Süleymaniye, Beyazıt Kampüsü ve Haliç: üniversitenin merkez kampüsü tarihi yarımadanın ortasında.' => 'Süleymaniye, the Beyazıt Campus and the Golden Horn: the university\'s main campus sits in the middle of the historic peninsula.',
+    'Mezun ve akademisyenler profillerinde mentorluk verdikleri konuları belirtebilir; öğrenciler rehberde mentorları konuya göre bulabilir.' => 'Alumni and faculty can list the topics they mentor on in their profiles; students can find mentors by topic in the directory.',
+    'Üyeler birbirine site içinden mesaj gönderebilir; okunmamış mesajlar menüde görünür.' => 'Members can message each other on the site; unread messages show in the menu.',
 ];
