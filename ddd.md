@@ -209,6 +209,8 @@ Kullanıcının detaylı biyografik, sosyal ağ ve iletişim bilgilerini 1:1 ili
 | `bio` | `TEXT` | NULL | Mezunun özgeçmiş / kariyer özeti |
 | `city` | `VARCHAR(100)` | NULL | İkamet ettiği şehir |
 | `country` | `VARCHAR(100)` | DEFAULT `'Türkiye'` | İkamet ettiği ülke |
+| `is_mentor` | `INTEGER` | NOT NULL, DEFAULT `0`, INDEX | (Hafta 14, migrasyon 021) `1` ise mentorluk veriyor ([Bölüm 9.15](#mentor-rules)) |
+| `mentor_topics` | `VARCHAR(255)` | NULL | (Hafta 14) Virgülle ayrılmış konu anahtarları, en fazla 5 (`cv,interview,...`) |
 
 ### 4.3. `education_history` Tablosu (Akademik Geçmiş)
 Bir mezunun birden fazla akademik derecesini (1:N) kronolojik takip eder.
@@ -945,6 +947,19 @@ Ana sayfa "sorularınızı doğrudan sorun" diyordu ama mezunlara ulaşmanın bi
 5. **Spam sınırı:** Kullanıcı başına 10 dakikada 20 mesaj (`RATE_LIMIT_MESSAGES_PER_10MIN`, `rate_limits` tablosunda `message` eylemi, anahtar `user:<id>`). Aşılırsa `429` ve `Retry-After`.
 6. **Güvenlik ve gizlilik:** Formlar CSRF korumalıdır, metin her zaman `htmlspecialchars` ile basılır. Hesap silinince gönderdiği ve aldığı mesajlar karşı tarafın gelen kutusundan da silinir (`ON DELETE CASCADE`). Gizlilik sayfası buna göre güncellendi.
 
+<a id="mentor-rules"></a>
+### 9.15. Mentorluk (Hafta 14)
+
+Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için mezun ve akademisyenler profillerinde mentorluk verdiklerini ve konularını belirtir.
+
+1. **Kim mentor olabilir:** Mezun, akademisyen ve admin. Öğrenci hesabının düzenleme ekranında bu bölüm yoktur; alanları elle gönderse bile mentor olarak kaydedilmez.
+2. **Konular:** Sabit listeden (`Profile::MENTOR_TOPICS`): CV ve başvuru, mülakat hazırlığı, kariyer planlama, staj bulma, yazılım ve teknoloji, veri ve analitik, finans ve bankacılık, danışmanlık, girişimcilik, akademik kariyer, yurt dışında kariyer. Mentor olan en az 1, en fazla 5 konu seçer (aksi `422`). Formda her konu ayrı bir kutucuktur (`mentor_topic_cv=1`), çünkü `Security::normalizeRequestInput()` dizi parametrelerini boşaltır.
+3. **Kısmi güncelleme:** Mentorluk alanları yalnızca form `mentor_form=1` gönderdiğinde değişir; mentorluk bölümü olmayan bir kayıt (eski form, API) mentor durumunu silmez.
+4. **Görünüm:** Profilde altın renkli "Mentor" rozeti ve "Mentorluk veriyor" kutusu (konular `/users?topic=...` bağlantısı, başkasının profilinde "Mentorluk iste" → mesaj). Rehberde isim yanında rozet. Ana sayfadaki "Profiller & Mentorluk" kartı mentor sayısını gösterir ve `/users?mentor=1`'e gider.
+5. **Filtreler:** `GET /users?mentor=1` ve `?topic=<anahtar>` (konu seçilince yalnızca o konudaki mentorlar). Aynı parametreler `GET /api/users`'ta da çalışır, yanıtta `is_mentor` (bool) ve `mentor_topics` alanları bulunur. Bilinmeyen konu yok sayılır.
+6. **Durum ve rol:** Pasif/yasaklı hesaplar ve sonradan öğrenciye çevrilen hesaplar mentor listesinde ve rozette görünmez.
+7. **Demo veri:** Migrasyon 021 yalnızca kurgusal demo hesapları (Elif Kaya, Can Öztürk, Zeynep Arslan, Dr. Ahmet Aydın) mentor olarak işaretler.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -983,6 +998,7 @@ Ana sayfa "sorularınızı doğrudan sorun" diyordu ama mezunlara ulaşmanın bi
 | `019_add_email_verification.sql` | (Hafta 14) `users.email_verified_at` sütunu ve `email_verifications` tablosu (e-posta doğrulama, [Bölüm 9.13](#email-verification-rules)). Mevcut hesaplar doğrulanmış işaretlenir. | `users`, `email_verifications` |
 | `018_create_rate_limits_table.sql` | (Hafta 14) IP bazlı istek sınırı tablosu (kayıt ve şifre sıfırlama, [Bölüm 9.11](#rate-limit-rules)). `RateLimit` modeli ilk kullanımda da otomatik oluşturur. | `rate_limits` |
 | `020_create_messages_table.sql` | (Hafta 14) Site içi mesajlaşma tablosu ([Bölüm 4.11](#411-messages-tablosu-site-içi-mesajlaşma---hafta-14), [Bölüm 9.14](#messaging-rules)). `Message` modeli ilk kullanımda da otomatik oluşturur. | `messages` |
+| `021_add_mentor_fields_to_profiles.sql` | (Hafta 14) `profiles.is_mentor` ve `profiles.mentor_topics` sütunları ([Bölüm 9.15](#mentor-rules)). Kurgusal demo hesaplar mentor olarak işaretlenir. Sütunlar yalnızca migrasyonla eklenir; yoksa özellik kapalı sayılır. | `profiles` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:
