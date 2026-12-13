@@ -38,14 +38,17 @@ if (!function_exists('ui_initials')) {
         return "background:{$bg};color:{$fg};border-color:{$border};";
     }
 
-    /** Rol rozeti (navbar'daki renklerle aynı). */
+    /**
+     * Rol etiketi. Hafta 14: Bootstrap'ın pastel renkleri yerine sitenin lacivert-altın etiket sistemi
+     * (.badge.tag-* stilleri head_meta.php içinde): mezun lacivert, öğrenci çerçeveli, akademisyen altın, admin koyu.
+     */
     function ui_role_badge_class(?string $role): string
     {
         return match ($role) {
-            'admin'   => 'bg-danger-subtle text-danger border border-danger-subtle',
-            'faculty' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
-            'student' => 'bg-info-subtle text-info-emphasis border border-info-subtle',
-            default   => 'bg-success-subtle text-success border border-success-subtle',
+            'admin'   => 'tag tag-ink',
+            'faculty' => 'tag tag-gold',
+            'student' => 'tag tag-outline',
+            default   => 'tag tag-navy',
         };
     }
 
@@ -59,26 +62,32 @@ if (!function_exists('ui_initials')) {
         };
     }
 
-    /** Hesap durumu rozeti: gerçek duruma göre renk ve etiket. */
+    /** Hesap durumu etiketi. Herkese açık sayfalar "Aktif"i göstermez, yalnızca istisnaları (ui_status_is_notable). */
     function ui_status_badge(?string $status): array
     {
         return match ($status) {
-            'pending'   => ['bg-warning-subtle text-warning-emphasis', __('Onay Bekliyor')],
-            'suspended' => ['bg-danger-subtle text-danger', __('Askıda')],
-            default     => ['bg-success-subtle text-success', __('● Aktif')],
+            'pending'   => ['tag tag-gold', __('Onay Bekliyor')],
+            'suspended' => ['tag tag-danger', __('Askıda')],
+            default     => ['tag tag-quiet', __('Aktif')],
         };
+    }
+
+    /** Durum gösterilmeye değer mi? (aktif hesaplarda etiket kalabalık yaratır) */
+    function ui_status_is_notable(?string $status): bool
+    {
+        return in_array($status, ['pending', 'suspended'], true);
     }
 
     /** Başvuru durumu rozeti: [css sınıfı, Türkçe etiket]. */
     function ui_application_status(?string $status): array
     {
         return match ($status) {
-            'reviewing' => ['bg-warning-subtle text-warning-emphasis', __('İnceleniyor')],
-            'interview' => ['bg-primary-subtle text-primary', __('Mülakat Aşamasında')],
-            'accepted'  => ['bg-success-subtle text-success', __('Kabul Edildi')],
-            'rejected'  => ['bg-danger-subtle text-danger', __('Olumsuz Sonuçlandı')],
-            'withdrawn' => ['bg-secondary-subtle text-secondary', __('Geri Çekildi')],
-            default     => ['bg-info-subtle text-info-emphasis', __('Başvuru Alındı')],
+            'reviewing' => ['tag tag-gold', __('İnceleniyor')],
+            'interview' => ['tag tag-navy', __('Mülakat Aşamasında')],
+            'accepted'  => ['tag tag-ok', __('Kabul Edildi')],
+            'rejected'  => ['tag tag-danger', __('Olumsuz Sonuçlandı')],
+            'withdrawn' => ['tag tag-quiet', __('Geri Çekildi')],
+            default     => ['tag tag-outline', __('Başvuru Alındı')],
         };
     }
 
@@ -86,23 +95,17 @@ if (!function_exists('ui_initials')) {
     function ui_job_status(?string $status): array
     {
         return match ($status) {
-            'closed'   => ['bg-secondary-subtle text-secondary', __('Kapandı')],
-            'draft'    => ['bg-warning-subtle text-warning-emphasis', __('Taslak')],
-            'archived' => ['bg-dark-subtle text-dark', __('Arşivlendi')],
-            default    => ['bg-success-subtle text-success', __('Yayında')],
+            'closed'   => ['tag tag-quiet', __('Kapandı')],
+            'draft'    => ['tag tag-gold', __('Taslak')],
+            'archived' => ['tag tag-quiet', __('Arşivlendi')],
+            default    => ['tag tag-navy', __('Yayında')],
         };
     }
 
-    /** Çalışma tipi rozeti. */
+    /** Çalışma tipi etiketi: tek, sakin bir stil (tür metinden okunur); staj öğrenciler için altınla öne çıkar. */
     function ui_employment_badge_class(?string $type): string
     {
-        return match ($type) {
-            'Staj'         => 'bg-info-subtle text-info-emphasis',
-            'Yarı Zamanlı' => 'bg-warning-subtle text-warning-emphasis',
-            'Sözleşmeli'   => 'bg-secondary-subtle text-secondary-emphasis',
-            'Freelance'    => 'bg-primary-subtle text-primary',
-            default        => 'bg-success-subtle text-success',
-        };
+        return $type === 'Staj' ? 'tag tag-gold' : 'tag tag-outline';
     }
 
     function ui_workplace_icon(?string $type): string

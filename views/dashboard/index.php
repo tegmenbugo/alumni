@@ -242,7 +242,7 @@
                                         <a href="/jobs/<?= (int)$oj['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                             <?= htmlspecialchars(__field($oj, 'title')) ?>
                                         </a>
-                                        <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($oj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
+                                        <span class="badge <?= ui_employment_badge_class($oj['employment_type'] ?? null) ?>"><?= htmlspecialchars(__($oj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                     </div>
                                     <div class="small text-muted mt-1">
                                         <?= ui_company_icon($oj['company_name']) ?> <?= htmlspecialchars($oj['company_name']) ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($oj['location'] ?? 'İstanbul')) ?>

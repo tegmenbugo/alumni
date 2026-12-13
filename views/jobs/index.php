@@ -143,7 +143,7 @@
                 <div class="small">
                     <i class="bi bi-book" aria-hidden="true"></i> <strong><?= htmlspecialchars($jobsAuthUser['name']) ?></strong> · <?= __('Öğrenci hesabıyla giriş yaptınız. Öğrenciler ilanlara başvurabilir; ancak') ?> <strong><?= __('yeni iş ilanı yayınlayamazlar') ?></strong>.
                 </div>
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning"><?= __('Salt Başvuru Yetkisi') ?></span>
+                <span class="badge tag tag-gold"><?= __('Salt Başvuru Yetkisi') ?></span>
             </div>
         <?php endif; ?>
 
@@ -283,7 +283,7 @@
                                             <?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?>
                                         </span>
                                         <?php if (ui_is_new($job['created_at'] ?? null)): ?>
-                                            <span class="badge badge-new"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Yeni') ?></span>
+                                            <span class="badge badge-new"><?= __('Yeni') ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>

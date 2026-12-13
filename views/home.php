@@ -608,7 +608,7 @@
                         </div>
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             <span class="badge <?= ui_employment_badge_class($lj['employment_type'] ?? null) ?>"><?= htmlspecialchars(__($lj['employment_type'] ?? 'Tam Zamanlı')) ?></span>
-                            <span class="badge bg-light text-secondary border"><?= ui_workplace_icon($lj['workplace_type'] ?? null) ?> <?= htmlspecialchars(__($lj['workplace_type'] ?? 'Hibrit')) ?></span>
+                            <span class="badge tag tag-outline"><?= ui_workplace_icon($lj['workplace_type'] ?? null) ?> <?= htmlspecialchars(__($lj['workplace_type'] ?? 'Hibrit')) ?></span>
                             <?php if (ui_is_new($lj['created_at'] ?? null)): ?>
                                 <span class="badge badge-new"><?= __('Yeni') ?></span>
                             <?php endif; ?>

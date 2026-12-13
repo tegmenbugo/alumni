@@ -276,7 +276,7 @@
                                         <?php endif; ?>
                                     </td>
                                     <td data-label="Mezuniyet Yılı">
-                                        <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1">
+                                        <span class="badge tag tag-outline">
                                             <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= htmlspecialchars((string)($user['graduationYear'] ?? '-')) ?>
                                         </span>
                                     </td>
@@ -285,9 +285,9 @@
                                         <span class="badge <?= ui_role_badge_class($user['role'] ?? 'alumnus') ?> me-1">
                                             <?= ui_role_label($user['role'] ?? 'alumnus') ?>
                                         </span>
-                                        <span class="badge <?= $statusClass ?>">
-                                            <?= $statusLabel ?>
-                                        </span>
+                                        <?php if (ui_status_is_notable($user['status'] ?? 'active')): ?>
+                                            <span class="badge <?= $statusClass ?>"><?= $statusLabel ?></span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="text-end pe-4 users-actions">
                                         <div class="btn-group btn-group-sm">

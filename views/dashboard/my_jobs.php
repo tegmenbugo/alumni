@@ -81,9 +81,9 @@
                                             <?= htmlspecialchars(__field($job, 'title')) ?>
                                         </a>
                                     </h5>
-                                    <span class="badge bg-primary-subtle text-primary"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
+                                    <span class="badge <?= ui_employment_badge_class($job['employment_type'] ?? null) ?>"><?= htmlspecialchars(__($job['employment_type'] ?? 'Tam Zamanlı')) ?></span>
                                     <?php if (\App\Models\JobPosting::isExpired($job)): ?>
-                                        <span class="badge bg-secondary-subtle text-secondary" title="<?= __('İlan listelerde görünmüyor ve başvuru almıyor. Düzenleyerek yeni bir tarih verebilirsiniz.') ?>"><i class="bi bi-hourglass-bottom" aria-hidden="true"></i> <?= __('Süresi doldu') ?></span>
+                                        <span class="badge tag tag-quiet" title="<?= __('İlan listelerde görünmüyor ve başvuru almıyor. Düzenleyerek yeni bir tarih verebilirsiniz.') ?>"><i class="bi bi-hourglass-bottom" aria-hidden="true"></i> <?= __('Süresi doldu') ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="small text-muted">

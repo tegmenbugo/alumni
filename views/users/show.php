@@ -139,12 +139,14 @@
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <h2 class="h3 fw-bold mb-0 text-dark"><?= htmlspecialchars($user['name']) ?></h2>
                                 <span class="badge <?= ui_role_badge_class($user['role'] ?? 'alumnus') ?>"><?= ui_role_label($user['role'] ?? 'alumnus') ?></span>
-                                <span class="badge <?= $statusClass ?>"><?= $statusLabel ?></span>
+                                <?php if (ui_status_is_notable($user['status'] ?? 'active')): ?>
+                                    <span class="badge <?= $statusClass ?>"><?= $statusLabel ?></span>
+                                <?php endif; ?>
                                 <?php if ($isMentor): ?>
                                     <span class="badge badge-mentor"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= __('Mentor') ?></span>
                                 <?php endif; ?>
                                 <?php if (!empty($user['graduationYear'])): ?>
-                                    <span class="badge bg-primary-subtle text-primary"><?= (int)$user['graduationYear'] ?></span>
+                                    <span class="badge tag tag-outline"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= (int)$user['graduationYear'] ?></span>
                                 <?php endif; ?>
                             </div>
                             <div class="text-muted mt-1 d-flex flex-wrap gap-3">
@@ -213,7 +215,7 @@
                         <h5 class="fw-bold mb-3 text-secondary"><?= __('Yetenekler') ?></h5>
                         <div class="d-flex flex-wrap gap-2 mb-4">
                             <?php foreach ($skills as $skillName): ?>
-                                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle px-3 py-2 fw-semibold"><?= htmlspecialchars($skillName) ?></span>
+                                <span class="badge tag tag-navy px-3 py-2"><?= htmlspecialchars($skillName) ?></span>
                             <?php endforeach; ?>
                         </div>
                     <?php elseif ($isOwn): ?>
@@ -230,7 +232,7 @@
                                     <?= htmlspecialchars($user['email'] ?? __('Kayıtlı e-posta yok')) ?>
                                 </strong>
                                 <?php if (!empty($emailVerified)): ?>
-                                    <span class="badge bg-success-subtle text-success ms-1" title="<?= __('E-posta adresi doğrulandı') ?>"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= __('Doğrulandı') ?></span>
+                                    <span class="badge tag tag-ok ms-1" title="<?= __('E-posta adresi doğrulandı') ?>"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= __('Doğrulandı') ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -262,7 +264,7 @@
 
                     <!-- Hafta 14 geri bildirim: mezunun yayındaki ilanları (öğrenci profilden ilana geçebilir) -->
                     <?php if (!empty($postedJobs)): ?>
-                        <h5 class="fw-bold mb-3 text-secondary"><?= __('Yayındaki İlanları') ?> <span class="badge bg-light text-secondary border align-middle"><?= count($postedJobs) ?></span></h5>
+                        <h5 class="fw-bold mb-3 text-secondary"><?= __('Yayındaki İlanları') ?> <span class="badge tag tag-quiet align-middle"><?= count($postedJobs) ?></span></h5>
                         <div class="list-group mb-4">
                             <?php foreach (array_slice($postedJobs, 0, 6) as $pj): ?>
                                 <a href="/jobs/<?= (int)$pj['id'] ?>" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">

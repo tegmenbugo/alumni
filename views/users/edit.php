@@ -56,7 +56,7 @@
                     <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
                         <div>
                             <?php $isOwnProfile = (\App\Middlewares\AuthMiddleware::id() === (int)$user['id']); ?>
-                            <span class="badge bg-warning-subtle text-warning-emphasis border px-3 py-1 rounded-pill mb-1">
+                            <span class="badge tag tag-gold mb-1">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Profil Düzenleme') ?>
 
                             </span>

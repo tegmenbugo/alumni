@@ -49,13 +49,8 @@ $navIsActive = static function (array $item) use ($currentPath): bool {
 $adminActive = (bool)array_filter($navGroups['admin'], $navIsActive);
 $userActive  = (bool)array_filter($navGroups['user'], $navIsActive);
 
-$navRoleBadge = match ($navUser['role'] ?? 'guest') {
-    'admin'   => 'bg-danger-subtle text-danger',
-    'faculty' => 'bg-warning-subtle text-warning-emphasis',
-    'alumnus' => 'bg-success-subtle text-success',
-    'student' => 'bg-info-subtle text-info-emphasis',
-    default   => 'bg-secondary-subtle text-secondary',
-};
+// Hafta 14: rol etiketi sitenin etiket sistemiyle aynı (ui_role_badge_class)
+$navRoleBadge = $navUser ? ui_role_badge_class($navUser['role'] ?? null) : 'tag tag-quiet';
 $navRoleLabel = match ($navUser['role'] ?? 'guest') {
     'admin'   => __('Admin'),
     'faculty' => __('Akademisyen'),

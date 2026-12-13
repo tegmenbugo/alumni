@@ -78,7 +78,40 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         html body .form-control:focus, html body .form-select:focus { border-color: #8da2d4; box-shadow: 0 0 0 .2rem rgba(30, 58, 138, .15); }
         html body .form-check-input:checked { background-color: #1e3a8a; border-color: #1e3a8a; }
         /* "Yeni" rozeti her yerde aynı: altın vurgu */
-        .badge-new { background: var(--brand-gold-soft) !important; color: #6b5317 !important; }
+        /* Hafta 14: etiket sistemi (Bootstrap'ın pastel rozetleri yerine). .badge.tag + bir ton:
+           navy (mezun, yayında, mülakat), outline (öğrenci, çalışma tipi, yıl), gold (akademisyen, staj, taslak,
+           inceleniyor), ink (admin), quiet (kapandı, geri çekildi), ok (kabul, doğrulandı), danger (askıda, olumsuz).
+           bootstrap.css bu dosyadan sonra yüklendiği için seçiciler .badge ile güçlendirildi. */
+        .badge.tag {
+            font-weight: 600;
+            font-size: 0.72rem;
+            letter-spacing: 0.01em;
+            padding: 0.34em 0.62em;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            line-height: 1.2;
+            vertical-align: middle;
+        }
+        .badge.tag-navy    { background: #eef2fa; color: var(--brand-navy); border-color: rgba(30, 58, 138, 0.18); }
+        .badge.tag-outline { background: #ffffff; color: #334155; border-color: #d5dbe5; }
+        .badge.tag-gold    { background: #fbf6ea; color: #6b5317; border-color: rgba(201, 162, 75, 0.45); }
+        .badge.tag-ink     { background: var(--brand-ink); color: #ffffff; border-color: var(--brand-ink); }
+        .badge.tag-quiet   { background: transparent; color: #64748b; border-color: #e2e8f0; }
+        .badge.tag-ok      { background: #f1f7f3; color: #1f6b43; border-color: rgba(31, 107, 67, 0.22); }
+        .badge.tag-danger  { background: #fbf2f2; color: #9b2c2c; border-color: rgba(155, 44, 44, 0.22); }
+        /* "Yeni": parıltı simgesi yok; küçük, büyük harfli altın çerçeve */
+        .badge.badge-new {
+            background: transparent;
+            color: #8a6a1f;
+            border: 1px solid rgba(201, 162, 75, 0.6);
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.34em 0.55em;
+            vertical-align: middle;
+        }
         /* Hafta 14: lacivert başlıklarda çok silik kampüs fotoğrafı. Kullanım: class="... photo-band"
            style="--band-photo: url('/assets/img/hero-campus-mobile.jpg')". Fotoğraf yazının olduğu sol tarafta
            neredeyse görünmez, sağa doğru belirginleşir. photo-band-even: ortalanmış başlıklar ve paneller için eşit. */
@@ -101,7 +134,7 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         }
         /* Hafta 14: mentor rozeti ve konu etiketleri (altın palet) */
         /* .badge.badge-mentor: bootstrap.css bu dosyadan sonra yüklenir, .badge rengini (beyaz) ezmemek için seçici güçlendirildi */
-        .badge.badge-mentor { background: var(--brand-gold-soft); color: #6b5317; border: 1px solid rgba(201, 162, 75, 0.45); font-weight: 600; }
+        .badge.badge-mentor { background: #fbf6ea; color: #6b5317; border: 1px solid rgba(201, 162, 75, 0.45); font-weight: 600; border-radius: 6px; font-size: 0.72rem; padding: 0.34em 0.62em; }
         .mentor-chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
                        background: #fffaf0; color: #6b5317; border: 1px solid rgba(201, 162, 75, 0.45); text-decoration: none; }
         a.mentor-chip:hover { background: var(--brand-gold-soft); color: #4d3b0f; }

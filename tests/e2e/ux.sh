@@ -68,6 +68,12 @@ ok "loading state uses spinner" "$(curl -s $B/ | grep -c 'spinner-border spinner
 echo "== Company logos (data-bound, initials fallback)"
 ok "logo file served" "$(code $B/assets/img/logos/trendyol.png)" 200
 ok "Fiskobirlik logo file served" "$(code $B/assets/img/logos/fiskobirlik.png)" 200
+# Hafta 14: etiketler sitenin lacivert-altın etiket sistemini kullanır (Bootstrap pastel rozetleri yok)
+PASTEL='badge [^"]*bg-(success|info|warning|danger|primary)-subtle'
+ok "jobs page has no pastel Bootstrap badges" "$(curl -s $B/jobs | grep -cE "$PASTEL")" 0
+ok "directory has no pastel Bootstrap badges" "$(curl -s $B/users | grep -cE "$PASTEL")" 0
+ok "directory does not repeat 'Active' on every row" "$(curl -s $B/users | grep -c '>Aktif<')" 0
+ok "role tags use the site tag style" "$(curl -s $B/users | grep -cE 'class="badge tag tag-(navy|outline|gold|ink) me-1"' | awk '{print ($1>0)?"yes":"no"}')" yes
 ok "directory shows a real company logo" "$(curl -s -b $D/u1 $B/users | grep -q 'class="company-inline-logo"' && echo yes)" yes
 ok "fictional demo company keeps initials" "$(curl -s $B/jobs | grep -q 'class="company-logo" style=' && echo yes)" yes
 JOBS_HTML=$(curl -s $B/jobs)
