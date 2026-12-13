@@ -569,9 +569,15 @@
                     <h5 class="fw-bold mb-2"><?= __('Profiller & Mentorluk') ?></h5>
                     <p class="text-muted small mb-4">
                         <?= __('Biyografi, LinkedIn ve GitHub bağlantılarıyla mezunlarla tanışın; deneyimlerinden yararlanın, sorularınızı doğrudan sorun.') ?>
-
+                        <?php if (!empty($mentorCount)): ?>
+                            <span class="d-block mt-2 fw-semibold" style="color: #6b5317;"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= htmlspecialchars(__('{count} mezun ve akademisyen mentorluk veriyor.', ['count' => (int)$mentorCount])) ?></span>
+                        <?php endif; ?>
                     </p>
-                    <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="btn btn-sm btn-outline-primary fw-semibold"><?= $homeUser ? __('Profilini Tamamla →') : __('Profilini Oluştur →') ?></a>
+                    <!-- Hafta 14: önce mentor listesine, profil tamamlama ikincil bağlantı -->
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <a href="/users?mentor=1" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Mentorları Gör →') ?></a>
+                        <a href="<?= $homeUser ? '/users/' . (int)$homeUser['id'] . '/edit' : '/register' ?>" class="small fw-semibold text-decoration-none"><?= $homeUser ? __('Profilini Tamamla →') : __('Profilini Oluştur →') ?></a>
+                    </div>
                 </div>
             </div>
         </div>

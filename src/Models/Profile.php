@@ -16,6 +16,13 @@ use PDO;
  *     ("linkedin.com/in/ad" gibi şemasız girişler https:// ile tamamlanır)
  *   - Boş bırakılan alan NULL olarak saklanır; kullanıcı başına tek profil satırı (UNIQUE user_id)
  *
+ * Mentorluk (Hafta 14, ddd.md Kural 9.15): is_mentor + mentor_topics (migrasyon 021)
+ *   - Formda her konu ayrı kutucuktur (mentor_topic_<anahtar>=1)
+ *   - Yalnızca mezun, akademisyen ve admin mentor olabilir (öğrenci olamaz)
+ *   - Mentor olan en az 1, en fazla 5 konu seçer. Konular sabit listeden gelir (MENTOR_TOPICS),
+ *     veritabanında virgülle ayrılmış anahtarlar olarak saklanır
+ *   - Sütunlar yoksa (migrasyon uygulanmamış yerel veritabanı) özellik kapalı sayılır
+ *
  * Doç. Dr. Emre Akadal · YBSB3001 Web Programming
  */
 class Profile
@@ -25,6 +32,25 @@ class Profile
 
     public const BIO_MAX = 500;
     public const CITY_MAX = 100;
+
+    /** Mentorluk konuları: anahtar => Türkçe etiket (gösterimde __() ile çevrilir) */
+    public const MENTOR_TOPICS = [
+        'cv'               => 'CV ve başvuru',
+        'interview'        => 'Mülakat hazırlığı',
+        'career'           => 'Kariyer planlama',
+        'internship'       => 'Staj bulma',
+        'software'         => 'Yazılım ve teknoloji',
+        'data'             => 'Veri ve analitik',
+        'finance'          => 'Finans ve bankacılık',
+        'consulting'       => 'Danışmanlık',
+        'entrepreneurship' => 'Girişimcilik',
+        'academia'         => 'Akademik kariyer',
+        'abroad'           => 'Yurt dışında kariyer',
+    ];
+    public const MENTOR_TOPICS_MAX = 5;
+    public const MENTOR_ROLES = ['alumnus', 'faculty', 'admin'];
+
+    private static ?bool $mentorEnabled = null;
 
     private static function getDb(): PDO
     {
@@ -36,11 +62,13 @@ class Profile
      */
     public static function forUser(int $userId): array
     {
-        $empty = ['user_id' => $userId, 'bio' => null, 'city' => null, 'linkedin_url' => null, 'github_url' => null];
+        $empty = ['user_id' => $userId, 'bio' => null, 'city' => null, 'linkedin_url' => null, 'github_url' => null,
+                  'is_mentor' => 0, 'mentor_topics' => null];
 
         try {
+            $mentorCols = self::mentorEnabled() ? ', is_mentor, mentor_topics' : '';
             $stmt = self::getDb()->prepare("
-                SELECT user_id, bio, city, linkedin_url, github_url
+                SELECT user_id, bio, city, linkedin_url, github_url{$mentorCols}
                 FROM profiles WHERE user_id = :user_id LIMIT 1
             ");
             $stmt->execute([':user_id' => $userId]);
@@ -106,7 +134,11 @@ class Profile
      */
     public static function save(int $userId, array $clean): array
     {
-        $clean = array_intersect_key($clean, array_flip(self::FIELDS));
+        $allowed = self::FIELDS;
+        if (self::mentorEnabled()) {
+            $allowed = array_merge($allowed, ['is_mentor', 'mentor_topics']);
+        }
+        $clean = array_intersect_key($clean, array_flip($allowed));
         if ($clean === []) {
             return self::forUser($userId);
         }
@@ -130,5 +162,95 @@ class Profile
         }
 
         return self::forUser($userId);
+    }
+
+    // -------------------------------------------------------------------------
+    // MENTORLUK (Hafta 14)
+    // -------------------------------------------------------------------------
+
+    /** profiles tablosunda mentorluk sütunları var mı? (migrasyon 021) */
+    public static function mentorEnabled(): bool
+    {
+        if (self::$mentorEnabled !== null) {
+            return self::$mentorEnabled;
+        }
+        try {
+            $db = self::getDb();
+            if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+                $cols = array_column($db->query("PRAGMA table_info(profiles)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+            } else {
+                $cols = $db->query("SHOW COLUMNS FROM profiles")->fetchAll(PDO::FETCH_COLUMN);
+            }
+            return self::$mentorEnabled = in_array('is_mentor', $cols, true) && in_array('mentor_topics', $cols, true);
+        } catch (\PDOException $e) {
+            return self::$mentorEnabled = false;
+        }
+    }
+
+    /** Rol mentor olabilir mi? */
+    public static function canMentor(?string $role): bool
+    {
+        return in_array($role, self::MENTOR_ROLES, true);
+    }
+
+    /** Saklanan "cv,interview" metnini geçerli anahtar listesine çevirir */
+    public static function mentorTopicKeys(?string $stored): array
+    {
+        $keys = array_map('trim', explode(',', (string)$stored));
+        return array_values(array_intersect(array_keys(self::MENTOR_TOPICS), $keys));
+    }
+
+    /** Konu anahtarlarının (çevrilmiş) etiketleri */
+    public static function mentorTopicLabels(?string $stored): array
+    {
+        return array_map(static fn (string $k): string => __(self::MENTOR_TOPICS[$k]), self::mentorTopicKeys($stored));
+    }
+
+    /**
+     * Mentorluk alanlarını doğrular. Formda mentorluk bölümü yoksa (mentor_form gönderilmediyse) hiçbir şey değişmez.
+     * @return array{0: array, 1: array} [temiz veri (is_mentor, mentor_topics), hatalar]
+     */
+    public static function validateMentor(array $post, ?string $role): array
+    {
+        if (!self::mentorEnabled() || empty($post['mentor_form'])) {
+            return [[], []];
+        }
+        if (!self::canMentor($role)) {
+            return [['is_mentor' => 0, 'mentor_topics' => null], []];
+        }
+
+        $isMentor = !empty($post['is_mentor']) ? 1 : 0;
+        $topics = self::postedTopicKeys($post);
+
+        $errors = [];
+        if ($isMentor && $topics === []) {
+            $errors['mentor_topics'] = __('Mentorluk yapabileceğiniz en az bir konu seçin.');
+        } elseif (count($topics) > self::MENTOR_TOPICS_MAX) {
+            $errors['mentor_topics'] = __('En fazla {max} mentorluk konusu seçebilirsiniz.', ['max' => self::MENTOR_TOPICS_MAX]);
+        }
+
+        return [['is_mentor' => $isMentor, 'mentor_topics' => $isMentor && $topics ? implode(',', $topics) : null], $errors];
+    }
+
+    /**
+     * Formda işaretlenen konular. Her konu ayrı bir kutucuktur (mentor_topic_cv=1): Security::normalizeRequestInput()
+     * dizi parametrelerini (mentor_topics[]) boşalttığı için dizi kullanılmaz.
+     */
+    public static function postedTopicKeys(array $post): array
+    {
+        return array_values(array_filter(array_keys(self::MENTOR_TOPICS), static fn (string $k): bool => !empty($post['mentor_topic_' . $k])));
+    }
+
+    /** Aktif mentor sayısı (ana sayfa) */
+    public static function mentorCount(): int
+    {
+        if (!self::mentorEnabled()) {
+            return 0;
+        }
+        $roles = "'" . implode("','", self::MENTOR_ROLES) . "'";
+        return (int)self::getDb()->query("
+            SELECT COUNT(*) FROM profiles p JOIN users u ON u.id = p.user_id
+            WHERE p.is_mentor = 1 AND u.status = 'active' AND u.role IN ({$roles})
+        ")->fetchColumn();
     }
 }

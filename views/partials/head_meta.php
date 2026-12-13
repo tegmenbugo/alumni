@@ -79,6 +79,12 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         html body .form-check-input:checked { background-color: #1e3a8a; border-color: #1e3a8a; }
         /* "Yeni" rozeti her yerde aynı: altın vurgu */
         .badge-new { background: var(--brand-gold-soft) !important; color: #6b5317 !important; }
+        /* Hafta 14: mentor rozeti ve konu etiketleri (altın palet) */
+        /* .badge.badge-mentor: bootstrap.css bu dosyadan sonra yüklenir, .badge rengini (beyaz) ezmemek için seçici güçlendirildi */
+        .badge.badge-mentor { background: var(--brand-gold-soft); color: #6b5317; border: 1px solid rgba(201, 162, 75, 0.45); font-weight: 600; }
+        .mentor-chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+                       background: #fffaf0; color: #6b5317; border: 1px solid rgba(201, 162, 75, 0.45); text-decoration: none; }
+        a.mentor-chip:hover { background: var(--brand-gold-soft); color: #4d3b0f; }
         /* Mobilde tablo -> kart listesi (.table-stack): satır kart olur, hücre etiketi data-label'dan gelir */
         @media (max-width: 767.98px) {
             .table-stack thead { display: none; }

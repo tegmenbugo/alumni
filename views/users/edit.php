@@ -153,6 +153,51 @@
                             <?= $fieldError('bio') ?>
                         </div>
 
+                        <?php if (\App\Models\Profile::mentorEnabled() && \App\Models\Profile::canMentor($user['role'] ?? null)): ?>
+                            <?php
+                                $isMentor = !empty($profile['is_mentor']);
+                                $myTopics = \App\Models\Profile::mentorTopicKeys($profile['mentor_topics'] ?? null);
+                            ?>
+                            <!-- Hafta 14: mentorluk (ddd.md Kural 9.15) -->
+                            <div class="col-12 pt-2"><p class="form-section-title"><?= __('Mentorluk') ?></p></div>
+                            <div class="col-12">
+                                <input type="hidden" name="mentor_form" value="1">
+                                <div class="form-check form-switch mb-1">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="is_mentor" value="1" id="is_mentor"<?= $isMentor ? ' checked' : '' ?>>
+                                    <label class="form-check-label fw-semibold" for="is_mentor"><?= __('Öğrencilere mentorluk yapabilirim') ?></label>
+                                </div>
+                                <div class="form-text mb-3"><?= __('Profilinizde "Mentor" rozeti görünür, rehberdeki mentor filtresinde listelenirsiniz ve öğrenciler size site içinden mesaj atabilir.') ?></div>
+                                <fieldset id="mentorTopics" class="mentor-topics<?= $isMentor ? '' : ' d-none' ?>">
+                                    <legend class="form-label fw-semibold small mb-2"><?= __('Hangi konularda yardımcı olabilirsiniz? (en fazla {max})', ['max' => \App\Models\Profile::MENTOR_TOPICS_MAX]) ?></legend>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <?php foreach (\App\Models\Profile::MENTOR_TOPICS as $key => $label): ?>
+                                            <input type="checkbox" class="btn-check" name="mentor_topic_<?= $key ?>" value="1" id="topic_<?= $key ?>" autocomplete="off"<?= in_array($key, $myTopics, true) ? ' checked' : '' ?>>
+                                            <label class="btn btn-sm btn-outline-primary rounded-pill" for="topic_<?= $key ?>"><?= __($label) ?></label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <?php if (isset($errors['mentor_topics'])): ?>
+                                        <div class="invalid-feedback d-block"><?= htmlspecialchars($errors['mentor_topics']) ?></div>
+                                    <?php endif; ?>
+                                </fieldset>
+                            </div>
+                            <script>
+                                // Mentorluk kapalıyken konular gizlenir. En fazla 5 konu: sınıra gelince diğerleri pasifleşir.
+                                (function () {
+                                    var sw = document.getElementById('is_mentor');
+                                    var box = document.getElementById('mentorTopics');
+                                    var max = <?= (int)\App\Models\Profile::MENTOR_TOPICS_MAX ?>;
+                                    var checks = box.querySelectorAll('input[type=checkbox]');
+                                    function limit() {
+                                        var n = box.querySelectorAll('input:checked').length;
+                                        checks.forEach(function (c) { c.disabled = !c.checked && n >= max; });
+                                    }
+                                    sw.addEventListener('change', function () { box.classList.toggle('d-none', !sw.checked); });
+                                    checks.forEach(function (c) { c.addEventListener('change', limit); });
+                                    limit();
+                                })();
+                            </script>
+                        <?php endif; ?>
+
                         <div class="col-12 d-flex justify-content-between pt-3 border-top mt-4">
                             <a href="/users/<?= (int)$user['id'] ?>" class="btn btn-outline-secondary px-3"><?= __('İptal') ?></a>
                             <button type="submit" class="btn btn-primary fw-semibold px-4" data-loading-text="<?= __('Kaydediliyor...') ?>">

@@ -34,6 +34,8 @@ class ApiUserController
             'year'       => $_GET['year'] ?? '',
             'department' => $_GET['department'] ?? '',
             'sort'       => $_GET['sort'] ?? 'newest',
+            'mentor'     => $_GET['mentor'] ?? '',
+            'topic'      => $_GET['topic'] ?? '',
         ], $isMember);
 
         // ddd.md 8.3 (Hafta 13 güvenlik): Ziyaretçi yalnızca temel listeyi görür; e-posta ve profil bağlantıları gizlenir

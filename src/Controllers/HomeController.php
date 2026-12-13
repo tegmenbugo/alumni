@@ -24,6 +24,7 @@ class HomeController
         $latestJobs = [];
         $yearCounts = [];
         $companyBreakdown = [];
+        $mentorCount = 0;
         try {
             // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
             $latestJobs = array_slice(JobPosting::active(), 0, 3);
@@ -34,6 +35,8 @@ class HomeController
             // Hafta 14: tıklanabilir istatistik şeridinin grafik verileri
             $yearCounts       = User::graduationYearCounts();
             $companyBreakdown = User::companyBreakdown();
+            // Hafta 14: mentorluk kartındaki sayı
+            $mentorCount = \App\Models\Profile::mentorCount();
         } catch (\Throwable $e) {
             // Veritabanına ulaşılamazsa ana sayfa yine açılır, sayılar "-" görünür
         }
@@ -46,6 +49,7 @@ class HomeController
             'stats'          => $stats,
             'yearCounts'     => $yearCounts,
             'companyBreakdown' => $companyBreakdown,
+            'mentorCount'    => $mentorCount,
             'latestJobs'     => $latestJobs,
             'showDevConsole' => $showDevConsole,
         ]);

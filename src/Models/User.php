@@ -29,6 +29,9 @@ class User
         }
         $row['role'] = $row['role'] ?? 'alumnus';
         $row['status'] = $row['status'] ?? 'active';
+        if (array_key_exists('is_mentor', $row)) {
+            $row['is_mentor'] = (int)$row['is_mentor'] === 1 && Profile::canMentor($row['role']);
+        }
         unset($row['password_hash']);
         return $row;
     }
@@ -86,6 +89,17 @@ class User
             $params[':department'] = $department;
         }
 
+        // Hafta 14: mentorluk filtresi (yalnızca aktif mezun/akademisyen/admin mentorlar) ve konu filtresi
+        $mentorOn = Profile::mentorEnabled();
+        $topic = (string)($filters['topic'] ?? '');
+        if ($mentorOn && (($filters['mentor'] ?? '') === '1' || isset(Profile::MENTOR_TOPICS[$topic]))) {
+            $where[] = "p.is_mentor = 1 AND u.status = 'active' AND u.role IN ('" . implode("','", Profile::MENTOR_ROLES) . "')";
+            if (isset(Profile::MENTOR_TOPICS[$topic])) {
+                $where[] = "(',' || COALESCE(p.mentor_topics, '') || ',') LIKE :topic";
+                $params[':topic'] = '%,' . $topic . ',%';
+            }
+        }
+
         $order = match ($filters['sort'] ?? 'newest') {
             'name_asc'  => 'u.name COLLATE NOCASE ASC',
             'year_desc' => 'u.graduationYear IS NULL, u.graduationYear DESC, u.name COLLATE NOCASE ASC',
@@ -95,14 +109,16 @@ class User
             $order = str_replace([' COLLATE NOCASE', 'AS TEXT'], ['', 'AS CHAR'], $order);
         }
 
+        $mentorCols = $mentorOn ? ', COALESCE(p.is_mentor, 0) AS is_mentor, p.mentor_topics' : '';
         $sql = "SELECT u.id, u.name, u.email, u.graduationYear, u.department, u.company, u.role, u.status, u.created_at,
-                       p.city, p.linkedin_url, p.github_url
+                       p.city, p.linkedin_url, p.github_url{$mentorCols}
                 FROM users u
                 LEFT JOIN profiles p ON p.user_id = u.id"
              . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
              . " ORDER BY {$order}";
         if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
-            $sql = str_replace('AS TEXT', 'AS CHAR', $sql);
+            $sql = str_replace(['AS TEXT', "(',' || COALESCE(p.mentor_topics, '') || ',')"],
+                               ['AS CHAR', "CONCAT(',', COALESCE(p.mentor_topics, ''), ',')"], $sql);
         }
 
         $stmt = $db->prepare($sql);

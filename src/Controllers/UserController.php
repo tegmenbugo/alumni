@@ -39,6 +39,8 @@ class UserController
             'year'       => (string)($_GET['year'] ?? ''),
             'department' => trim((string)($_GET['department'] ?? '')),
             'sort'       => (string)($_GET['sort'] ?? 'newest'),
+            'mentor'     => (string)($_GET['mentor'] ?? ''),   // Hafta 14: ?mentor=1 → yalnızca mentorlar
+            'topic'      => (string)($_GET['topic'] ?? ''),    // Hafta 14: ?topic=cv → bu konuda mentorluk verenler
         ];
 
         $users = User::directory($filters, AuthMiddleware::isAuthenticated());
@@ -52,6 +54,7 @@ class UserController
             'search'        => $filters['q'],
             'filters'       => $filters,
             'filterOptions' => User::directoryFilterOptions(),
+            'mentorEnabled' => \App\Models\Profile::mentorEnabled(),
         ]);
     }
 
@@ -186,6 +189,10 @@ class UserController
         $errors = User::validateAccountUpdate($account, $userId);
         [$profileData, $profileErrors] = Profile::validate(array_intersect_key($_POST, array_flip(Profile::FIELDS)));
         $errors += $profileErrors;
+        // Hafta 14: mentorluk seçeneği ve konuları (öğrenci mentor olamaz)
+        [$mentorData, $mentorErrors] = Profile::validateMentor($_POST, $user['role'] ?? null);
+        $errors += $mentorErrors;
+        $profileData += $mentorData;
         $skillsRaw = is_string($_POST['skills'] ?? null) ? $_POST['skills'] : '';
         [$skills, $skillsError] = Skill::parse($skillsRaw);
         if ($skillsError !== null) {
@@ -196,7 +203,9 @@ class UserController
             http_response_code(422);
             View::render('users/edit', [
                 'user'      => array_merge($user, $account),
-                'profile'   => array_merge(Profile::forUser($userId), array_intersect_key($_POST, array_flip(Profile::FIELDS))),
+                'profile'   => array_merge(Profile::forUser($userId), array_intersect_key($_POST, array_flip(Profile::FIELDS)),
+                                           $mentorData ? ['is_mentor' => !empty($_POST['is_mentor']) ? 1 : 0,
+                                                          'mentor_topics' => implode(',', Profile::postedTopicKeys($_POST))] : []),
                 'skillsRaw' => $skillsRaw,
                 'errors'    => $errors,
             ]);

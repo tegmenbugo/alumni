@@ -77,6 +77,17 @@
             border-radius: 12px;
             padding: 16px;
         }
+        /* Hafta 14: mentorluk kutusu */
+        .mentor-box {
+            background: #fffdf7;
+            border: 1px solid rgba(201, 162, 75, 0.35);
+            border-left: 4px solid var(--brand-gold);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+        .mentor-box h5 { color: #6b5317; }
+        .btn-gold-outline { border: 1px solid var(--brand-gold); color: #6b5317; background: #ffffff; }
+        .btn-gold-outline:hover, .btn-gold-outline:focus { background: var(--brand-gold-soft); color: #4d3b0f; border-color: var(--brand-gold); }
     </style>
 </head>
 <body>
@@ -94,6 +105,10 @@
         $hasSocial   = !empty($profile['linkedin_url']) || !empty($profile['github_url']);
         $profileEmpty = empty($profile['bio']) && empty($profile['city']) && !$hasSocial;
         [$statusClass, $statusLabel] = ui_status_badge($user['status'] ?? 'active');
+        // Hafta 14: mentorluk (öğrenci hesabında veya pasif hesapta gösterilmez)
+        $isMentor = !empty($profile['is_mentor']) && \App\Models\Profile::canMentor($user['role'] ?? null)
+                    && ($user['status'] ?? 'active') === 'active';
+        $mentorTopicKeys = $isMentor ? \App\Models\Profile::mentorTopicKeys($profile['mentor_topics'] ?? null) : [];
     ?>
 
     <!-- Header Bölümü -->
@@ -125,6 +140,9 @@
                                 <h2 class="h3 fw-bold mb-0 text-dark"><?= htmlspecialchars($user['name']) ?></h2>
                                 <span class="badge <?= ui_role_badge_class($user['role'] ?? 'alumnus') ?>"><?= ui_role_label($user['role'] ?? 'alumnus') ?></span>
                                 <span class="badge <?= $statusClass ?>"><?= $statusLabel ?></span>
+                                <?php if ($isMentor): ?>
+                                    <span class="badge badge-mentor"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= __('Mentor') ?></span>
+                                <?php endif; ?>
                                 <?php if (!empty($user['graduationYear'])): ?>
                                     <span class="badge bg-primary-subtle text-primary"><?= (int)$user['graduationYear'] ?></span>
                                 <?php endif; ?>
@@ -138,6 +156,30 @@
                             </div>
                         </div>
                     </div>
+
+                    <?php if ($isMentor): ?>
+                        <!-- Hafta 14: mentorluk konuları; konuya tıklayınca o konudaki diğer mentorlar listelenir -->
+                        <section class="mentor-box mb-4" aria-labelledby="mentorTitle">
+                            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                                <div>
+                                    <h5 id="mentorTitle" class="fw-bold mb-1"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= __('Mentorluk veriyor') ?></h5>
+                                    <p class="small text-muted mb-2">
+                                        <?= $isOwn
+                                            ? __('Öğrenciler bu konularda size site içinden mesaj atabilir.')
+                                            : htmlspecialchars(__('{name} şu konularda öğrencilere yardımcı oluyor. Sorunuzu mesajla iletebilirsiniz.', ['name' => $user['name']])) ?>
+                                    </p>
+                                </div>
+                                <?php if (!$isOwn): ?>
+                                    <a href="/messages/<?= (int)$user['id'] ?>" class="btn btn-sm btn-gold-outline fw-semibold text-nowrap"><i class="bi bi-chat-dots" aria-hidden="true"></i> <?= __('Mentorluk iste') ?></a>
+                                <?php endif; ?>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <?php foreach ($mentorTopicKeys as $key): ?>
+                                    <a class="mentor-chip" href="/users?topic=<?= $key ?>" title="<?= __('Bu konudaki tüm mentorlar') ?>"><?= __(\App\Models\Profile::MENTOR_TOPICS[$key]) ?></a>
+                                <?php endforeach; ?>
+                            </div>
+                        </section>
+                    <?php endif; ?>
 
                     <!-- Hafta 13 · Feedback 4: Mezun profili (biyografi ve sosyal bağlantılar) -->
                     <?php if (!empty($profile['bio']) || $hasSocial): ?>
