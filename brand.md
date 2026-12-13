@@ -123,6 +123,16 @@ Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://gi
   * Hareket azaltma tercihinde yakınlaşma ve giriş animasyonu çalışmaz.
 * **Lacivert başlıklarda fotoğraf (Hafta 14):** Mezunlar, İlanlar, İlan detayı, Profil başlıkları ile Giriş/Kayıt panellerinde kampüs fotoğrafı çok silik durur (`.photo-band`, `--band-photo`). Fotoğrafın opaklığı %22'dir; yazının olduğu sol tarafta neredeyse görünmez, sağa doğru belirginleşir. Ortalanmış başlıklarda ve panellerde (`.photo-band-even`) eşit ve %15'tir. Telefonda %16'ya düşer. Kişisel sayfalar (panel, hesap, mesajlar, admin) sade lacivert kalır.
 * **Hakkında sayfası:** Tek bir makale içi görsel (Süleymaniye, Beyazıt Kampüsü ve Haliç). Görsel "Neler yapabilirsiniz?" listesinden sonra gelir; böylece sayfa açılınca başlık, giriş ve liste görünür, içeriğin devam ettiği anlaşılır. Çerçevesiz ve alçaktır (5:2, telefonda 16:9). Altındaki açıklamanın solunda 2 px altın çizgi var. Arka plan fotoğrafı yoktur, köşe bantları süsleme görevi görür.
+* **Etiket sistemi (Hafta 14):** Bootstrap'ın pastel rozetleri (yeşil, turkuaz, sarı, kırmızı) kullanılmaz. Tüm etiketler `.badge.tag` + bir tondur: ince kenarlık, 6 px köşe, 0,72 rem yarı kalın yazı.
+  * `tag-navy`: Mezun, Yayında, Mülakat, yetenekler.
+  * `tag-outline`: Öğrenci, çalışma tipi, mezuniyet yılı, Başvuru Alındı.
+  * `tag-gold`: Akademisyen, Staj, Taslak, İnceleniyor.
+  * `tag-ink`: Admin.
+  * `tag-quiet`: Kapandı, Geri Çekildi.
+  * `tag-ok`: Kabul Edildi, Doğrulandı.
+  * `tag-danger`: Askıda, Olumsuz Sonuçlandı.
+  * "Yeni" etiketi parıltı simgesi olmadan, küçük büyük harfli altın çerçevedir.
+  * Herkese açık sayfalar "Aktif" durumunu göstermez, yalnızca istisnaları (Askıda, Onay Bekliyor) gösterir.
 * **Mentor rozeti (Hafta 14):** Altın palette: zemin `--brand-gold-soft`, yazı `#6b5317`, ince altın kenarlık (`.badge.badge-mentor`, konu etiketleri `.mentor-chip`). Profildeki "Mentorluk veriyor" kutusu açık krem zemin ve solda 4 px altın çizgiyle ayrılır. Lacivert ana renk butonlarda kalır; altın yalnızca mentorluğu işaret eder.
 * **Resmî amblem marka kimliğinde kullanılmaz:** Navbar, favicon ve hero'da üniversitenin resmî logosu ve mührü yerine projeye özel kapı silüeti ve kapının fotoğrafı kullanılır. Mühür yalnızca, bir mezunun işvereni olarak İstanbul Üniversitesi gösterildiğinde küçük şirket rozetinde yer alır.
 * **Şirket logoları (veriye bağlı):** `assets/img/logos/*.png` (128 px kare kutucuk). Logo yalnızca o şirket veride geçtiğinde (ilan veren şirket, mezunun çalıştığı şirket) gösterilir; "iş ortaklarımız" türünde bir logo duvarı yapılmaz. Eşleştirme `ui_company_logo()` ile büyük/küçük harf ve Türkçe karakterden bağımsızdır; logosu olmayan ve kurgusal (Demo) şirketler renkli baş harf rozetiyle görünür. Footer'da logoların ilgili şirketlere ait olduğu ve iş birliği anlamına gelmediği belirtilir.
