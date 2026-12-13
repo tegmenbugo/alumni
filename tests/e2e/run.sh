@@ -16,7 +16,7 @@ cleanup() { docker rm -f "$CONTAINER" >/dev/null 2>&1; rm -rf "$WORK_DIR"; }
 trap cleanup EXIT
 
 echo "▶ Docker imajı oluşturuluyor..."
-docker build -q -t "$IMAGE" . >/dev/null || { echo "Docker build başarısız"; exit 1; }
+docker build -q -t "$IMAGE" . >/dev/null || { echo "Docker build başarısız"; [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=e2e::Docker build başarısız"; exit 1; }
 
 docker rm -f "$CONTAINER" >/dev/null 2>&1
 docker run -d --name "$CONTAINER" -p "$PORT:80" \
@@ -40,7 +40,7 @@ status=0
 for suite in security ux profile i18n ops flows; do
     echo
     echo "═══════════ $suite ═══════════"
-    bash "tests/e2e/$suite.sh" || status=1
+    SUITE="$suite" bash "tests/e2e/$suite.sh" || status=1
 done
 
 if [ $status -ne 0 ]; then

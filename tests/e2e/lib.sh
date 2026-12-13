@@ -13,6 +13,8 @@ ok() {
         echo "PASS  $1 ($2)"; pass=$((pass+1))
     else
         echo "FAIL  $1 (got $2, want $3)"; fail=$((fail+1))
+        # GitHub Actions'ta hata ayrıca annotation olarak yazılır: giriş yapmadan ve bildirim e-postasında görünür
+        if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error title=e2e ${SUITE:-}::$1 (got $(echo "$2" | head -c 200 | tr '\n' ' '), want $3)"; fi
     fi
 }
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
