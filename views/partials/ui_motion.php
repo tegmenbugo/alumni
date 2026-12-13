@@ -62,7 +62,8 @@
     }
 
     // 2) İstatistik sayaçları: "7", "%100" gibi tek sayılı değerler sıfırdan artar ("2012–2027" gibi aralıklar olduğu gibi kalır)
-    var counters = Array.prototype.slice.call(document.querySelectorAll('.stat-card .h2'));
+    // Hafta 14: ana sayfa şeridi .stat-value kullanıyor (eski .stat-card .h2 seçicisi artık eşleşmiyordu)
+    var counters = Array.prototype.slice.call(document.querySelectorAll('.stat-card .h2, .stat-value'));
     var countObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
             if (!entry.isIntersecting) { return; }
