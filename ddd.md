@@ -960,6 +960,14 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 6. **Durum ve rol:** Pasif/yasaklı hesaplar ve sonradan öğrenciye çevrilen hesaplar mentor listesinde ve rozette görünmez.
 7. **Demo veri:** Migrasyon 021 yalnızca kurgusal demo hesapları (Elif Kaya, Can Öztürk, Zeynep Arslan, Dr. Ahmet Aydın) mentor olarak işaretler.
 
+<a id="graduation-role-rules"></a>
+### 9.16. Öğrenci / Mezun Ayrımı Mezuniyet Yılından (Hafta 14)
+
+1. **Kural:** Öğrenci ve mezun hesaplarında rol mezuniyet yılından türetilir (`User::roleForGraduationYear`). Yıl içinde bulunulan yıl (`date('Y')`, 2026) veya öncesiyse **Mezun**, sonrasıysa **Öğrenci** olur; öğrencide yıl "beklenen mezuniyet yılı"dır. Yıl boşsa rol değişmez. Akademisyen ve admin hesapları etkilenmez.
+2. **Nerede uygulanır:** Kayıt (web ve API), admin'in kullanıcı eklemesi ve rol değiştirmesi, profil güncellemesi (web, `PUT/PATCH /api/users/{id}`). Kendi hesabını güncelleyen kullanıcının oturumdaki rolü de yenilenir.
+3. **Yıl değişince:** `User::syncGraduationRoles()` uyumsuz kayıtları düzeltir; ana sayfa, mezun rehberi, admin paneli ve girişte çalışır. Önce yalnızca okur, uyumsuz kayıt yoksa veritabanına yazmaz. Böylece ör. 2027'ye girildiğinde beklenen yılı 2027 olan öğrenciler kendiliğinden mezun olur (ilan yayınlama yetkisi kazanır). Mevcut veriler deploy sonrası ilk ziyarette düzelir; ayrı bir migrasyon yoktur (yıl hesabı SQLite/MySQL arasında farklıdır).
+4. **Formlar:** Kayıt ve profil formunda yılın altında kural yazar ("2026 veya öncesi: Mezun"). Kayıt formunda Öğrenci seçilip geçmiş bir yıl girilmişse alan gelecek yıla, Mezun seçilip gelecek bir yıl girilmişse içinde bulunulan yıla çekilir.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
