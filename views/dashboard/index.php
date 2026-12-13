@@ -86,11 +86,26 @@
         <?php
             // Hafta 14 geri bildirim: eksik profil alanları için hatırlatma (ağ kalitesi)
             $missingProfile = [];
+            $needsVerification = isset($emailVerified) && !$emailVerified;
             if (empty($profile['bio']))          { $missingProfile[] = __('biyografi'); }
             if (empty($profile['linkedin_url'])) { $missingProfile[] = __('LinkedIn'); }
             if (empty($profile['github_url']))   { $missingProfile[] = __('GitHub'); }
             if (empty($userSkills))              { $missingProfile[] = __('yetenekler'); }
         ?>
+        <?php if ($needsVerification): ?>
+            <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 shadow-sm rounded-3" data-persist>
+                <div class="small">
+                    <i class="bi bi-envelope-exclamation" aria-hidden="true"></i>
+                    <strong><?= __('E-posta adresinizi doğrulayın.') ?></strong>
+                    <?= htmlspecialchars(__('{email} adresine gönderdiğimiz bağlantıya tıklayın.', ['email' => $user['email'] ?? ''])) ?>
+                    <?php if (!empty($verificationRequired)): ?><?= __('Doğrulamadan ilan yayınlayamaz ve başvuru yapamazsınız.') ?><?php endif; ?>
+                </div>
+                <form action="/verify-email/resend" method="POST" class="mb-0">
+                    <?= \App\Core\Security::csrfField() ?>
+                    <button type="submit" class="btn btn-sm btn-outline-dark fw-semibold"><?= __('Bağlantıyı yeniden gönder') ?></button>
+                </form>
+            </div>
+        <?php endif; ?>
         <?php if ($missingProfile): ?>
             <div class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 shadow-sm rounded-3">
                 <div class="small">

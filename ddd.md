@@ -911,6 +911,16 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 3. **Yeni Parola:** Kayıttaki güç kuralına uyar ve mevcut paroladan farklı olmalıdır; değişiklikten sonra oturum kimliği yenilenir ve kullanıcıya bilgilendirme e-postası gönderilir.
 4. **Hesap Silme:** Onay kutusu da gerekir. Profil, yetenekler, yayınlanan ilanlar ve başvurular silinir (`ON DELETE CASCADE`); oturum kapatılır. `admin` kendi hesabını silemez (`403`).
 
+<a id="email-verification-rules"></a>
+### 9.13. E-posta Doğrulama (Hafta 14)
+
+1. **Kayıt:** Web ve API kaydında hoş geldin e-postası doğrulama bağlantısını içerir (`GET /verify-email?token=...`). Bağlantı 48 saat geçerli, tek kullanımlıktır; yalnızca SHA-256 özeti saklanır, bağlantı `APP_URL`'den üretilir. Yeni bağlantı önceki kullanılmamış bağlantıları iptal eder.
+2. **Mevcut ve admin hesapları:** 019 migrasyonundan önceki hesaplar ve admin'in oluşturduğu hesaplar doğrulanmış sayılır.
+3. **E-posta değişikliği:** Profil (web) veya `PUT/PATCH /api/users/{id}` ile e-posta değişince doğrulama sıfırlanır ve yeni adrese bağlantı gider.
+4. **Yeniden gönderme:** `POST /verify-email/resend` kullanıcı başına 60 saniyede bir, IP başına 15 dakikada 5 istek (`RATE_LIMIT_VERIFY_PER_15MIN`).
+5. **Zorunlu mod:** `EMAIL_VERIFICATION_REQUIRED=true` ise doğrulanmamış hesaplar ilan yayınlayamaz ve başvuru yapamaz (`403`, admin hariç). Varsayılan `false`: e-postalar gerçek gelen kutularına ulaşmıyorsa (Mailtrap Sandbox) kimse kilitlenmez, yalnızca panelde ve Hesap Ayarları'nda hatırlatma gösterilir.
+6. **Şema yoksa:** `users.email_verified_at` sütunu yoksa (migrasyon uygulanmamış yerel veritabanı) özellik kapalı sayılır; sütun yalnızca migrasyonla eklenir.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -946,6 +956,7 @@ Canlıya çıkıştan sonra yapılan güvenlik denetiminde eklenen kurallar (`Ap
 | `014_create_login_attempts_table.sql` | (Hafta 13) Başarısız giriş denemeleri tablosu (brute-force koruması, [Bölüm 9.7](#login-throttle-rules)). `LoginAttempt::ensureTable()` ile ilk kullanımda da otomatik oluşturulur. | `login_attempts` |
 | `015_add_english_fields_to_job_postings.sql` | (Hafta 14) İlanlara isteğe bağlı İngilizce alanlar (`title_en`, `description_en`, `requirements_en`) ve demo ilanların İngilizce metinleri. `JobPosting::ensureEnglishColumns()` ile ilk kullanımda da otomatik eklenir. | `job_postings` |
 | `016_seed_more_demo_job_postings.sql` | (Hafta 14) Gerçek şirket logolu 3 örnek ilan: Microsoft (Dublin), Türkiye İş Bankası (Kartal Dragos Şubesi), Tümosan (Konya). Şirket adında "(Demo)" eki ve açıklamada "ilgili şirketle bağlantısı yoktur" notu bulunur. Türkçe ve İngilizce metinlidir. | `job_postings` |
+| `019_add_email_verification.sql` | (Hafta 14) `users.email_verified_at` sütunu ve `email_verifications` tablosu (e-posta doğrulama, [Bölüm 9.13](#email-verification-rules)). Mevcut hesaplar doğrulanmış işaretlenir. | `users`, `email_verifications` |
 | `018_create_rate_limits_table.sql` | (Hafta 14) IP bazlı istek sınırı tablosu (kayıt ve şifre sıfırlama, [Bölüm 9.11](#rate-limit-rules)). `RateLimit` modeli ilk kullanımda da otomatik oluşturur. | `rate_limits` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 

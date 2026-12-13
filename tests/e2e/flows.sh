@@ -149,4 +149,28 @@ ok "sort=deadline puts the soonest deadline first" "$(ids 'sort=deadline' | awk 
 ok "unknown sort value is ignored safely" "$(code "$B/jobs?sort=x")" 200
 ok "quick-filter chips keep the sort" "$(curl -s "$B/jobs?sort=salary" | grep -c 'href="/jobs?type=Staj&amp;sort=salary"')" 1
 
+echo "== email verification"
+db_val() { docker exec "$CONTAINER" php -r '$db=new PDO("sqlite:/var/www/html/data/alumni.sqlite"); echo $db->query($argv[1])->fetchColumn();' "$1"; }
+ok "seed accounts count as verified" "$(db_val "SELECT COUNT(*) FROM users WHERE email='elif.kaya@alumni.iu.edu.tr' AND email_verified_at IS NOT NULL")" 1
+reg "Dogrulama Test" verify.flow@example.com alumnus
+V=$D/fv; login $V verify.flow@example.com
+VID=$(db_val "SELECT id FROM users WHERE email='verify.flow@example.com'")
+ok "new account starts unverified" "$(db_val "SELECT COUNT(*) FROM users WHERE id=$VID AND email_verified_at IS NULL")" 1
+ok "verification email is sent on sign-up" "$(docker exec "$CONTAINER" sh -c "grep -c 'verify.flow@example.com.*doğrulayın' /var/www/html/logs/mail.log")" 1
+ok "dashboard reminds to verify" "$(curl -s -b $V $B/dashboard | grep -c 'E-posta adresinizi doğrulayın')" 1
+ok "soft mode: unverified alumnus can still post (API)" "$(code -b $V -X POST $B/api/jobs -H "$J" -d '{"title":"Dogrulanmamis Ilan","company_name":"X"}')" 201
+ok "malformed token -> 400 page" "$(code "$B/verify-email?token=abc")" 400
+KNOWN=$(python3 -c "print('c'*64)"); KH=$(python3 -c "import hashlib; print(hashlib.sha256(('c'*64).encode()).hexdigest())")
+db_exec "INSERT INTO email_verifications (user_id, token_hash, expires_at, created_at) VALUES ($VID, '$KH', datetime('now','+1 day'), datetime('now'))"
+ok "valid link verifies and goes to account settings" "$(curl -s -o /dev/null -w '%{redirect_url}' -b $V "$B/verify-email?token=$KNOWN")" "$B/account"
+ok "account is now verified" "$(db_val "SELECT COUNT(*) FROM users WHERE id=$VID AND email_verified_at IS NOT NULL")" 1
+ok "link cannot be reused" "$(code "$B/verify-email?token=$KNOWN")" 400
+ok "reminder is gone" "$(curl -s -b $V $B/dashboard | grep -c 'E-posta adresinizi doğrulayın')" 0
+T=$(tok $V /users/$VID/edit)
+curl -s -o /dev/null -b $V -X POST $B/users/$VID/update --data-urlencode "_csrf=$T" --data-urlencode 'name=Dogrulama Test' --data-urlencode 'email=verify.changed@example.com' --data-urlencode 'department=Iktisat'
+ok "changing the email resets verification" "$(db_val "SELECT COUNT(*) FROM users WHERE id=$VID AND email_verified_at IS NULL")" 1
+ok "new address gets a link" "$(docker exec "$CONTAINER" sh -c "grep -c 'verify.changed@example.com.*doğrulayın' /var/www/html/logs/mail.log")" 1
+T=$(tok $V /account)
+ok "resend right away is throttled (redirect, no new mail)" "$(code -b $V -X POST $B/verify-email/resend --data-urlencode "_csrf=$T")/$(docker exec "$CONTAINER" sh -c "grep -c 'verify.changed@example.com.*doğrulayın' /var/www/html/logs/mail.log")" "302/1"
+
 summary

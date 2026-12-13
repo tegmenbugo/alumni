@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Middlewares\AuthMiddleware;
 use App\Services\MailtrapService;
 use App\Services\PasswordResetService;
+use App\Services\EmailVerificationService;
 
 /**
  * AuthController (Kimlik Doğrulama ve Kayıt Denetleyicisi)
@@ -85,7 +86,8 @@ class AuthController
         RateLimit::hit('register', $clientIp);
 
         // Mailtrap Dış Servisi üzerinden Hoş Geldiniz e-postası gönder
-        MailtrapService::sendWelcomeEmail($newUser);
+        // Hafta 14: hoş geldin e-postası doğrulama bağlantısını da içerir
+        EmailVerificationService::send($newUser);
 
         // Oturum bilgisini güvenli şekilde kaydet (password_hash asla eklenmez)
         $_SESSION['user'] = [
@@ -155,7 +157,7 @@ class AuthController
 
         $newUser = User::register($data);
         RateLimit::hit('register', $clientIp);
-        $mailResult = MailtrapService::sendWelcomeEmail($newUser);
+        $mailResult = EmailVerificationService::send($newUser) ?? MailtrapService::sendWelcomeEmail($newUser);
 
         Response::json([
             'message' => 'Kullanıcı kaydı başarıyla oluşturuldu.',
@@ -184,6 +186,8 @@ class AuthController
             $success = __('Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.');
         } elseif (!empty($_GET['deleted'])) {
             $success = __('Hesabınız ve tüm verileriniz silindi.');
+        } elseif (!empty($_GET['verified'])) {
+            $success = __('E-posta adresiniz doğrulandı. Giriş yapabilirsiniz.');
         }
 
         View::render('auth/login', [

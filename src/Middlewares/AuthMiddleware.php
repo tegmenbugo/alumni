@@ -176,7 +176,18 @@ class AuthMiddleware
         }
 
         // İzin verilen roller
-        return in_array($user['role'] ?? '', ['alumnus', 'faculty', 'admin'], true);
+        if (!in_array($user['role'] ?? '', ['alumnus', 'faculty', 'admin'], true)) {
+            return false;
+        }
+        // Hafta 14: EMAIL_VERIFICATION_REQUIRED açıksa e-posta doğrulanmış olmalı (admin hariç)
+        return ($user['role'] ?? '') === 'admin' || self::emailVerifiedOrNotRequired($user);
+    }
+
+    /** Zorunlu doğrulama kapalıysa her zaman true; açıksa adres doğrulanmış olmalı */
+    public static function emailVerifiedOrNotRequired(array $user): bool
+    {
+        return !\App\Services\EmailVerificationService::isRequired()
+            || \App\Models\EmailVerification::isVerified((int)$user['id']);
     }
 
     /**
@@ -188,6 +199,9 @@ class AuthMiddleware
 
         if (!self::canPostJob($user)) {
             $role = $user['role'];
+            if ($role !== 'student' && ($user['status'] ?? 'active') === 'active' && !self::emailVerifiedOrNotRequired($user)) {
+                self::denyForbidden(__('İlan yayınlamak için önce e-posta adresinizi doğrulamanız gerekiyor. Doğrulama bağlantısını Hesap Ayarları sayfasından yeniden gönderebilirsiniz.'), ['alumnus', 'faculty', 'admin'], $isApi, 'E-posta Doğrulanmadı (403)');
+            }
             $msg = ($role === 'student')
                 ? __('Öğrenci hesapları iş veya staj ilanı yayınlayamaz. İlan yayınlama yetkisi mezunlara, akademisyenlere ve site yöneticilerine aittir.')
                 : __('Hesabınız iş ilanı yayınlamak için yetkili değil veya askıya alınmış.');
@@ -263,7 +277,7 @@ class AuthMiddleware
             return false;
         }
 
-        return true;
+        return self::emailVerifiedOrNotRequired($user);
     }
 
     /**
@@ -275,6 +289,9 @@ class AuthMiddleware
 
         if (!self::canApplyJob($job, $user)) {
             $role = $user['role'];
+            if (in_array($role, ['student', 'alumnus'], true) && !self::emailVerifiedOrNotRequired($user)) {
+                self::denyForbidden(__('Başvuru yapmak için önce e-posta adresinizi doğrulamanız gerekiyor. Doğrulama bağlantısını Hesap Ayarları sayfasından yeniden gönderebilirsiniz.'), ['student', 'alumnus'], $isApi, 'E-posta Doğrulanmadı (403)');
+            }
             $isOwnJob = ((int)($job['posted_by_user_id'] ?? 0) === (int)$user['id']);
             $reason = $isOwnJob
                 ? __('Kendi yayınladığınız iş ilanına başvuru yapamazsınız.')

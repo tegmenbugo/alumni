@@ -48,6 +48,8 @@ class DashboardController
             'user'           => $fullUser,
             'profile'        => $profile,
             'userSkills'     => Skill::forUser($userId),
+            'emailVerified'  => \App\Models\EmailVerification::isVerified($userId),
+            'verificationRequired' => \App\Services\EmailVerificationService::isRequired(),
             'canPostJob'     => $canPostJob,
             'canApplyJob'    => $canApplyJob,
             'myJobs'         => $myJobs,

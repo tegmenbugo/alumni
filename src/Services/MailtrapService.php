@@ -205,6 +205,25 @@ class MailtrapService
     }
 
     /**
+     * 1b. Kayıt sonrası hoş geldin + e-posta doğrulama bağlantısı (Hafta 14). Bağlantı tek kullanımlıktır.
+     */
+    public static function sendEmailVerificationEmail(array $user, string $verifyUrl, int $ttlHours): array
+    {
+        $name = htmlspecialchars($user['name'] ?? 'Değerli Üyemiz');
+        $url  = htmlspecialchars($verifyUrl);
+        $html = self::wrapHtmlLayout(
+            'E-posta Adresinizi Doğrulayın',
+            "<p>Merhaba <strong>{$name}</strong>,</p>
+             <p>Alumni Tracking System'e hoş geldiniz! Hesabınızı tamamlamak için e-posta adresinizi doğrulayın.</p>
+             <p style=\"margin-top:20px;\">
+                <a href=\"{$url}\" style=\"background:#1e3a8a;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">E-posta Adresimi Doğrula</a>
+             </p>
+             <p style=\"color:#64748b;font-size:13px;\">Bağlantı {$ttlHours} saat geçerlidir ve yalnızca bir kez kullanılabilir. Bu hesabı siz oluşturmadıysanız bu e-postayı yok sayabilirsiniz.</p>"
+        );
+        return self::send((string)($user['email'] ?? ''), $user['name'] ?? '', 'E-posta adresinizi doğrulayın · Alumni Tracking', $html, '', 'Email Verification');
+    }
+
+    /**
      * 2b. Başvuru durumu değiştiğinde adaya bilgi gönderir (Hafta 14).
      * Yalnızca anlamlı geçişlerde (inceleme, mülakat, kabul, olumsuz) ve durum gerçekten değiştiyse gönderilir;
      * "Başvuru Alındı"ya dönüş ve adayın kendi geri çekmesi için e-posta gönderilmez.

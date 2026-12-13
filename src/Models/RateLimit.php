@@ -25,6 +25,7 @@ class RateLimit
     private const RULES = [
         'register' => ['RATE_LIMIT_REGISTER_PER_HOUR', 5, 3600],
         'reset'    => ['RATE_LIMIT_RESET_PER_15MIN', 5, 900],
+        'verify'   => ['RATE_LIMIT_VERIFY_PER_15MIN', 5, 900],
     ];
 
     private static function getDb(): PDO

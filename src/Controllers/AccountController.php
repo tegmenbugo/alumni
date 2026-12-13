@@ -4,8 +4,11 @@ namespace App\Controllers;
 use App\Core\View;
 use App\Middlewares\AuthMiddleware;
 use App\Models\LoginAttempt;
+use App\Models\EmailVerification;
+use App\Models\RateLimit;
 use App\Models\User;
 use App\Services\MailtrapService;
+use App\Services\EmailVerificationService;
 
 /**
  * AccountController · Hesap Ayarları (Hafta 14 tarama: hesap yönetimi eksikti)
@@ -98,6 +101,52 @@ class AccountController
         exit;
     }
 
+    /**
+     * GET /verify-email?token=... - E-posta bağlantısının açtığı sayfa (giriş gerekmez).
+     * Geçerliyse adres doğrulanır; oturum açıksa panele, değilse giriş sayfasına yönlendirilir.
+     */
+    public function verifyEmail(): void
+    {
+        $userId = EmailVerificationService::verify((string)($_GET['token'] ?? ''));
+        $authUser = AuthMiddleware::user();
+
+        if ($userId === null) {
+            http_response_code(400);
+            View::render('auth/verify_email', ['user' => $authUser]);
+            return;
+        }
+        if ($authUser && (int)$authUser['id'] === $userId) {
+            $_SESSION['account_flash'] = __('E-posta adresiniz doğrulandı. Teşekkürler!');
+            header('Location: /account');
+            exit;
+        }
+        header('Location: /login?verified=1');
+        exit;
+    }
+
+    /** POST /verify-email/resend - Doğrulama bağlantısını yeniden gönderir (kullanıcı ve IP başına sınırlı) */
+    public function resendVerification(): void
+    {
+        $user = AuthMiddleware::requireAuth(false);
+        $userId = (int)$user['id'];
+
+        if (EmailVerification::isVerified($userId)) {
+            $_SESSION['account_flash'] = __('E-posta adresiniz zaten doğrulanmış.');
+        } else {
+            $ip = LoginAttempt::clientIp();
+            $wait = RateLimit::retryAfter('verify', $ip);
+            if ($wait > 0 || EmailVerification::hasRecent($userId, EmailVerificationService::RESEND_THROTTLE_SECONDS)) {
+                $_SESSION['account_flash'] = __('Doğrulama bağlantısı kısa süre önce gönderildi. Lütfen gelen kutunuzu (ve istenmeyen klasörünü) kontrol edin, birkaç dakika sonra yeniden deneyebilirsiniz.');
+            } else {
+                RateLimit::hit('verify', $ip);
+                EmailVerificationService::send(User::find($userId) ?? $user);
+                $_SESSION['account_flash'] = __('Doğrulama bağlantısı {email} adresine gönderildi.', ['email' => $user['email']]);
+            }
+        }
+        header('Location: /account');
+        exit;
+    }
+
     /** Mevcut parolayı doğrular; yanlış denemeleri giriş kilidine sayar */
     private function checkCurrentPassword(array $user, string $password, string $field): array
     {
@@ -120,9 +169,11 @@ class AccountController
         unset($_SESSION['account_flash']);
 
         View::render('account/settings', [
-            'user'   => User::find((int)$user['id']) ?? $user,
-            'errors' => $errors,
-            'flash'  => $flash,
+            'user'          => User::find((int)$user['id']) ?? $user,
+            'errors'        => $errors,
+            'flash'         => $flash,
+            'emailVerified' => EmailVerification::isVerified((int)$user['id']),
+            'verifyEnabled' => EmailVerification::isEnabled(),
         ]);
     }
 }

@@ -54,6 +54,28 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
             </div>
         <?php endif; ?>
 
+        <!-- Hafta 14: e-posta doğrulama durumu -->
+        <?php if (!empty($verifyEnabled)): ?>
+            <section class="card card-custom p-4 mb-4" aria-labelledby="verifyTitle">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h2 id="verifyTitle" class="h5 fw-bold mb-1"><i class="bi bi-envelope-check" aria-hidden="true"></i> <?= __('E-posta Doğrulama') ?></h2>
+                        <?php if (!empty($emailVerified)): ?>
+                            <p class="small mb-0 text-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= htmlspecialchars(__('{email} adresi doğrulandı.', ['email' => $user['email'] ?? ''])) ?></p>
+                        <?php else: ?>
+                            <p class="small text-muted mb-0"><?= htmlspecialchars(__('{email} adresi henüz doğrulanmadı. Kayıt sırasında gönderilen bağlantıya tıklayın ya da yeni bir bağlantı isteyin.', ['email' => $user['email'] ?? ''])) ?></p>
+                        <?php endif; ?>
+                    </div>
+                    <?php if (empty($emailVerified)): ?>
+                        <form action="/verify-email/resend" method="POST">
+                            <?= \App\Core\Security::csrfField() ?>
+                            <button type="submit" class="btn btn-outline-primary fw-semibold"><i class="bi bi-send" aria-hidden="true"></i> <?= __('Bağlantıyı yeniden gönder') ?></button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+
         <!-- Parola Değiştir -->
         <section class="card card-custom p-4 mb-4" aria-labelledby="pwTitle">
             <h2 id="pwTitle" class="h5 fw-bold mb-1"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Parolayı Değiştir') ?></h2>

@@ -126,6 +126,8 @@ $router->post('/my-applications/{id}/withdraw',                  [DashboardContr
 $router->get('/my-jobs',                                         [DashboardController::class, 'myJobs']);
 $router->post('/my-jobs/{jobId}/status',                         [DashboardController::class, 'updateMyJobStatus']);
 $router->get('/account',                                         [AccountController::class, 'show']);
+$router->get('/verify-email',                                    [AccountController::class, 'verifyEmail']);
+$router->post('/verify-email/resend',                            [AccountController::class, 'resendVerification']);
 $router->post('/account/password',                               [AccountController::class, 'updatePassword']);
 $router->post('/account/delete',                                 [AccountController::class, 'destroy']);
 $router->get('/my-jobs/{jobId}/edit',                            [DashboardController::class, 'editJob']);

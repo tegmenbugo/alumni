@@ -86,6 +86,7 @@ class UserController
             'user'       => $user,
             'profile'    => Profile::forUser((int)$user['id']),
             'skills'     => Skill::forUser((int)$user['id']),
+            'emailVerified' => \App\Models\EmailVerification::isEnabled() && \App\Models\EmailVerification::isVerified((int)$user['id']),
             'postedJobs' => $postedJobs,
             'flash'      => $flash,
         ]);
@@ -136,14 +137,16 @@ class UserController
         $message = null;
 
         if (!empty($name)) {
-            User::create([
+            $created = User::create([
                 'name'           => $name,
                 'email'          => $email,
                 'graduationYear' => $year,
                 'department'     => $dept,
                 'company'        => $company,
             ]);
-            $message = __('\'{name}\' isimli mezun başarıyla eklendi! (POST /users → UserController::store)', ['name' => $name]);
+            // Admin'in eklediği hesap doğrulanmış sayılır (Hafta 14)
+            \App\Models\EmailVerification::markVerified((int)($created['id'] ?? 0));
+            $message = __('{name} kullanıcısı eklendi.', ['name' => $name]);
         }
 
         // View Layer: redirect yerine güncel listeyi HTML olarak render et
@@ -200,8 +203,14 @@ class UserController
             return;
         }
 
+        $emailChanged = strcasecmp(trim((string)$user['email']), $account['email']) !== 0;
         User::update($userId, $account);
         Profile::save($userId, $profileData);
+        // Hafta 14: e-posta değişince yeni adres doğrulanana kadar hesap doğrulanmamış sayılır
+        if ($emailChanged) {
+            \App\Models\EmailVerification::clearVerified($userId);
+            \App\Services\EmailVerificationService::send(User::find($userId) ?? $account + ['id' => $userId]);
+        }
         // Form alanı gönderildiyse (eski formlarla uyum için yalnızca o zaman) yetenekler güncellenir
         if (array_key_exists('skills', $_POST)) {
             Skill::syncForUser($userId, $skills);
@@ -215,7 +224,9 @@ class UserController
         }
 
         // Post/Redirect/Get
-        $_SESSION['profile_flash'] = __('Profil bilgileri güncellendi.');
+        $_SESSION['profile_flash'] = $emailChanged
+            ? __('Profil bilgileri güncellendi. Yeni e-posta adresinize doğrulama bağlantısı gönderildi.')
+            : __('Profil bilgileri güncellendi.');
         header('Location: /users/' . $userId);
         exit;
     }

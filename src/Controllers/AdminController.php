@@ -142,6 +142,8 @@ class AdminController
         }
 
         $created = User::adminCreate($_POST);
+        // Admin'in oluşturduğu hesap doğrulanmış sayılır (Hafta 14)
+        \App\Models\EmailVerification::markVerified((int)($created['id'] ?? 0));
         $_SESSION['admin_flash_success'] = __('\'{name}\' kullanıcısı \'{role}\' rolüyle eklendi.', ['name' => $created['name'], 'role' => $created['role']]);
         header('Location: /admin#users-tab');
         exit;

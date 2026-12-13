@@ -187,6 +187,9 @@
                                 <strong class="text-dark">
                                     <?= htmlspecialchars($user['email'] ?? __('Kayıtlı e-posta yok')) ?>
                                 </strong>
+                                <?php if (!empty($emailVerified)): ?>
+                                    <span class="badge bg-success-subtle text-success ms-1" title="<?= __('E-posta adresi doğrulandı') ?>"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= __('Doğrulandı') ?></span>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <div class="col-md-6">

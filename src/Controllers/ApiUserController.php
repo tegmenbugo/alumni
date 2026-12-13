@@ -85,7 +85,14 @@ class ApiUserController
             Response::json(['error' => 'Doğrulama Hatası (422)', 'errors' => $errors], 422);
         }
 
+        $before = User::find($userId);
         $updated = $partial ? User::patch($userId, $input) : User::update($userId, $input);
+        // Hafta 14: e-posta değişince doğrulama sıfırlanır, yeni adrese bağlantı gider
+        if ($before && isset($input['email']) && is_string($input['email'])
+            && strcasecmp(trim((string)$before['email']), trim($input['email'])) !== 0) {
+            \App\Models\EmailVerification::clearVerified($userId);
+            \App\Services\EmailVerificationService::send(User::find($userId) ?? []);
+        }
         $profile = Profile::save($userId, $profileData);
         unset($profile['user_id']);
 
