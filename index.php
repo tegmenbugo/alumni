@@ -48,6 +48,7 @@ use App\Controllers\AuthController;
 use App\Controllers\AdminController;
 use App\Controllers\DashboardController;
 use App\Controllers\AccountController;
+use App\Controllers\MessageController;
 
 // 1a. Girdi normalleştirme: ?q[]=a gibi dizi parametreleri metin bekleyen kodda 500 hatası üretiyordu
 \App\Core\Security::normalizeRequestInput();
@@ -130,6 +131,9 @@ $router->get('/verify-email',                                    [AccountControl
 $router->post('/verify-email/resend',                            [AccountController::class, 'resendVerification']);
 $router->post('/account/password',                               [AccountController::class, 'updatePassword']);
 $router->post('/account/delete',                                 [AccountController::class, 'destroy']);
+$router->get('/messages',                                        [MessageController::class, 'index']);  // Gelen kutusu
+$router->get('/messages/{userId}',                               [MessageController::class, 'show']);   // Bir kişiyle konuşma
+$router->post('/messages/{userId}',                              [MessageController::class, 'send']);   // Mesaj gönder
 $router->get('/my-jobs/{jobId}/edit',                            [DashboardController::class, 'editJob']);
 $router->post('/my-jobs/{jobId}/edit',                           [DashboardController::class, 'updateJob']);
 $router->post('/my-jobs/{jobId}/delete',                         [DashboardController::class, 'deleteJob']);

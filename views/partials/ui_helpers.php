@@ -208,4 +208,21 @@ if (!function_exists('ui_initials')) {
             'urgent' => $days <= 7,
         ];
     }
+
+    /** Mesaj zamanı: bugün "14:05", dün "Dün 14:05", daha eski "13.12.2026 14:05" */
+    function ui_message_time(?string $at): string
+    {
+        $ts = $at ? strtotime($at) : false;
+        if ($ts === false) {
+            return '';
+        }
+        $day = date('Y-m-d', $ts);
+        if ($day === date('Y-m-d')) {
+            return date('H:i', $ts);
+        }
+        if ($day === date('Y-m-d', strtotime('-1 day'))) {
+            return __('Dün') . ' ' . date('H:i', $ts);
+        }
+        return date('d.m.Y H:i', $ts);
+    }
 }

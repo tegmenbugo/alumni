@@ -374,6 +374,7 @@ class AuthMiddleware
             ['id' => 'profile',         'group' => 'user',  'label' => 'Profilim',          'icon' => 'bi-person',         'href' => $user ? ('/users/' . (int)$user['id']) : '/login', 'roles' => $auth],
             ['id' => 'my_jobs',         'group' => 'user',  'label' => 'İlanlarım',         'icon' => 'bi-card-checklist', 'href' => '/my-jobs',        'roles' => ['alumnus', 'faculty', 'admin']], // öğrenci göremez
             ['id' => 'my_applications', 'group' => 'user',  'label' => 'Başvurularım',      'icon' => 'bi-send',           'href' => '/my-applications', 'roles' => ['student', 'alumnus']],
+            ['id' => 'messages',        'group' => 'user',  'label' => 'Mesajlar',          'icon' => 'bi-chat-dots',      'href' => '/messages',       'roles' => $auth],
             ['id' => 'account',         'group' => 'user',  'label' => 'Hesap Ayarları',    'icon' => 'bi-gear',           'href' => '/account',        'roles' => $auth],
 
             ['id' => 'admin',           'group' => 'admin', 'label' => 'Admin Paneli',      'icon' => 'bi-shield-lock',    'href' => '/admin',          'roles' => ['admin']],

@@ -241,10 +241,16 @@
                             <i class="bi bi-arrow-left" aria-hidden="true"></i> <?= __('Mezun Rehberi') ?>
 
                         </a>
-                        <?php if ($canEdit || $canDelete): ?>
-                            <div class="d-flex gap-2">
+                        <?php if (!$isOwn || $canEdit || $canDelete): ?>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <?php if (!$isOwn): ?>
+                                    <!-- Hafta 14: site içi mesaj (giriş yapmamış ziyaretçi önce giriş sayfasına yönlenir) -->
+                                    <a href="/messages/<?= (int)$user['id'] ?>" class="btn btn-primary fw-semibold">
+                                        <i class="bi bi-chat-dots" aria-hidden="true"></i> <?= __('Mesaj Gönder') ?>
+                                    </a>
+                                <?php endif; ?>
                                 <?php if ($canEdit): ?>
-                                    <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn btn-primary fw-semibold">
+                                    <a href="/users/<?= (int)$user['id'] ?>/edit" class="btn <?= $isOwn ? 'btn-primary' : 'btn-outline-primary' ?> fw-semibold">
                                         <i class="bi bi-pencil" aria-hidden="true"></i> <?= $isOwn ? __('Profilimi Düzenle') : __('Düzenle') ?>
                                     </a>
                                 <?php endif; ?>

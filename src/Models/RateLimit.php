@@ -26,6 +26,8 @@ class RateLimit
         'register' => ['RATE_LIMIT_REGISTER_PER_HOUR', 5, 3600],
         'reset'    => ['RATE_LIMIT_RESET_PER_15MIN', 5, 900],
         'verify'   => ['RATE_LIMIT_VERIFY_PER_15MIN', 5, 900],
+        // Site içi mesaj: anahtar IP değil kullanıcıdır ("user:<id>"), toplu mesaj (spam) engellenir
+        'message'  => ['RATE_LIMIT_MESSAGES_PER_10MIN', 20, 600],
     ];
 
     private static function getDb(): PDO

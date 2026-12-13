@@ -20,6 +20,16 @@ $currentPath  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $navbarId     = $navbarId ?? 'dynamicNavbar';
 $extraActions = $extraActions ?? '';
 $navUser      = AuthMiddleware::user();
+// Hafta 14: okunmamış mesaj sayısı (navbar'daki mesaj simgesinde ve hesap menüsünde rozet)
+$navUnread = 0;
+if ($navUser) {
+    try {
+        $navUnread = \App\Models\Message::unreadCount((int)$navUser['id']);
+    } catch (\Throwable $e) {
+        $navUnread = 0; // mesaj tablosuna ulaşılamazsa menü yine çalışır
+    }
+}
+$navUnreadText = $navUnread > 99 ? '99+' : (string)$navUnread;
 
 $navGroups = ['main' => [], 'cta' => [], 'user' => [], 'admin' => []];
 foreach ($menuItems as $item) {
@@ -73,9 +83,10 @@ if ($navUser) {
         <!-- lang-switch -->
         <?php $langSwitchId = 'Mobile'; $langSwitchClass = 'd-lg-none ms-auto me-1'; include __DIR__ . '/lang_switch.php'; ?>
         <!-- /lang-switch -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>"
+        <button class="navbar-toggler<?= $navUnread > 0 ? ' has-unread' : '' ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?= htmlspecialchars($navbarId) ?>"
                 aria-controls="<?= htmlspecialchars($navbarId) ?>" aria-expanded="false" aria-label="<?= __('Menüyü aç/kapat') ?>">
             <span class="navbar-toggler-icon"></span>
+            <?php if ($navUnread > 0): ?><span class="visually-hidden"><?= htmlspecialchars(__('Mesajlar ({count} okunmamış)', ['count' => $navUnreadText])) ?></span><?php endif; ?>
         </button>
 
         <div class="collapse navbar-collapse" id="<?= htmlspecialchars($navbarId) ?>">
@@ -133,6 +144,12 @@ if ($navUser) {
                 <?php endforeach; ?>
 
                 <?php if ($navUser): ?>
+                    <a href="/messages" class="nav-msg-link<?= str_starts_with($currentPath, '/messages') ? ' is-active' : '' ?>"
+                       title="<?= __('Mesajlar') ?>"
+                       aria-label="<?= htmlspecialchars($navUnread > 0 ? __('Mesajlar ({count} okunmamış)', ['count' => $navUnreadText]) : __('Mesajlar')) ?>">
+                        <i class="bi bi-chat-dots" aria-hidden="true"></i><span class="d-lg-none ms-2"><?= __('Mesajlar') ?></span>
+                        <?php if ($navUnread > 0): ?><span class="nav-msg-badge" aria-hidden="true"><?= $navUnreadText ?></span><?php endif; ?>
+                    </a>
                     <div class="dropdown">
                         <button class="btn nav-user-toggle dropdown-toggle d-flex align-items-center gap-2<?= $userActive ? ' is-active' : '' ?>"
                                 type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="<?= __('Hesap menüsü') ?>">
@@ -150,6 +167,9 @@ if ($navUser) {
                                 <li>
                                     <a class="dropdown-item<?= $navIsActive($item) ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>">
                                         <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars(__($item['label'])) ?>
+                                        <?php if (($item['id'] ?? '') === 'messages' && $navUnread > 0): ?>
+                                            <span class="badge rounded-pill text-bg-primary ms-auto"><?= $navUnreadText ?><span class="visually-hidden"> <?= __('okunmamış') ?></span></span>
+                                        <?php endif; ?>
                                     </a>
                                 </li>
                             <?php endforeach; ?>
@@ -241,6 +261,52 @@ if ($navUser) {
         font-weight: 800;
     }
     .nav-user-menu { min-width: 240px; }
+    /* Hafta 14: mesaj simgesi ve okunmamış rozeti */
+    .nav-msg-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        text-decoration: none;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+    /* Mobil: menü kapalıyken okunmamış mesaj varsa ☰ butonunda kırmızı nokta */
+    .navbar-toggler.has-unread { position: relative; }
+    .navbar-toggler.has-unread::after {
+        content: "";
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #dc2626;
+        border: 2px solid #fff;
+    }
+    .nav-msg-link:hover, .nav-msg-link.is-active { border-color: #93c5fd; background: #eff6ff; color: #1e3a8a; }
+    .nav-msg-badge {
+        position: absolute;
+        top: -4px;
+        right: -6px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #dc2626;
+        color: #fff;
+        font-size: 0.66rem;
+        font-weight: 700;
+        line-height: 18px;
+        text-align: center;
+        border: 2px solid #fff;
+        box-sizing: content-box;
+    }
     /* 992–1199 px: menü tek satıra sığsın diye buton yazısı, isim ve menü bağlantılarının simgeleri gizlenir */
     @media (min-width: 992px) and (max-width: 1199.98px) {
         .nav-hide-lg { display: none; }
@@ -268,6 +334,8 @@ if ($navUser) {
         .site-navbar .dropdown-menu { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
         .site-navbar .nav-user-menu { position: static; width: 100%; margin-top: 6px; }
         .nav-user-toggle { width: 100%; justify-content: flex-start; padding: 6px 12px 6px 6px; border-radius: 12px; }
+        .nav-msg-link { width: 100%; height: auto; justify-content: flex-start; padding: 8px 12px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; }
+        .nav-msg-badge { position: static; margin-left: auto; border: 0; }
         .site-navbar .btn { width: 100%; }
     }
 </style>
