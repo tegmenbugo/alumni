@@ -25,6 +25,7 @@ class HomeController
         $yearCounts = [];
         $companyBreakdown = [];
         $mentorCount = 0;
+        $mentors = [];
         try {
             // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
             $latestJobs = array_slice(JobPosting::active(), 0, 3);
@@ -37,6 +38,10 @@ class HomeController
             $companyBreakdown = User::companyBreakdown();
             // Hafta 14: mentorluk kartındaki sayı
             $mentorCount = \App\Models\Profile::mentorCount();
+            // Hafta 14 · ilk izlenim: "Mentorlarla tanışın" vitrini (en fazla 4 kişi, e-posta gösterilmez)
+            if (\App\Models\Profile::mentorEnabled()) {
+                $mentors = array_slice(User::directory(['mentor' => '1', 'sort' => 'newest'], false), 0, 4);
+            }
         } catch (\Throwable $e) {
             // Veritabanına ulaşılamazsa ana sayfa yine açılır, sayılar "-" görünür
         }
@@ -50,6 +55,7 @@ class HomeController
             'yearCounts'     => $yearCounts,
             'companyBreakdown' => $companyBreakdown,
             'mentorCount'    => $mentorCount,
+            'mentors'        => $mentors,
             'latestJobs'     => $latestJobs,
             'showDevConsole' => $showDevConsole,
         ]);

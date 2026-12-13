@@ -27,10 +27,12 @@
         .hero-section {
             position: relative;
             color: #ffffff;
-            min-height: min(76vh, 760px);
+            min-height: min(84vh, 820px);
             display: flex;
             align-items: center;
-            padding: 96px 0;
+            /* Menü (64 px) hero'nun üzerinde saydam durduğu için hero yukarı, menünün altına uzanır */
+            margin-top: -64px;
+            padding: 160px 0 96px;
             background-color: #0b1630;
             border-radius: 0 0 30px 30px;
             overflow: hidden;
@@ -56,8 +58,19 @@
         }
         .hero-slide.is-active { opacity: 1; }
         .hero-caption { transition: opacity .6s ease; }
+        /* İlk izlenim: aktif fotoğraf çok yavaş yakınlaşır (Ken Burns), yazılar sırayla belirir */
+        .hero-slide { transform-origin: 62% 45%; will-change: opacity, transform; }
+        .hero-slide.is-active { animation: heroKenBurns 7.5s ease-out forwards; }
+        @keyframes heroKenBurns { from { transform: scale(1); } to { transform: scale(1.07); } }
+        .hero-intro > * { animation: heroIn .75s cubic-bezier(.2, .7, .2, 1) both; }
+        .hero-intro > :nth-child(2) { animation-delay: .08s; }
+        .hero-intro > :nth-child(3) { animation-delay: .18s; }
+        .hero-intro > :nth-child(4) { animation-delay: .28s; }
+        .hero-intro > :nth-child(5) { animation-delay: .4s; }
+        @keyframes heroIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) {
             .hero-slide, .hero-caption { transition: none; }
+            .hero-slide.is-active, .hero-intro > * { animation: none; }
         }
         /* Metnin okunabilirliği: soldan koyu, alttan hafif karartma */
         .hero-section::after {
@@ -214,6 +227,61 @@
             font-family: monospace;
             font-size: 0.85rem;
         }
+        /* Hafta 14 · ilk izlenim: mentor vitrini, hero'yu hatırlatan lacivert bant */
+        .mentor-band {
+            position: relative;
+            margin-top: 72px;
+            padding: 64px 0;
+            background: var(--brand-ink);
+            color: #ffffff;
+            overflow: hidden;
+        }
+        .mentor-band::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url('/assets/img/hero-courtyard-mobile.jpg') center 60% / cover no-repeat;
+            opacity: 0.12;
+            filter: grayscale(0.4);
+        }
+        .mentor-band > .container { position: relative; }
+        .mentor-band h2 { color: #ffffff; }
+        .mentor-band .section-eyebrow { color: var(--brand-gold); }
+        .mentor-band .lead-muted { color: rgba(255, 255, 255, 0.72); max-width: 560px; }
+        .mentor-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 16px;
+            padding: 22px 20px 18px;
+            text-decoration: none;
+            border-top: 3px solid var(--brand-gold);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .mentor-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28); color: #0f172a; }
+        .mentor-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+        .mentor-name { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; line-height: 1.25; }
+        .mentor-card .mentor-chip { font-size: 0.74rem; padding: 3px 10px; }
+        .mentor-cta { margin-top: auto; padding-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--brand-navy); }
+        .btn-outline-gold { border: 1px solid var(--brand-gold); color: var(--brand-gold); }
+        .btn-outline-gold:hover, .btn-outline-gold:focus { background: var(--brand-gold); color: var(--brand-ink); }
+        @media (max-width: 575.98px) {
+            .mentor-band { margin-top: 56px; padding: 48px 0; }
+        }
         .latest-job-card {
             display: block;
             height: 100%;
@@ -254,7 +322,7 @@
         @media (max-width: 991.98px) {
             .hero-section {
                 min-height: auto;
-                padding: 72px 0 88px;
+                padding: 136px 0 88px; /* 72 + menü yüksekliği */
             }
             .hero-slides {
                 width: 100%;
@@ -280,7 +348,7 @@
         }
         @media (max-width: 575.98px) {
             .hero-actions .btn { width: 100%; }
-            .hero-section { padding: 56px 0 72px; }
+            .hero-section { padding: 120px 0 72px; } /* 56 + menü yüksekliği */
         }
     </style>
 </head>
@@ -297,6 +365,7 @@
     <?php
         $navbarId = 'mainNav';
         $extraActions = '';
+        $navOverHero = true; // Hafta 14: menü hero fotoğrafının üzerinde saydam başlar
         include __DIR__ . '/partials/navbar.php';
     ?>
 
@@ -324,7 +393,7 @@
         </div>
         <div class="container">
             <div class="row">
-                <div class="col-lg-7 col-xl-6">
+                <div class="col-lg-7 col-xl-6 hero-intro">
                     <div class="eyebrow hero-eyebrow mb-3">
                         <?php if ($homeUser): ?>
                             <?= __('Tekrar hoş geldin,') ?> <?= htmlspecialchars($homeFirstName) ?>!
@@ -517,6 +586,48 @@
                     </a>
                 </div>
             <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
+    <!-- 3c. MENTORLARLA TANIŞIN (Hafta 14 · ilk izlenim): gerçek mentor verisi, e-posta gösterilmez -->
+    <?php if (!empty($mentors)): ?>
+    <section class="mentor-band" aria-labelledby="mentorBandTitle">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="eyebrow section-eyebrow mb-1"><?= __('Mentorluk') ?></div>
+                    <h2 id="mentorBandTitle" class="fw-bold h3 mb-2"><?= __('Deneyimini paylaşan mezunlarla tanışın') ?></h2>
+                    <p class="lead-muted small mb-0"><?= __('CV\'nden mülakata, staj aramaktan yurt dışında kariyere kadar sorularını, o yoldan geçmiş mezunlara ve akademisyenlere sor.') ?></p>
+                </div>
+                <a href="/users?mentor=1" class="btn btn-outline-gold btn-sm fw-semibold">
+                    <?= htmlspecialchars(__('Tüm mentorlar ({count}) →', ['count' => (int)($mentorCount ?? count($mentors))])) ?>
+                </a>
+            </div>
+            <div class="row g-3">
+                <?php foreach ($mentors as $m): ?>
+                    <?php $mTopics = array_slice(\App\Models\Profile::mentorTopicLabels($m['mentor_topics'] ?? null), 0, 3); ?>
+                    <div class="col-sm-6 col-lg-3">
+                        <a href="/users/<?= (int)$m['id'] ?>" class="mentor-card">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="mentor-avatar" style="<?= ui_avatar_style($m['name']) ?>" aria-hidden="true"><?= htmlspecialchars(ui_initials($m['name'])) ?></span>
+                                <div class="min-w-0">
+                                    <div class="mentor-name text-truncate"><?= htmlspecialchars($m['name']) ?></div>
+                                    <div class="small text-muted text-truncate">
+                                        <?= htmlspecialchars(ui_role_label($m['role'] ?? null)) ?><?= !empty($m['company']) ? ' · ' . htmlspecialchars($m['company']) : '' ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <?php foreach ($mTopics as $t): ?>
+                                    <span class="mentor-chip"><?= htmlspecialchars($t) ?></span>
+                                <?php endforeach; ?>
+                            </div>
+                            <span class="mentor-cta"><?= __('Profili gör ve mesaj gönder →') ?></span>
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         </div>
     </section>
     <?php endif; ?>
@@ -733,7 +844,11 @@
                 img.src = url;
             }
             function show(i) {
-                slides[current].classList.remove('is-active');
+                // Çıkan kare yakınlaşmanın kaldığı yerde donar (animasyon kalkınca küçülüp "zıplamasın")
+                var prev = slides[current];
+                prev.style.transform = getComputedStyle(prev).transform;
+                setTimeout(function () { prev.style.transform = ''; }, 1400);
+                prev.classList.remove('is-active');
                 slides[i].classList.add('is-active');
                 current = i;
                 if (caption) {

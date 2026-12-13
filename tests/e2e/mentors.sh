@@ -25,9 +25,15 @@ AN="Mentor Mezun Deneme"; AE=mentor.alumnus@example.com
 echo "== demo mentors and home page"
 ok "directory mentor filter works for guests" "$(code "$B/users?mentor=1")" 200
 ok "demo mentors are listed" "$(curl -s "$B/users?mentor=1" | grep -c 'badge badge-mentor' | awk '{print ($1>0)?"yes":"no"}')" yes
-ok "home links to the mentor list" "$(curl -s $B/ | grep -c 'href="/users?mentor=1"')" 1
+ok "home links to the mentor list" "$(curl -s $B/ | grep -c 'href="/users?mentor=1"' | awk '{print ($1>=1)?"yes":"no"}')" yes
 ok "home shows how many offer mentoring" "$(curl -s $B/ | grep -c 'mentorluk veriyor')" 1
 ok "unknown topic is ignored (no error)" "$(code "$B/users?topic=xyz")" 200
+HOMEPAGE=$(curl -s $B/)
+ok "home shows the 'meet the mentors' band" "$(echo "$HOMEPAGE" | grep -c 'class="mentor-band"')" 1
+ok "mentor cards link to profiles" "$(echo "$HOMEPAGE" | grep -c 'class="mentor-card"' | awk '{print ($1>=1 && $1<=4)?"yes":"no"}')" yes
+ok "mentor cards never show e-mail addresses" "$(echo "$HOMEPAGE" | sed -n '/class="mentor-band"/,/<\/section>/p' | grep -c '@')" 0
+ok "home menu starts transparent over the hero" "$(echo "$HOMEPAGE" | grep -c 'class="navbar[^"]*nav-over-hero')" 1
+ok "other pages keep the solid menu" "$(curl -s $B/jobs | grep -c 'class="navbar[^"]*nav-over-hero')" 0
 
 echo "== who can be a mentor"
 ok "alumnus edit page has the mentoring switch" "$(curl -s -b $A $B/users/$AID/edit | grep -c 'name="is_mentor"')" 1

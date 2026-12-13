@@ -986,4 +986,8 @@ return [
     'Girişimcilik' => 'Entrepreneurship',
     'Akademik kariyer' => 'Academic career',
     'Yurt dışında kariyer' => 'Working abroad',
+    'Deneyimini paylaşan mezunlarla tanışın' => 'Meet alumni who share their experience',
+    'CV\'nden mülakata, staj aramaktan yurt dışında kariyere kadar sorularını, o yoldan geçmiş mezunlara ve akademisyenlere sor.' => 'From your CV to interviews, from finding an internship to a career abroad, ask alumni and faculty who have walked that path.',
+    'Tüm mentorlar ({count}) →' => 'All mentors ({count}) →',
+    'Profili gör ve mesaj gönder →' => 'View profile and send a message →',
 ];

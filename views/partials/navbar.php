@@ -9,7 +9,9 @@
  *   - Kullanıcı açılır menüsü: Panelim, Profilim, İlanlarım, Başvurularım, Çıkış Yap
  * Emojiler yerine Bootstrap Icons kullanılır (her işletim sisteminde aynı görünür).
  *
- * Değişkenler: $navbarId (collapse id), $extraActions (sayfaya özel ek buton, isteğe bağlı)
+ * Değişkenler: $navbarId (collapse id), $extraActions (sayfaya özel ek buton, isteğe bağlı),
+ *              $navOverHero (Hafta 14: true ise menü sayfa başında hero fotoğrafının üzerinde saydam durur,
+ *              kaydırınca beyaza döner; yalnızca ana sayfa kullanır)
  */
 use App\Middlewares\AuthMiddleware;
 
@@ -20,6 +22,7 @@ $currentPath  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $navbarId     = $navbarId ?? 'dynamicNavbar';
 $extraActions = $extraActions ?? '';
 $navUser      = AuthMiddleware::user();
+$navOverHero  = !empty($navOverHero);
 // Hafta 14: okunmamış mesaj sayısı (navbar'daki mesaj simgesinde ve hesap menüsünde rozet)
 $navUnread = 0;
 if ($navUser) {
@@ -69,7 +72,7 @@ if ($navUser) {
 }
 ?>
 <a href="#main" class="visually-hidden-focusable skip-link"><?= __('Ana içeriğe atla') ?></a>
-<nav class="navbar navbar-expand-lg navbar-custom site-navbar sticky-top<?= !empty($navGroups['admin']) ? ' nav-has-admin' : '' ?>">
+<nav class="navbar navbar-expand-lg navbar-custom site-navbar sticky-top<?= !empty($navGroups['admin']) ? ' nav-has-admin' : '' ?><?= $navOverHero ? ' nav-over-hero' : '' ?>"<?= $navOverHero ? ' id="siteNav"' : '' ?>>
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
@@ -339,3 +342,47 @@ if ($navUser) {
         .site-navbar .btn { width: 100%; }
     }
 </style>
+<?php if ($navOverHero): ?>
+<style>
+    /* Hafta 14 · ilk izlenim: ana sayfada menü hero fotoğrafının üzerinde saydam (.is-solid gelince beyaz) */
+    .site-navbar.nav-over-hero { transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    .site-navbar.nav-over-hero:not(.is-solid) { background: transparent; border-bottom-color: transparent; }
+    .nav-over-hero:not(.is-solid) .navbar-brand span[style],
+    .nav-over-hero:not(.is-solid) .navbar-brand .lh-1 { color: #ffffff !important; }
+    .nav-over-hero:not(.is-solid) .brand-tagline { color: rgba(255, 255, 255, 0.72); }
+    .nav-over-hero:not(.is-solid) .nav-link,
+    .nav-over-hero:not(.is-solid) .nav-link .bi { color: rgba(255, 255, 255, 0.88); }
+    .nav-over-hero:not(.is-solid) .nav-link:hover,
+    .nav-over-hero:not(.is-solid) .nav-link.active { color: #ffffff; background: rgba(255, 255, 255, 0.14); }
+    .nav-over-hero:not(.is-solid) .nav-link:hover .bi,
+    .nav-over-hero:not(.is-solid) .nav-link.active .bi { color: #ffffff; }
+    .nav-over-hero:not(.is-solid) .lang-switch { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); }
+    .nav-over-hero:not(.is-solid) .lang-switch a.active { background: rgba(255, 255, 255, 0.22); }
+    .nav-over-hero:not(.is-solid) .btn-outline-primary { color: #ffffff; border-color: rgba(255, 255, 255, 0.6); }
+    .nav-over-hero:not(.is-solid) .btn-outline-primary:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .nav-over-hero:not(.is-solid) .btn-primary { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-ink); }
+    .nav-over-hero:not(.is-solid) .btn-primary:hover { background: #d9b764; border-color: #d9b764; color: var(--brand-ink); }
+    .nav-over-hero:not(.is-solid) .nav-msg-link { color: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+    .nav-over-hero:not(.is-solid) .nav-msg-badge { border-color: transparent; }
+    .nav-over-hero:not(.is-solid) .nav-user-toggle { background: rgba(255, 255, 255, 0.95); border-color: transparent; }
+    .nav-over-hero:not(.is-solid) .navbar-toggler { border-color: rgba(255, 255, 255, 0.5); }
+    .nav-over-hero:not(.is-solid) .navbar-toggler-icon { filter: invert(1) brightness(2); }
+    .site-navbar.nav-over-hero.is-solid { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
+</style>
+<script>
+    // Sayfa başında saydam; 40 px kaydırınca veya mobil menü açılınca beyaz zemin
+    (function () {
+        var nav = document.getElementById('siteNav');
+        if (!nav) { return; }
+        var menuOpen = false;
+        function update() { nav.classList.toggle('is-solid', menuOpen || window.scrollY > 40); }
+        window.addEventListener('scroll', update, { passive: true });
+        var collapse = nav.querySelector('.navbar-collapse');
+        if (collapse) {
+            collapse.addEventListener('show.bs.collapse', function () { menuOpen = true; update(); });
+            collapse.addEventListener('hidden.bs.collapse', function () { menuOpen = false; update(); });
+        }
+        update();
+    })();
+</script>
+<?php endif; ?>
