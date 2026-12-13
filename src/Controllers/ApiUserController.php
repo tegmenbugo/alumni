@@ -97,6 +97,10 @@ class ApiUserController
         }
         $profile = Profile::save($userId, $profileData);
         unset($profile['user_id']);
+        // Hafta 14: kendi hesabında yıl değiştiyse oturumdaki öğrenci/mezun rolü de güncellenir
+        if ($updated && AuthMiddleware::id() === $userId) {
+            $_SESSION['user']['role'] = $updated['role'];
+        }
 
         Response::json($updated + ['profile' => $profile], 200);
     }

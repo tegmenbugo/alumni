@@ -27,6 +27,7 @@ class HomeController
         $mentorCount = 0;
         $mentors = [];
         try {
+            User::syncGraduationRoles(); // Hafta 14: öğrenci/mezun ayrımı mezuniyet yılına göre güncel kalır
             // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
             $latestJobs = array_slice(JobPosting::active(), 0, 3);
             $stats['users']      = User::count();

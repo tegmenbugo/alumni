@@ -2,7 +2,7 @@
 # Mentorluk (Hafta 14): profil seçeneği ve konular, rozet, rehber ve API filtreleri, rol/durum kuralları
 source "$(dirname "$0")/lib.sh"
 D=$WORK_DIR; J='Content-Type: application/json'
-reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":2020,\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
+reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":$([ "$3" = student ] && echo 2028 || echo 2020),\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
 login() { rm -f "$1"; curl -s -o /dev/null -c "$1" -X POST $B/api/auth/login -H "$J" -d "{\"email\":\"$2\",\"password\":\"Guvenli2026!x\"}"; }
 uid() { curl -s -b "$1" $B/api/auth/me | python3 -c "import json,sys; d=json.load(sys.stdin); print((d.get('user') or d.get('data') or d)['id'])"; }
 # save <çerez> <id> <ad> <e-posta> [ek --data-urlencode alanları...] → HTTP durum kodu
@@ -10,7 +10,7 @@ save() {
     local c=$1 id=$2 name=$3 email=$4; shift 4
     local T; T=$(tok "$c" "/users/$id/edit")
     code -b "$c" -c "$c" -X POST "$B/users/$id/update" --data-urlencode "_csrf=$T" --data-urlencode "name=$name" \
-        --data-urlencode "email=$email" -d graduationYear=2020 --data-urlencode "department=Iktisat" "$@"
+        --data-urlencode "email=$email" -d graduationYear=${YEAR:-2020} --data-urlencode "department=Iktisat" "$@"
 }
 # Rehberde (mentor filtresi + isimle arama) kaç kişi listeleniyor
 listed() { curl -s -b "$1" "$B/users?$2" | grep -c 'class="fw-bold text-dark text-decoration-none"'; }
@@ -38,7 +38,7 @@ ok "other pages keep the solid menu" "$(curl -s $B/jobs | grep -c 'class="navbar
 echo "== who can be a mentor"
 ok "alumnus edit page has the mentoring switch" "$(curl -s -b $A $B/users/$AID/edit | grep -c 'name="is_mentor"')" 1
 ok "student edit page has no mentoring switch" "$(curl -s -b $S $B/users/$SID/edit | grep -c 'name="is_mentor"')" 0
-ok "student cannot become a mentor by posting the fields" "$(save $S $SID 'Mentor Ogrenci Deneme' mentor.student@example.com -d mentor_form=1 -d is_mentor=1 -d mentor_topic_cv=1)" 302
+ok "student cannot become a mentor by posting the fields" "$(YEAR=2028 save $S $SID 'Mentor Ogrenci Deneme' mentor.student@example.com -d mentor_form=1 -d is_mentor=1 -d mentor_topic_cv=1)" 302
 ok "student is not listed as a mentor" "$(listed $A 'mentor=1&q=Mentor+Ogrenci')" 0
 
 echo "== validation"

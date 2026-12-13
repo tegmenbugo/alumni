@@ -2,7 +2,7 @@
 # Site içi mesajlaşma (Hafta 14): gönderme, okunmamış rozeti, gizlilik, doğrulama, XSS, spam sınırı
 source "$(dirname "$0")/lib.sh"
 D=$WORK_DIR; J='Content-Type: application/json'
-reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":2020,\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
+reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":$([ "$3" = student ] && echo 2028 || echo 2020),\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
 login() { rm -f "$1"; curl -s -o /dev/null -c "$1" -X POST $B/api/auth/login -H "$J" -d "{\"email\":\"$2\",\"password\":\"Guvenli2026!x\"}"; }
 uid() { curl -s -b "$1" $B/api/auth/me | python3 -c "import json,sys; d=json.load(sys.stdin); print((d.get('user') or d.get('data') or d)['id'])"; }
 # send <çerez> <alıcı id> <metin> → HTTP durum kodu

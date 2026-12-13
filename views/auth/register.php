@@ -305,6 +305,8 @@
                                        class="form-control <?= !empty($errors['graduationYear']) ? 'is-invalid' : '' ?>"
                                        min="1950" max="2040" placeholder="2025"
                                        value="<?= htmlspecialchars((string)($old['graduationYear'] ?? '2025')) ?>">
+                                <!-- Hafta 14: hesap türü mezuniyet yılından belirlenir (ddd.md Kural 9.16) -->
+                                <div class="form-text"><?= __('{year} veya öncesi: Mezun hesabı. Sonrası: Öğrenci hesabı (beklenen mezuniyet yılı).', ['year' => (int)date('Y')]) ?></div>
                                 <?php if (!empty($errors['graduationYear'])): ?>
                                     <div class="invalid-feedback"><?= htmlspecialchars($errors['graduationYear']) ?></div>
                                 <?php endif; ?>
@@ -439,6 +441,14 @@
             const isStudent = document.getElementById('roleStudent')?.checked;
             const label = document.getElementById('gradYearLabel');
             if (!label) return;
+            // Öğrenci seçilince yıl geçmişte kalmışsa beklenen yıl olarak gelecek yıl önerilir (ve tersi)
+            const yearInput = document.getElementById('regGradYear');
+            const thisYear = <?= (int)date('Y') ?>;
+            if (yearInput && yearInput.value !== '') {
+                const y = parseInt(yearInput.value, 10);
+                if (isStudent && y <= thisYear) { yearInput.value = thisYear + 1; }
+                if (!isStudent && y > thisYear) { yearInput.value = thisYear; }
+            }
             label.innerHTML = isStudent
                 ? '<?= __js('Beklenen Mezuniyet Yılı <span class="text-muted fw-normal">(Opsiyonel)</span>') ?>'
                 : '<?= __js('Mezuniyet Yılı <span class="text-danger">*</span>') ?>';

@@ -25,6 +25,7 @@ class AdminController
     {
         $adminUser = AuthMiddleware::requireRole(['admin'], false);
         User::ensureAuthColumns();
+        User::syncGraduationRoles(); // Hafta 14: öğrenci/mezun ayrımı mezuniyet yılına göre
 
         $users        = User::all();
         $jobs         = JobPosting::all();

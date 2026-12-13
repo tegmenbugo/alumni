@@ -3,7 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 D=$WORK_DIR; rm -f $D/u1 $D/u2
 J='Content-Type: application/json'
-curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d '{"name":"Ogrenci Test","email":"ogr.test@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2026,"department":"Iktisat","role":"student"}'
+curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d '{"name":"Ogrenci Test","email":"ogr.test@example.com","password":"Guvenli2026!x","password_confirm":"Guvenli2026!x","graduationYear":2028,"department":"Iktisat","role":"student"}'
 curl -s -o /dev/null -c $D/u1 -X POST $B/api/auth/login -H "$J" -d '{"email":"ogr.test@example.com","password":"Guvenli2026!x"}'
 echo "== apply / duplicate / resubmit"
 ok "apply with bad CV url -> 422" "$(code -b $D/u1 -X POST $B/api/jobs/2/applications -H "$J" -d '{"cover_letter":"x","resume_url":"javascript:alert(1)"}')" 422

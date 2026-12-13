@@ -280,6 +280,10 @@ class AuthController
 
         // 4. Oturum Bilgilerini Kaydet (password_hash asla eklenmez)
         LoginAttempt::clear($email);
+        // Hafta 14: mezuniyet yılı geçtiyse öğrenci hesabı girişte "mezun" olur (rol oturuma doğru yazılsın)
+        if (User::syncGraduationRoles((int)$user['id']) > 0) {
+            $user = User::find((int)$user['id']) ?? $user;
+        }
         $_SESSION['user'] = [
             'id'     => (int)$user['id'],
             'name'   => $user['name'],
@@ -415,6 +419,9 @@ class AuthController
         // API tarafında da session başlat (Postman cookie jar kullanıyorsa)
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
+        }
+        if (User::syncGraduationRoles((int)$user['id']) > 0) {
+            $user = User::find((int)$user['id']) ?? $user;
         }
         $_SESSION['user'] = [
             'id'     => (int)$user['id'],

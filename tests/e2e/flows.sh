@@ -2,7 +2,7 @@
 # İlan/başvuru akışı, profil, sayfalama ve admin araması (Hafta 14 · ikinci geri bildirim turu)
 source "$(dirname "$0")/lib.sh"
 D=$WORK_DIR; J='Content-Type: application/json'
-reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":2020,\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
+reg() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":$([ "$3" = student ] && echo 2028 || echo 2020),\"department\":\"Iktisat\",\"role\":\"$3\"}"; }
 login() { rm -f "$1"; curl -s -o /dev/null -c "$1" -X POST $B/api/auth/login -H "$J" -d "{\"email\":\"$2\",\"password\":\"Guvenli2026!x\"}"; }
 reg "Ilan Sahibi Akis" owner.flow@example.com alumnus
 reg "Baska Mezun Akis" other.flow@example.com alumnus
@@ -172,5 +172,26 @@ ok "changing the email resets verification" "$(db_val "SELECT COUNT(*) FROM user
 ok "new address gets a link" "$(docker exec "$CONTAINER" sh -c "grep -c 'verify.changed@example.com.*doğrulayın' /var/www/html/logs/mail.log")" 1
 T=$(tok $V /account)
 ok "resend right away is throttled (redirect, no new mail)" "$(code -b $V -X POST $B/verify-email/resend --data-urlencode "_csrf=$T")/$(docker exec "$CONTAINER" sh -c "grep -c 'verify.changed@example.com.*doğrulayın' /var/www/html/logs/mail.log")" "302/1"
+
+echo "== student / alumnus follows the graduation year (this year: $(date +%Y))"
+role_of() { curl -s -b "$1" $B/api/auth/me | python3 -c "import json,sys; d=json.load(sys.stdin); print((d.get('user') or d.get('data') or d)['role'])"; }
+regy() { curl -s -o /dev/null -X POST $B/api/auth/register -H "$J" -d "{\"name\":\"$1\",\"email\":\"$2\",\"password\":\"Guvenli2026!x\",\"password_confirm\":\"Guvenli2026!x\",\"graduationYear\":\"$3\",\"department\":\"Iktisat\",\"role\":\"$4\"}"; }
+db_role() { docker exec "$CONTAINER" php -r '$db=new PDO("sqlite:/var/www/html/data/alumni.sqlite"); $s=$db->prepare("SELECT role FROM users WHERE email = ?"); $s->execute([$argv[1]]); echo $s->fetchColumn();' "$1"; }
+regy "Yili Gecmis Ogrenci" past.student@example.com 2020 student
+regy "Gelecek Yil Mezun" future.alumnus@example.com 2029 alumnus
+regy "Yilsiz Ogrenci" noyear.student@example.com "" student
+P1=$D/yr1; P2=$D/yr2; P3=$D/yr3
+login $P1 past.student@example.com; login $P2 future.alumnus@example.com; login $P3 noyear.student@example.com
+ok "student with a past graduation year is saved as alumnus" "$(role_of $P1)" alumnus
+ok "alumnus with a future graduation year is saved as student" "$(role_of $P2)" student
+ok "student without a graduation year stays student" "$(role_of $P3)" student
+F2=$(curl -s -b $P2 $B/api/auth/me | python3 -c "import json,sys; d=json.load(sys.stdin); print((d.get('user') or d.get('data') or d)['id'])")
+curl -s -o /dev/null -b $P2 -c $P2 -X PATCH $B/api/users/$F2 -H "$J" -d '{"graduationYear":2024}'
+ok "changing the year to a past one makes the account alumnus (session too)" "$(role_of $P2)" alumnus
+db_exec "UPDATE users SET role = 'student' WHERE email = 'past.student@example.com'"
+curl -s -o /dev/null $B/users
+ok "directory visit moves graduated students to alumnus" "$(db_role past.student@example.com)" alumnus
+ok "faculty accounts are not touched" "$(db_role dr.aydin@iu.edu.tr)" faculty
+ok "register form explains the rule" "$(curl -s $B/register | grep -c "$(date +%Y) veya öncesi: Mezun hesabı")" 1
 
 summary

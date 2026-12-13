@@ -995,4 +995,6 @@ return [
     'Süleymaniye, Beyazıt Kampüsü ve Haliç: üniversitenin merkez kampüsü tarihi yarımadanın ortasında.' => 'Süleymaniye, the Beyazıt Campus and the Golden Horn: the university\'s main campus sits in the middle of the historic peninsula.',
     'Mezun ve akademisyenler profillerinde mentorluk verdikleri konuları belirtebilir; öğrenciler rehberde mentorları konuya göre bulabilir.' => 'Alumni and faculty can list the topics they mentor on in their profiles; students can find mentors by topic in the directory.',
     'Üyeler birbirine site içinden mesaj gönderebilir; okunmamış mesajlar menüde görünür.' => 'Members can message each other on the site; unread messages show in the menu.',
+    '{year} veya öncesi: Mezun hesabı. Sonrası: Öğrenci hesabı (beklenen mezuniyet yılı).' => '{year} or earlier: alumni account. Later: student account (expected graduation year).',
+    '{year} veya öncesi: Mezun. Sonrası: Öğrenci (beklenen yıl).' => '{year} or earlier: Alumni. Later: Student (expected year).',
 ];

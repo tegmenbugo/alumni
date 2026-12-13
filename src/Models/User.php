@@ -592,6 +592,63 @@ class User
     /**
      * Yeni kullanıcı kaydı oluşturur (Parola Bcrypt ile hashlenir).
      */
+    // -------------------------------------------------------------------------
+    // ÖĞRENCİ / MEZUN AYRIMI (Hafta 14, ddd.md Kural 9.16)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Öğrenci ve mezun hesaplarında rol mezuniyet yılından türetilir: yıl içinde bulunulan yıl veya
+     * öncesiyse "alumnus", sonrasıysa "student". Yıl boşsa ya da rol akademisyen/admin ise rol değişmez.
+     */
+    public static function roleForGraduationYear(string $role, mixed $year): string
+    {
+        if (!in_array($role, ['student', 'alumnus'], true)) {
+            return $role;
+        }
+        $year = trim((string)$year);
+        if ($year === '' || !ctype_digit($year)) {
+            return $role;
+        }
+        return (int)$year <= (int)date('Y') ? 'alumnus' : 'student';
+    }
+
+    /**
+     * Veritabanındaki öğrenci/mezun rollerini mezuniyet yılına göre düzeltir (yeni yıla girince
+     * mezun olan öğrenciler kendiliğinden "mezun" olur). Önce yalnızca okur; uyumsuz kayıt yoksa yazmaz.
+     * $userId verilirse yalnızca o kullanıcı. Etkilenen kayıt sayısını döner.
+     */
+    public static function syncGraduationRoles(?int $userId = null): int
+    {
+        static $doneForAll = false;
+        if ($userId === null && $doneForAll) {
+            return 0;
+        }
+        try {
+            $db = self::getDb();
+            $one = $userId !== null ? ' AND id = :id' : '';
+            $y = (int)date('Y');
+            $params = [':y1' => $y, ':y2' => $y] + ($userId !== null ? [':id' => $userId] : []);
+            // Aynı adlı parametre bir sorguda iki kez kullanılamaz (PDO, emülasyon kapalı): :y1, :y2, :y3
+            $mismatch = "graduationYear IS NOT NULL AND ((role = 'student' AND graduationYear <= :y1) OR (role = 'alumnus' AND graduationYear > :y2))";
+
+            $check = $db->prepare("SELECT COUNT(*) FROM users WHERE {$mismatch}{$one}");
+            $check->execute($params);
+            if ((int)$check->fetchColumn() === 0) {
+                $doneForAll = $doneForAll || $userId === null;
+                return 0;
+            }
+            $stmt = $db->prepare("
+                UPDATE users SET role = CASE WHEN graduationYear <= :y3 THEN 'alumnus' ELSE 'student' END
+                WHERE {$mismatch}{$one}
+            ");
+            $stmt->execute($params + [':y3' => $y]);
+            $doneForAll = $doneForAll || $userId === null;
+            return $stmt->rowCount();
+        } catch (\PDOException $e) {
+            return 0; // senkron başarısız olsa da sayfa açılır
+        }
+    }
+
     public static function register(array $data): array
     {
         self::ensureAuthColumns();
@@ -600,6 +657,8 @@ class User
         $role = in_array($data['role'] ?? 'alumnus', ['alumnus', 'student'], true)
             ? $data['role']
             : 'alumnus';
+        // Hafta 14: öğrenci/mezun ayrımı mezuniyet yılından türetilir (yıl geçtiyse mezun)
+        $role = self::roleForGraduationYear($role, $data['graduationYear'] ?? null);
 
         $stmt = $db->prepare("
             INSERT INTO users (name, email, password_hash, graduationYear, department, company, role, status) 
@@ -737,6 +796,7 @@ class User
             ':company'        => isset($data['company']) ? trim($data['company']) : null
         ]);
 
+        self::syncGraduationRoles($id); // yıl değiştiyse öğrenci/mezun rolü de güncellenir
         return self::find($id);
     }
 
@@ -783,6 +843,7 @@ class User
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
 
+        self::syncGraduationRoles($id);
         return self::find($id);
     }
 
@@ -800,6 +861,7 @@ class User
         $allowedStatuses = ['active', 'pending', 'suspended'];
 
         $safeRole   = in_array($role, $allowedRoles, true) ? $role : $existing['role'];
+        $safeRole   = self::roleForGraduationYear($safeRole, $existing['graduationYear'] ?? null);
         $safeStatus = in_array($status, $allowedStatuses, true) ? $status : $existing['status'];
 
         $db = self::getDb();
@@ -824,6 +886,7 @@ class User
         $allowedStatuses = ['active', 'pending', 'suspended'];
 
         $role   = in_array($data['role'] ?? 'alumnus', $allowedRoles, true) ? $data['role'] : 'alumnus';
+        $role   = self::roleForGraduationYear($role, $data['graduationYear'] ?? null);
         $status = in_array($data['status'] ?? 'active', $allowedStatuses, true) ? $data['status'] : 'active';
         $plain  = trim((string)($data['password'] ?? ''));
         $hash   = $plain !== '' ? password_hash($plain, PASSWORD_BCRYPT) : password_hash('Alumni2026!', PASSWORD_BCRYPT);

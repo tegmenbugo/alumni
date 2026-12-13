@@ -32,6 +32,7 @@ class UserController
      */
     public function index(): void
     {
+        User::syncGraduationRoles(); // Hafta 14: yılı geçen öğrenciler rehberde "Mezun" görünsün
         // Hafta 13 (Feedback 4): Arama + rol / mezuniyet yılı / bölüm filtreleri ve sıralama
         $filters = [
             'q'          => trim((string)($_GET['q'] ?? '')),
@@ -229,6 +230,8 @@ class UserController
         $authUser = AuthMiddleware::user();
         if ($authUser && (int)$authUser['id'] === $userId) {
             $_SESSION['user']['name']  = $account['name'];
+            // Hafta 14: mezuniyet yılı değiştiyse öğrenci/mezun rolü de değişmiş olabilir
+            $_SESSION['user']['role']  = (User::find($userId) ?? $user)['role'];
             $_SESSION['user']['email'] = $account['email'];
         }
 
