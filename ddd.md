@@ -1008,6 +1008,7 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 | `020_create_messages_table.sql` | (Hafta 14) Site içi mesajlaşma tablosu ([Bölüm 4.11](#411-messages-tablosu-site-içi-mesajlaşma---hafta-14), [Bölüm 9.14](#messaging-rules)). `Message` modeli ilk kullanımda da otomatik oluşturur. | `messages` |
 | `021_add_mentor_fields_to_profiles.sql` | (Hafta 14) `profiles.is_mentor` ve `profiles.mentor_topics` sütunları ([Bölüm 9.15](#mentor-rules)). Kurgusal demo hesaplar mentor olarak işaretlenir. Sütunlar yalnızca migrasyonla eklenir; yoksa özellik kapalı sayılır. | `profiles` |
 | `022_rename_bmo_internship_title.sql` | (Hafta 14) Canlıda girilmiş BMO LTD.ŞTİ staj ilanının başlığı "Mobile Development Stajyeri" yapılır, İngilizce başlık (`title_en`) "Mobile Development Intern" olarak eklenir. Kayıt yoksa satır değişmez. | `job_postings` |
+| `023_fix_bmo_internship_location.sql` | (Hafta 14) Aynı ilanın konumu "İstanbul Şişli" yerine "Şişli, İstanbul" yapılır (ilçe, il). İngilizcede yer adı sözlüğü "Sisli, Istanbul" gösterir. Kayıt yoksa satır değişmez. | `job_postings` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:
