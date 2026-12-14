@@ -141,6 +141,7 @@ if (!function_exists('ui_initials')) {
             'fiskobirlik'           => 'fiskobirlik',
             'fisko birlik'          => 'fiskobirlik',
             ' bmo '                 => 'bmo', // boşluklu: kelime içinde geçen "bmo" eşleşmesin
+            'chobani'               => 'chobani',
         ];
         $name = trim((string)$name);
         if ($name === '') {
