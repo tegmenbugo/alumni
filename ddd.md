@@ -346,6 +346,36 @@ Kayıt ve şifre sıfırlama isteklerini IP başına sayar (her ikisi de e-posta
 | `created_at` | `DATETIME` | NOT NULL | - | Gönderilme zamanı |
 | `read_at` | `DATETIME` | NULL | `NULL` | Alıcının okuduğu zaman. `NULL` = okunmamış (navbar rozeti). |
 
+### 4.12. `events` ve `event_attendees` Tabloları (Etkinlikler - Hafta 14)
+Mezun buluşması, kariyer günü, seminer ve atölyeler ile "Katılacağım" kayıtları. Migrasyon: `024_create_events_tables.sql`. Kurallar: [Bölüm 9.17](#event-rules). Saatler **İstanbul saatiyle** (düzenleyicinin girdiği duvar saati) saklanır, karşılaştırmalar da İstanbul saatine göre yapılır (`Event::now()`).
+
+**`events`**
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Etkinlik ID |
+| `created_by_user_id` | `INTEGER` | NULL, FK → `users(id)` ON DELETE SET NULL | - | Düzenleyen (akademisyen/admin). Hesap silinirse etkinlik kalır. |
+| `title` / `title_en` | `VARCHAR(120)` | `title` NOT NULL | - | Başlık (3–120) ve isteğe bağlı İngilizce başlık |
+| `description` / `description_en` | `TEXT` | `description` NOT NULL | - | Açıklama (10–5000) ve isteğe bağlı İngilizce açıklama |
+| `event_type` | `VARCHAR(20)` | NOT NULL | `'meetup'` | `meetup`, `career`, `seminar`, `workshop` |
+| `format` | `VARCHAR(20)` | NOT NULL | `'in_person'` | `in_person` (yüz yüze), `online`, `hybrid` |
+| `location` | `VARCHAR(150)` | NULL | - | Yer (yüz yüze ve hibritte zorunlu, çevrim içide saklanmaz) |
+| `online_url` | `VARCHAR(255)` | NULL | - | Katılım bağlantısı (çevrim içi ve hibritte zorunlu, yalnızca `http(s)`). Yalnızca katılımcılara gösterilir. |
+| `starts_at` | `DATETIME` | NOT NULL, INDEX | - | Başlangıç (İstanbul saati) |
+| `ends_at` | `DATETIME` | NULL | - | Bitiş (isteğe bağlı, başlangıçtan sonra) |
+| `capacity` | `INTEGER` | NULL | - | Kontenjan (1–10000). `NULL` = sınırsız. |
+| `status` | `VARCHAR(20)` | NOT NULL | `'active'` | `active` veya `cancelled` |
+| `created_at` / `updated_at` | `DATETIME` | `created_at` NOT NULL | - | Oluşturma / son değişiklik |
+
+**`event_attendees`**
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Kayıt ID |
+| `event_id` | `INTEGER` | NOT NULL, FK → `events(id)` ON DELETE CASCADE, UNIQUE (`event_id`, `user_id`) | - | Etkinlik |
+| `user_id` | `INTEGER` | NOT NULL, FK → `users(id)` ON DELETE CASCADE, INDEX | - | Katılımcı (bir etkinliğe bir kez) |
+| `created_at` | `DATETIME` | NOT NULL | - | Kayıt zamanı |
+
 ---
 
 ## 💻 5. Veri Tanımlama Dili (DDL - Data Definition Language)
@@ -968,6 +998,19 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 3. **Yıl değişince:** `User::syncGraduationRoles()` uyumsuz kayıtları düzeltir; ana sayfa, mezun rehberi, admin paneli ve girişte çalışır. Önce yalnızca okur, uyumsuz kayıt yoksa veritabanına yazmaz. Böylece ör. 2027'ye girildiğinde beklenen yılı 2027 olan öğrenciler kendiliğinden mezun olur (ilan yayınlama yetkisi kazanır). Mevcut veriler deploy sonrası ilk ziyarette düzelir; ayrı bir migrasyon yoktur (yıl hesabı SQLite/MySQL arasında farklıdır).
 4. **Formlar:** Kayıt ve profil formunda yılın altında kural yazar ("2026 veya öncesi: Mezun"). Kayıt formunda Öğrenci seçilip geçmiş bir yıl girilmişse alan gelecek yıla, Mezun seçilip gelecek bir yıl girilmişse içinde bulunulan yıla çekilir.
 
+<a id="event-rules"></a>
+### 9.17. Etkinlikler (Hafta 14)
+
+1. **Rotalar:** `GET /events` (yaklaşan etkinlikler en yakın önce, altta geçmiş etkinlikler; `?type=meetup|career|seminar|workshop`, giriş yapana `?mine=1` "Katılacaklarım"), `GET /events/{id}`, `GET /events/new` + `POST /events`, `GET|POST /events/{id}/edit`, `POST /events/{id}/cancel` (iptal / yeniden etkinleştir), `POST /events/{id}/delete`, `POST /events/{id}/attend`, `POST /events/{id}/leave`, `GET /events/{id}/calendar.ics`. Navbar'da "Etkinlikler", ana sayfada en yakın 3 aktif etkinlik.
+2. **Görünürlük:** Liste ve detay herkese açıktır. Katılımcı adları yalnızca giriş yapanlara gösterilir (misafir yalnızca sayıyı görür). Çevrim içi katılım bağlantısı yalnızca katılımcılara ve etkinliği yönetebilenlere gösterilir; misafirin takvim dosyasında da bağlantı yoktur.
+3. **Oluşturma ve yönetim:** Etkinliği aktif **akademisyen** ve **admin** oluşturur (öğrenci/mezun → `403`). `EMAIL_VERIFICATION_REQUIRED=true` iken akademisyenin e-postası doğrulanmış olmalıdır. Düzenleme, iptal ve silme: etkinliği oluşturan akademisyen veya admin. Yetki kararı oturumdaki değil veritabanındaki güncel rol ve durumla verilir.
+4. **Doğrulama (`422`):** Başlık 3–120, açıklama 10–5000 karakter. Tür ve biçim sabit listeden. Yüz yüze/hibritte yer, çevrim içi/hibritte `http(s)` bağlantı zorunlu (`javascript:` gibi adresler reddedilir). Başlangıç geçerli ve ileri bir tarih (düzenlemede başlangıç değiştirilmediyse bu kontrol yapılmaz), bitiş başlangıçtan sonra. Kontenjan 1–10000 ve kayıtlı katılımcı sayısından az olamaz.
+5. **Katılım:** Giriş yapmış aktif hesap "Katılacağım" der. İptal edilmiş, başlamış veya kontenjanı dolmuş etkinliğe kayıt olunamaz. Kontenjan kontrolü ekleme ile aynı SQL sorgusunda yapılır (iki kişi son yere aynı anda kayıt olamaz), aynı kişi ikinci kez eklenmez (UNIQUE). Başlamamış etkinlikte katılım geri alınabilir.
+6. **İptal ve geçmiş etkinlikler:** İptal edilen etkinlik listede üstü çizili ve "İptal edildi" etiketiyle kalır, ana sayfada gösterilmez. Bitmiş etkinlikler (bitiş yoksa başlangıç geçmişse) "Geçmiş Etkinlikler"e iner; katılmış olan "Katıldınız" görür. Geçmiş etkinlik düzenlenemez ve yeniden etkinleştirilemez.
+7. **Takvim:** `calendar.ics` RFC 5545 dosyasıdır; saatler İstanbul saatinden UTC'ye çevrilir, uzun satırlar 75 bayttan katlanır.
+8. **Güvenlik:** Tüm formlar CSRF korumalıdır, metinler `htmlspecialchars` ile basılır, harici bağlantı `rel="noopener noreferrer nofollow"` ile açılır.
+9. **Demo veri:** Migrasyon 024, kurgusal demo akademisyen Dr. Ahmet Aydın adına 5 örnek etkinlik ekler (biri geçmiş). Açıklamalarında örnek etkinlik oldukları yazar, çevrim içi bağlantılar `example.com` adresidir.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -1009,6 +1052,7 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 | `021_add_mentor_fields_to_profiles.sql` | (Hafta 14) `profiles.is_mentor` ve `profiles.mentor_topics` sütunları ([Bölüm 9.15](#mentor-rules)). Kurgusal demo hesaplar mentor olarak işaretlenir. Sütunlar yalnızca migrasyonla eklenir; yoksa özellik kapalı sayılır. | `profiles` |
 | `022_rename_bmo_internship_title.sql` | (Hafta 14) Canlıda girilmiş BMO LTD.ŞTİ staj ilanının başlığı "Mobile Development Stajyeri" yapılır, İngilizce başlık (`title_en`) "Mobile Development Intern" olarak eklenir. Kayıt yoksa satır değişmez. | `job_postings` |
 | `023_fix_bmo_internship_location.sql` | (Hafta 14) Aynı ilanın konumu "İstanbul Şişli" yerine "Şişli, İstanbul" yapılır (ilçe, il). İngilizcede yer adı sözlüğü "Sisli, Istanbul" gösterir. Kayıt yoksa satır değişmez. | `job_postings` |
+| `024_create_events_tables.sql` | (Hafta 14) Etkinlikler: `events` ve `event_attendees` tabloları ([Bölüm 4.12](#412-events-ve-event_attendees-tabloları-etkinlikler---hafta-14), [Bölüm 9.17](#event-rules)) ve kurgusal demo akademisyen adına 5 örnek etkinlik. | `events`, `event_attendees` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:
