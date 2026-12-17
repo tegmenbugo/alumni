@@ -71,7 +71,7 @@ if ($navUser) {
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/" style="gap: 10px;">
             <span style="color: #1e3a8a;"><?php $gateLogoHeight = 34; include __DIR__ . '/gate_logo.php'; ?></span>
-            <div>
+            <div class="brand-text">
                 <div class="lh-1" style="font-size: 1.1rem; color: #1e3a8a;"><?= __('Alumni Tracking') ?></div>
                 <!-- Alt başlık: büyük harf + harf aralığı ile "Alumni Tracking" genişliğine hizalı (ölçüm: ~136px) -->
                 <small class="d-none d-sm-block brand-tagline"><?= __('İstanbul Üniversitesi') ?></small>
@@ -305,17 +305,23 @@ if ($navUser) {
         border: 2px solid #fff;
         box-sizing: content-box;
     }
-    /* 992–1199 px: menü tek satıra sığsın diye buton yazısı, isim ve menü bağlantılarının simgeleri gizlenir */
+    /* 992–1199 px: menü tek satıra sığsın diye buton yazısı, isim ve menü bağlantılarının simgeleri gizlenir.
+       Hafta 14: "Etkinlikler" eklenince yer kalmadı, bu aralıkta logonun yanındaki yazı da gizlenir (logo kalır) */
     @media (min-width: 992px) and (max-width: 1199.98px) {
         .nav-hide-lg { display: none; }
+        .site-navbar .brand-text { display: none; }
         .site-navbar .navbar-nav .nav-link > .bi { display: none; }
         .site-navbar .navbar-nav.ms-lg-4 { margin-left: 1rem !important; }
         .site-navbar .nav-link { padding: 6px 8px !important; }
         .nav-user-toggle { padding-right: 8px; }
     }
-    /* 1200–1399 px: Yönetim menüsü olan hesapta (admin) bir menü fazla, simgeler gizlenir ki taşmasın */
+    /* 1200–1399 px: menü bağlantılarının simgeleri gizlenir ki taşmasın (önce yalnızca admin içindi,
+       Hafta 14'te "Etkinlikler" eklenince giriş yapmış tüm hesaplarda gerekti) */
     @media (min-width: 1200px) and (max-width: 1399.98px) {
-        .site-navbar.nav-has-admin .navbar-nav .nav-link > .bi { display: none; }
+        .site-navbar .navbar-nav .nav-link > .bi { display: none; }
+        /* Admin'de "Yönetim" menüsü de var: bağlantı aralıkları biraz daralır */
+        .site-navbar.nav-has-admin .navbar-nav.ms-lg-4 { margin-left: 1rem !important; }
+        .site-navbar.nav-has-admin .nav-link { padding: 6px 7px !important; }
     }
     /* Küçük telefonlar: logo + bayraklar + ☰ tek satıra sığsın */
     @media (max-width: 389.98px) {

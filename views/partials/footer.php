@@ -24,6 +24,7 @@
                 <div class="site-footer-heading"><?= __('Portal') ?></div>
                 <ul class="list-unstyled mb-0 d-grid gap-1">
                     <li><a href="/jobs"><?= __('Kariyer &amp; İlanlar') ?></a></li>
+                    <li><a href="/events"><?= __('Etkinlikler') ?></a></li>
                     <li><a href="/users"><?= __('Mezun Rehberi') ?></a></li>
                     <li><a href="/about"><?= __('Hakkında') ?></a></li>
                     <li><a href="/privacy"><?= __('Gizlilik') ?></a></li>
