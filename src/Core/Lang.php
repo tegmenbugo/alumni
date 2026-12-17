@@ -96,10 +96,11 @@ class Lang
     /**
      * Aynı sayfanın diğer dildeki adresi (dil seçici için).
      */
-    public static function switchUrl(string $lang): string
+    public static function switchUrl(string $lang, bool $keepQuery = true): string
     {
         $path  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-        $query = $_GET;
+        // Hata sayfaları sorgu metnini taşımaz: 404 adresteki ?reason gibi metinleri sayfaya geri yazmamalı
+        $query = $keepQuery ? $_GET : [];
         $query['lang'] = $lang;
         return $path . '?' . http_build_query($query);
     }

@@ -2,14 +2,15 @@
 /**
  * Dil seçici (bayraklar) - Hafta 13 · i18n
  * Navbar'da iki yerde kullanılır: mobilde ☰ düğmesinin yanında, masaüstünde menünün içinde.
- * Değişkenler: $langSwitchId (SVG id son eki, sayfada benzersiz olmalı), $langSwitchClass (ek CSS sınıfları)
+ * Değişkenler: $langSwitchId (SVG id son eki, sayfada benzersiz olmalı), $langSwitchClass (ek CSS sınıfları),
+ *              $langSwitchPathOnly (true: bağlantı sorgu metnini taşımaz, hata sayfaları kullanır)
  * Bayraklar SVG'dir: emoji bayraklar Windows'ta harf olarak ("TR", "GB") görünür.
  */
 $navLang = \App\Core\Lang::current();
 $langSwitchId = $langSwitchId ?? '';
 ?>
 <div class="lang-switch <?= $langSwitchClass ?? '' ?>" role="group" aria-label="Dil / Language">
-    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl('tr')) ?>" class="<?= $navLang === 'tr' ? 'active' : '' ?>" hreflang="tr" lang="tr" title="Türkçe" <?= $navLang === 'tr' ? 'aria-current="true"' : '' ?>>
+    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl('tr', empty($langSwitchPathOnly))) ?>" class="<?= $navLang === 'tr' ? 'active' : '' ?>" hreflang="tr" lang="tr" title="Türkçe" <?= $navLang === 'tr' ? 'aria-current="true"' : '' ?>>
         <svg class="lang-flag" viewBox="0 0 1200 800" aria-hidden="true" focusable="false">
             <rect width="1200" height="800" fill="#E30A17"/>
             <circle cx="425" cy="400" r="200" fill="#fff"/>
@@ -18,7 +19,7 @@ $langSwitchId = $langSwitchId ?? '';
         </svg>
         <span class="visually-hidden">Türkçe</span>
     </a>
-    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl('en')) ?>" class="<?= $navLang === 'en' ? 'active' : '' ?>" hreflang="en" lang="en" title="English" <?= $navLang === 'en' ? 'aria-current="true"' : '' ?>>
+    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl('en', empty($langSwitchPathOnly))) ?>" class="<?= $navLang === 'en' ? 'active' : '' ?>" hreflang="en" lang="en" title="English" <?= $navLang === 'en' ? 'aria-current="true"' : '' ?>>
         <svg class="lang-flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
             <clipPath id="ukFlagClip<?= $langSwitchId ?>"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
             <clipPath id="ukFlagDiag<?= $langSwitchId ?>"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
