@@ -127,6 +127,33 @@ class HomeController
         return ($https ? 'https' : 'http') . '://' . $host;
     }
 
+    /**
+     * GET /manifest.webmanifest - PWA manifest (Hafta 14 geri bildirim). Telefonda "Ana Ekrana Ekle" yapılınca site
+     * tarayıcı çubuğu olmadan, kapı simgesi ve lacivert tema rengiyle açılır. Ad ve açıklama seçili dile göredir.
+     * Çevrimdışı çalışma (service worker) yoktur: sayfalar her zaman sunucudan güncel gelir.
+     */
+    public function manifest(): void
+    {
+        header('Content-Type: application/manifest+json; charset=utf-8');
+        header('Cache-Control: no-cache');
+        echo json_encode([
+            'name'             => __('Alumni Tracking System · İstanbul Üniversitesi'),
+            'short_name'       => 'Alumni',
+            'description'      => __('İstanbul Üniversitesi öğrencileri ve mezunları için mezun ağı, iş ve staj ilanları portalı.'),
+            'lang'             => \App\Core\Lang::current(),
+            'start_url'        => '/',
+            'scope'            => '/',
+            'display'          => 'standalone',
+            'background_color' => '#f8fafc',
+            'theme_color'      => '#1e3a8a',
+            'icons'            => [
+                ['src' => '/assets/img/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => '/assets/img/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => '/assets/img/icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    }
+
     /** GET /robots.txt - Herkese açık sayfalar taranır; hesap, panel, yönetim ve API alanları taranmaz */
     public function robots(): void
     {

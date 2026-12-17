@@ -21,6 +21,9 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
     <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
     <link rel="icon" href="/assets/img/favicon-32.png?v=2" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+    <!-- Hafta 14: "Ana Ekrana Ekle" ile uygulama gibi açılır (PWA manifest) -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Alumni">
     <!-- Bootstrap Icons: sitedeki tüm ikonlar (emojiler yerine) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Tipografi (Hafta 14 cilası): başlıklar Fraunces (serif), gövde Inter. Fontsource / jsDelivr üzerinden;
@@ -240,6 +243,38 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         .ann-excerpt { color: #64748b; font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .ann-arrow { color: #cbd5e1; align-self: center; transition: transform .15s ease, color .15s ease; }
         .ann-row:hover .ann-arrow { color: var(--brand-navy); transform: translateX(3px); }
+        /* Hafta 14 · Gezinme yolu (lacivert başlıkların üstünde): ince, açık renk, altın ayraç */
+        .site-breadcrumb { display: flex; margin-bottom: 14px; font-size: 0.8rem; }
+        .site-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; list-style: none; margin: 0; padding: 0; }
+        .site-breadcrumb li { display: inline-flex; align-items: center; color: rgba(255, 255, 255, 0.9); min-width: 0; }
+        .site-breadcrumb li + li::before { content: "/"; margin: 0 8px; color: var(--brand-gold); opacity: 0.85; }
+        .site-breadcrumb a { color: rgba(255, 255, 255, 0.7); text-decoration: none; }
+        .site-breadcrumb a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+        .site-breadcrumb li[aria-current] span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
+        /* Hafta 14 geri bildirim · Yazdırma / PDF: menü, dil seçici, footer, butonlar ve formlar gizlenir;
+           lacivert başlıklar beyaz zemine siyah yazıya döner, harici bağlantıların adresi yanına yazılır.
+           Bootstrap bu dosyadan sonra yüklendiği için !important gerekir (yalnızca baskıda). */
+        @media print {
+            @page { margin: 16mm 14mm; }
+            body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
+            .site-navbar, .site-footer, .skip-link, .lang-switch, .site-breadcrumb, .btn, form, .alert,
+            .navbar-toggler, #apply-card, #applications-card, #rsvp, .d-print-none, .sticky-top .btn { display: none !important; }
+            .photo-band::before { display: none !important; }
+            .photo-band, .page-header, .job-detail-header, .profile-header, .event-header, .ann-header, .error-hero {
+                background: none !important; color: #000000 !important; padding: 0 0 12px !important;
+                margin: 0 0 12px !important; border-radius: 0 !important; border-bottom: 2px solid #1e3a8a !important; text-align: left !important;
+            }
+            /* "html body" önekli seçiciler Bootstrap'ın !important yardımcılarını (.text-white, .bg-success) geçer */
+            html body .photo-band *, html body .page-header *, html body .job-detail-header *, html body .profile-header *,
+            html body .event-header *, html body .ann-header * { color: #000000 !important; }
+            html body .badge, html body .tag { border: 1px solid #94a3b8 !important; background: none !important; color: #000000 !important; }
+            main, .container { max-width: 100% !important; margin-top: 0 !important; padding: 0 !important; }
+            .card, .card-custom, .profile-card, .ann-article, .event-card, .job-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+            .col-lg-7, .col-lg-8, .col-lg-9 { flex: 0 0 100% !important; max-width: 100% !important; }
+            a { color: #000000 !important; text-decoration: none !important; }
+            main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #475569; word-break: break-all; }
+            [data-reveal] { opacity: 1 !important; transform: none !important; }
+        }
     </style>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">

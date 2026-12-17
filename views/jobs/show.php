@@ -70,6 +70,7 @@
     <!-- Header Bölümü -->
     <header class="job-detail-header photo-band" style="--band-photo: url('/assets/img/hero-suleymaniye-mobile.jpg'); --band-pos: center 45%;">
         <div class="container">
+            <?php $crumbs = [[__('Ana Sayfa'), '/'], [__('Kariyer & İlanlar'), '/jobs'], [__field($job, 'title'), null]]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div class="flex-grow-1">
                     <div class="d-flex flex-wrap gap-2 mb-2">

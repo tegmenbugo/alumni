@@ -74,7 +74,7 @@ $maxShown    = 24;
 
     <header class="event-header photo-band" style="--band-photo: url('/assets/img/hero-courtyard-mobile.jpg'); --band-pos: center 40%;">
         <div class="container">
-            <a href="/events" class="text-white text-decoration-none small opacity-75"><i class="bi bi-arrow-left" aria-hidden="true"></i> <?= __('Etkinlikler') ?></a>
+            <?php $crumbs = [[__('Ana Sayfa'), '/'], [__('Etkinlikler'), '/events'], [__field($event, 'title'), null]]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
             <div class="d-flex gap-3 align-items-start mt-3">
                 <div class="event-date d-none d-sm-block" aria-hidden="true">
                     <span class="event-date-month"><?= htmlspecialchars($date['month_short']) ?></span>

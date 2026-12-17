@@ -55,7 +55,7 @@ $edited = !empty($an['updated_at']) && $an['updated_at'] !== $an['created_at'];
 
     <header class="ann-header photo-band" style="--band-photo: url('/assets/img/hero-tower-night-mobile.jpg'); --band-pos: center 35%;">
         <div class="container" style="max-width: 820px;">
-            <a href="/announcements" class="text-white text-decoration-none small opacity-75"><i class="bi bi-arrow-left" aria-hidden="true"></i> <?= __('Duyurular') ?></a>
+            <?php $crumbs = [[__('Ana Sayfa'), '/'], [__('Duyurular'), '/announcements'], [__field($an, 'title'), null]]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
             <div class="d-flex flex-wrap gap-2 mt-3 mb-2">
                 <?php if ($an['is_pinned']): ?>
                     <span class="badge tag tag-gold"><i class="bi bi-pin-angle-fill" aria-hidden="true"></i> <?= __('Sabitlendi') ?></span>
