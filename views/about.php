@@ -23,6 +23,20 @@
         .about-links a:hover { text-decoration: underline; }
         /* Hafta 14: makale içi görsel. Çerçevesiz, alçak ve geniş (5:2), altında sade açıklama */
         .about-photo { margin: 2.5rem 0 0; }
+        /* Hafta 14: teknik vitrin ızgarası */
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 1rem; }
+        .tech-tile {
+            display: flex; gap: 12px; align-items: flex-start;
+            background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid var(--brand-gold);
+            border-radius: 12px; padding: 14px;
+        }
+        .tech-icon {
+            flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--brand-navy); color: #ffffff; font-size: 1rem;
+        }
+        .tech-title { font-weight: 700; font-size: 0.9rem; color: var(--brand-ink, #0f172a); }
+        .tech-text { font-size: 0.8rem; line-height: 1.5; color: #64748b; margin-top: 2px; }
         .about-photo img {
             display: block;
             width: 100%;
@@ -98,6 +112,7 @@
                 <li><?= __('Profilinize kısa bir biyografi, yetenekleriniz ve LinkedIn ile GitHub bağlantılarınızı ekleyebilirsiniz.') ?></li>
                 <li><?= __('Mezun ve akademisyenler profillerinde mentorluk verdikleri konuları belirtebilir; öğrenciler rehberde mentorları konuya göre bulabilir.') ?></li>
                 <li><?= __('Üyeler birbirine site içinden mesaj gönderebilir; okunmamış mesajlar menüde görünür.') ?></li>
+                <li><?= __('Mezun buluşmaları, kariyer günleri ve atölyelere katılacağınızı bildirip takviminize ekleyebilir, mezun ağının duyurularını takip edebilirsiniz.') ?></li>
                 <li><?= __('Siteyi Türkçe veya İngilizce kullanabilirsiniz.') ?></li>
             </ul>
 
@@ -110,11 +125,35 @@
 
             <h2 class="fw-bold"><?= __('Nasıl yapıldı?') ?></h2>
             <p>
-                <?= __('Site, hazır bir framework kullanılmadan PHP 8.3 ile yazıldı; kod, dersin konularını izleyerek model, görünüm ve denetleyici katmanlarına ayrıldı. Veriler SQLite veritabanında tutuluyor. Site DigitalOcean üzerindeki bir sunucuda Docker ile çalışıyor; GitHub\'a gönderilen her değişiklik önce otomatik testlerden geçiyor, sonra kendiliğinden yayına alınıyor.') ?>
+                <?= __('Site, hazır bir framework kullanılmadan PHP 8.3 ile yazıldı; kod, dersin konularını izleyerek model, görünüm ve denetleyici katmanlarına ayrıldı. Veriler SQLite veritabanında tutuluyor. Site DigitalOcean üzerindeki bir sunucuda Docker ile çalışıyor; GitHub\'a gönderilen her değişiklik kendiliğinden yayına alınıyor ve aynı anda otomatik testlerden geçiriliyor.') ?>
             </p>
             <p>
                 <?= __('Veri modeli, iş kuralları ve yetkilendirme kararları proje deposundaki teknik dokümanda haftalık olarak kayıt altına alındı.') ?>
             </p>
+
+            <!-- Hafta 14 geri bildirim: teknik vitrin. Her kart koddaki gerçek bir özelliği anlatır (ddd.md) -->
+            <h2 class="fw-bold"><?= __('Altyapı ve güvenlik') ?></h2>
+            <div class="tech-grid">
+                <?php foreach ([
+                    ['bi-shield-lock',      __('Parolalar'),             __('bcrypt ile özetlenir; düz hali hiçbir yerde saklanmaz.')],
+                    ['bi-person-badge',     __('Rol tabanlı yetki'),     __('Ziyaretçi, öğrenci, mezun, akademisyen ve admin için ayrı izinler.')],
+                    ['bi-ui-checks',        __('CSRF koruması'),         __('Formlar oturuma özel bir güvenlik anahtarıyla doğrulanır; başka sitelerden gönderilen istekler reddedilir.')],
+                    ['bi-hourglass-split',  __('Kaba kuvvet koruması'),  __('Hatalı giriş, kayıt, şifre sıfırlama ve mesajlarda istek sınırı.')],
+                    ['bi-sign-stop',        __('404 / 5xx yakalayıcı'),  __('Bulunamayan sayfalar ve sunucu hataları açıklamalı sayfalarla karşılanır; hatalar günlüğe yazılır.')],
+                    ['bi-envelope-paper',   __('E-posta'),               __('Başvuru ve hesap bildirimleri Mailtrap e-posta API\'siyle gönderilir.')],
+                    ['bi-currency-exchange', __('Döviz kurları'),        __('Maaşlar Avrupa Merkez Bankası kurlarıyla (Frankfurter API) çevrilir.')],
+                    ['bi-braces',           __('REST API'),              __('Kullanıcılar, ilanlar ve başvurular için Swagger ile belgelenmiş JSON API.')],
+                    ['bi-rocket-takeoff',   __('Otomatik yayın'),        __('Docker + Coolify: her push\'ta deploy; GitHub Actions 500\'den fazla uçtan uca testi çalıştırır.')],
+                ] as [$icon, $title, $text]): ?>
+                    <div class="tech-tile">
+                        <span class="tech-icon"><i class="bi <?= $icon ?>" aria-hidden="true"></i></span>
+                        <div>
+                            <div class="tech-title"><?= htmlspecialchars($title) ?></div>
+                            <div class="tech-text"><?= htmlspecialchars($text) ?></div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
 
             <dl class="about-facts row">
                 <dt class="col-sm-4"><?= __('Ders') ?></dt>

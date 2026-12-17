@@ -36,6 +36,8 @@
                 <ul class="list-unstyled mb-0 d-grid gap-1">
                     <li><a href="/api/swagger"><?= __('REST API (Swagger)') ?></a></li>
                     <li><a href="https://github.com/tegmenbugo/alumni" target="_blank" rel="noopener"><?= __('GitHub Deposu ↗') ?></a></li>
+                    <!-- Hafta 14 geri bildirim: hata bildirimi ve öneriler GitHub Issues'a (e-posta adresi açığa çıkmaz) -->
+                    <li><a href="https://github.com/tegmenbugo/alumni/issues/new" target="_blank" rel="noopener"><i class="bi bi-bug" aria-hidden="true"></i> <?= __('Hata Bildir / Öneri ↗') ?></a></li>
                     <li class="site-footer-muted"><?= __('YBSB3001 Web Programming · Doç. Dr. Emre Akadal') ?></li>
                 </ul>
             </div>
