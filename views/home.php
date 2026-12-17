@@ -60,7 +60,7 @@
         .hero-caption { transition: opacity .6s ease; }
         /* İlk izlenim: aktif fotoğraf çok yavaş yakınlaşır (Ken Burns), yazılar sırayla belirir */
         .hero-slide { transform-origin: 62% 45%; will-change: opacity, transform; }
-        .hero-slide.is-active { animation: heroKenBurns 7.5s ease-out forwards; }
+        .hero-slide.is-active { animation: heroKenBurns 6s ease-out forwards; } /* 4 sn aralık + 1,2 sn geçiş boyunca sürer */
         @keyframes heroKenBurns { from { transform: scale(1); } to { transform: scale(1.07); } }
         .hero-intro > * { animation: heroIn .75s cubic-bezier(.2, .7, .2, 1) both; }
         .hero-intro > :nth-child(2) { animation-delay: .08s; }
@@ -925,7 +925,7 @@
                 var next = (current + 1) % slides.length;
                 load(next, function () { show(next); });
             }
-            function start() { if (!timer) { timer = setInterval(tick, 5000); } }
+            function start() { if (!timer) { timer = setInterval(tick, 4000); } } // 4 sn (geri bildirim: 5 sn yavaş geliyordu)
             function stop() { clearInterval(timer); timer = null; }
 
             window.addEventListener('load', function () { load(1); start(); });

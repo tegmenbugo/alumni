@@ -130,6 +130,7 @@ ok "company chart lists as many companies as the stat says" "$(echo "$HOME_HTML"
 
 echo "== home hero slides"
 ok "hero has five photo slides" "$(echo "$HOME_HTML" | grep -cE 'class="hero-slide( |")')" 5
+ok "hero photos change every 4 seconds" "$(echo "$HOME_HTML" | grep -c 'setInterval(tick, 4000)')" 1
 ok "only the first slide image loads with the page" "$(echo "$HOME_HTML" | grep -c -- "--img: url(")" 1
 MISSING=""
 for IMG in $(echo "$HOME_HTML" | grep -oE 'data-img(-m)?="/assets/img/hero-[a-z-]+\.jpg"' | cut -d'"' -f2); do
