@@ -259,8 +259,9 @@ Sistemde iki ayrı Controller üzerinden hem son kullanıcılar için HTML taban
 | `POST` | `/users/{id}/delete` | `UserController::destroy($id)` | `text/html` (View) | Web arayüzü üzerinden mezun silme |
 
 ### 2. REST API Controller (`ApiUserController`) - JSON Giriş/Çıkış
-* **Swagger UI Canlı Dokümantasyonu:** `http://localhost:8000/api/swagger`
-* **OpenAPI 3.0 Şeması:** `http://localhost:8000/api/openapi.json`
+* **Swagger UI Canlı Dokümantasyonu:** [https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/swagger](https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/swagger) (yerelde `http://localhost:8000/api/swagger`)
+* **OpenAPI 3.0 Şeması:** [https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/openapi.json](https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/openapi.json) (yerelde `http://localhost:8000/api/openapi.json`)
+* **Sağlık kontrolü:** [https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/health](https://uslrmo9yuusibivrux0j545o.165.22.117.217.sslip.io/api/health) → `200` (`GET` ve `HEAD`)
 
 | Metod | Uç Nokta (Endpoint) | Controller Metodu | Açıklama |
 | :--- | :--- | :--- | :--- |
