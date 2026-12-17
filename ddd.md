@@ -1011,6 +1011,14 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 8. **Güvenlik:** Tüm formlar CSRF korumalıdır, metinler `htmlspecialchars` ile basılır, harici bağlantı `rel="noopener noreferrer nofollow"` ile açılır.
 9. **Demo veri:** Migrasyon 024, kurgusal demo akademisyen Dr. Ahmet Aydın adına 5 örnek etkinlik ekler (biri geçmiş). Açıklamalarında örnek etkinlik oldukları yazar, çevrim içi bağlantılar `example.com` adresidir.
 
+<a id="timezone-rules"></a>
+### 9.18. Saat Dilimi (Hafta 14)
+
+1. **Saklama UTC:** Sunucu UTC'de çalışır. Zaman damgaları (`created_at`, `applied_at`, `read_at`, yedek zamanları) veritabanına UTC olarak yazılır; bu değişmedi, eski kayıtlar olduğu gibi kalır.
+2. **Gösterim İstanbul saati:** Kullanıcıya gösterilen saatler `App\Core\Clock` ile İstanbul saatine çevrilir: mesaj saatleri ve gün ayırıcıları, başvuru tarihleri (ilan sayfası, Başvurularım, admin paneli), admin'deki yedek listesi, parola değişikliği e-postası. Önceden bu saatler 3 saat geride görünüyordu.
+3. **Takvim günü İstanbul'a göre:** "Bugün" gerektiren kararlar `Clock::today()` / `Clock::year()` kullanır: ilan son başvuru tarihinin geçip geçmediği ve kalan gün, ilan formundaki en erken tarih, öğrenci/mezun rolünün mezuniyet yılından belirlenmesi ([Bölüm 9.16](#graduation-role-rules)). Böylece gece 00:00–03:00 arasında bir önceki gün sayılmaz.
+4. **İstisna, etkinlikler:** Etkinlik saatleri düzenleyicinin girdiği İstanbul saatiyle saklanır ve dönüştürülmeden gösterilir ([Bölüm 9.17](#event-rules)).
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
