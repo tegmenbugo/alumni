@@ -13,6 +13,7 @@ $sections = [
             __('Profil bilgileri (isteğe bağlı): kısa biyografi, şehir, LinkedIn ve GitHub bağlantıları, yetenekler.'),
             __('İlan ve başvurular: yayınladığınız ilanlar; başvurularınızdaki ön yazı ile CV ve portföy bağlantıları.'),
             __('Mesajlar: site içinden gönderdiğiniz ve aldığınız mesajların metni, gönderen ve alıcı, gönderilme ve okunma zamanı.'),
+            __('Etkinlikler: "Katılacağım" dediğiniz etkinlikler ve kayıt zamanı.'),
             __('Teknik kayıtlar: güvenlik için başarısız giriş denemeleri ile kayıt ve şifre sıfırlama istekleri (e-posta ve IP adresi), şifre sıfırlama taleplerinde talep eden IP adresi; sunucu istek günlüğünde IP adresi, tarih ve istenen sayfa.'),
         ],
     ],
@@ -34,6 +35,7 @@ $sections = [
             __('Giriş yapmış üyeler: profil sayfanızı (biyografi, bağlantılar, yetenekler) ve e-posta adresinizi.'),
             __('İlan sahibi: yalnızca kendi ilanına yapılan başvuruları; diğer kullanıcılar başvurularınızı göremez.'),
             __('Mesajlarınızı yalnızca siz ve yazıştığınız kişi görür; site arayüzünde başka kimseye gösterilmez.'),
+            __('Bir etkinliğe kayıt olursanız adınız, o etkinliğin sayfasında giriş yapmış üyelere katılımcı olarak gösterilir. Giriş yapmamış ziyaretçiler yalnızca katılımcı sayısını görür.'),
             __('Site yöneticisi: hesap yönetimi ve moderasyon için tüm kayıtları.'),
         ],
     ],
@@ -53,6 +55,7 @@ $sections = [
         'items' => [
             __('Hesap, profil, ilan ve başvuru verileri hesabınız silinene kadar saklanır.'),
             __('Mesajlar, iki taraftan biri hesabını silene kadar saklanır. Hesabınızı silerseniz gönderdiğiniz ve aldığınız mesajlar karşı tarafın gelen kutusundan da silinir.'),
+            __('Etkinlik kayıtları, katılımı geri alana, etkinlik silinene veya hesabınız silinene kadar saklanır.'),
             __('Başarısız giriş denemeleri ile kayıt ve şifre sıfırlama istek sayaçları 1 gün sonra otomatik silinir. Şifre sıfırlama bağlantıları kısa süre sonra geçersiz olur; talep kaydı hesabınızla birlikte silinir.'),
             __('Veritabanı yedekleri sunucuda sınırlı sayıda tutulur (ör. son 14 günlük yedek); yeni yedek alındıkça en eskisi silinir.'),
             __('Sunucu istek günlüğünün boyutu sınırlıdır: yaklaşık 2 MB dolunca yeni dosyaya geçilir ve yalnızca bir önceki dosya saklanır; daha eski kayıtlar kendiliğinden silinir.'),
