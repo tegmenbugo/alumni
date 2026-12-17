@@ -668,6 +668,24 @@
     </section>
     <?php endif; ?>
 
+    <!-- 3d. YAKLAŞAN ETKİNLİKLER (Hafta 14): en yakın 3 aktif etkinlik, kart etkinlikler sayfasıyla aynı -->
+    <?php if (!empty($upcomingEvents)): ?>
+    <section class="container pt-5" aria-labelledby="eventsBandTitle">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+            <div>
+                <div class="eyebrow section-eyebrow mb-1"><?= __('Etkinlikler') ?></div>
+                <h2 id="eventsBandTitle" class="fw-bold h3 mb-0"><?= __('Yaklaşan Etkinlikler') ?></h2>
+            </div>
+            <a href="/events" class="btn btn-outline-primary btn-sm fw-semibold"><?= __('Tüm Etkinlikler →') ?></a>
+        </div>
+        <div class="row g-3">
+            <?php foreach ($upcomingEvents as $ev): ?>
+                <div class="col-md-4" data-reveal><?php include __DIR__ . '/partials/event_card.php'; ?></div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
     <!-- 4. NELER SUNUYORUZ (Hafta 14 · ilk izlenim): simgeli üç kart yerine fotoğraf + numaralı satırlar -->
     <section class="container features-editorial" aria-labelledby="featuresTitle">
         <div class="row g-4 g-lg-5 align-items-center">
