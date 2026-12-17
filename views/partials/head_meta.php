@@ -217,6 +217,29 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         .event-card.is-cancelled .event-title { text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, 0.6); }
         .event-meta { color: #64748b; font-size: 0.84rem; }
         .event-meta i { color: #94a3b8; }
+        /* Hafta 14 · Duyuru satırı (duyurular sayfası ve ana sayfa): tarih sütunu + kategori + başlık + özet.
+           Sabitlenen duyuruda solda altın çizgi ve krem zemin */
+        .ann-row {
+            position: relative;
+            display: flex; gap: 18px; align-items: flex-start;
+            padding: 18px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            background: #ffffff;
+            transition: background .15s ease;
+        }
+        .ann-row:last-child { border-bottom: 0; }
+        .ann-row:hover { background: #f8fafc; }
+        .ann-row.is-pinned { background: #fdfaf2; box-shadow: inset 4px 0 0 var(--brand-gold); }
+        .ann-row.is-pinned:hover { background: #fbf6ea; }
+        .ann-date { flex-shrink: 0; width: 48px; text-align: center; line-height: 1; padding-top: 2px; }
+        .ann-date-day { display: block; font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; color: var(--brand-navy); }
+        .ann-date-month { display: block; margin-top: 4px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #a07d2c; }
+        .ann-title { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+        .ann-title a { color: var(--brand-ink, #0f172a); text-decoration: none; }
+        .ann-row:hover .ann-title a { color: var(--brand-navy); }
+        .ann-excerpt { color: #64748b; font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .ann-arrow { color: #cbd5e1; align-self: center; transition: transform .15s ease, color .15s ease; }
+        .ann-row:hover .ann-arrow { color: var(--brand-navy); transform: translateX(3px); }
     </style>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">

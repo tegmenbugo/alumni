@@ -50,6 +50,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\AccountController;
 use App\Controllers\MessageController;
 use App\Controllers\EventController;
+use App\Controllers\AnnouncementController;
 
 // 1a. Girdi normalleştirme: ?q[]=a gibi dizi parametreleri metin bekleyen kodda 500 hatası üretiyordu
 \App\Core\Security::normalizeRequestInput();
@@ -200,6 +201,18 @@ $router->post('/events/{id}/delete',          [EventController::class, 'destroy'
 $router->post('/events/{id}/attend',          [EventController::class, 'attend']);   // Katılacağım
 $router->post('/events/{id}/leave',           [EventController::class, 'leave']);    // Katılımı geri al
 $router->get('/events/{id}/calendar.ics',     [EventController::class, 'calendar']); // Takvime ekle
+
+// -------------------------------------------------------------
+// WEB UI: AnnouncementController · Duyurular (Hafta 14, ddd.md Kural 9.19)
+// -------------------------------------------------------------
+$router->get('/announcements',                [AnnouncementController::class, 'index']);   // Duyurular
+$router->get('/announcements/new',            [AnnouncementController::class, 'create']);  // Yayınlama formu (akademisyen, admin)
+$router->post('/announcements',               [AnnouncementController::class, 'store']);   // Yayınla
+$router->get('/announcements/{id}',           [AnnouncementController::class, 'show']);    // Duyuru
+$router->get('/announcements/{id}/edit',      [AnnouncementController::class, 'edit']);    // Düzenleme formu
+$router->post('/announcements/{id}/edit',     [AnnouncementController::class, 'update']);  // Güncelle
+$router->post('/announcements/{id}/pin',      [AnnouncementController::class, 'pin']);     // Sabitle / kaldır
+$router->post('/announcements/{id}/delete',   [AnnouncementController::class, 'destroy']); // Sil
 
 // -------------------------------------------------------------
 // REST API DOĞRUDAN ROTALAR (DIRECT ROUTES) - Hafta 06 (Görev 4 & 5)

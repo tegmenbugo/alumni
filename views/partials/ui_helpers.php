@@ -303,3 +303,23 @@ if (!function_exists('ui_event_date')) {
         };
     }
 }
+
+if (!function_exists('ui_announcement_category')) {
+    /** Duyuru kategorisi: [ikon, çevrilmiş etiket] (Hafta 14) */
+    function ui_announcement_category(?string $category): array
+    {
+        $label = __(\App\Models\Announcement::CATEGORIES[$category ?? ''] ?? 'Genel');
+        return match ($category) {
+            'career'      => ['bi-briefcase', $label],
+            'academic'    => ['bi-mortarboard', $label],
+            'scholarship' => ['bi-award', $label],
+            default       => ['bi-megaphone', $label],
+        };
+    }
+
+    /** UTC zaman damgasının İstanbul'daki tarih parçaları (ui_event_date ile aynı biçim) */
+    function ui_local_date_parts(?string $utc): array
+    {
+        return ui_event_date(\App\Core\Clock::format('Y-m-d H:i:s', $utc) ?: null);
+    }
+}
