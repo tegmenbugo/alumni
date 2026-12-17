@@ -73,7 +73,7 @@ class Router
 
         // 1) /Alumni GET isteği doğrudan gelirse özel kontrol (Hafta 2 Kuralı)
         $trimmedRaw = trim($requestPath, '/');
-        if (strcasecmp($trimmedRaw, 'Alumni') === 0 && $requestMethod === 'GET') {
+        if (strcasecmp($trimmedRaw, 'Alumni') === 0 && in_array($requestMethod, ['GET', 'HEAD'], true)) {
             Response::text('ok');
         }
 
@@ -87,9 +87,13 @@ class Router
             $requestPath = '/';
         }
 
+        // HEAD, GET ile aynı rotayı kullanır (HTTP standardı): `curl -I`, uptime ve sağlık kontrolü
+        // araçları 404 yerine GET'in durum kodunu görür. Gövdeyi sunucu kendisi göndermez.
+        $matchMethod = $requestMethod === 'HEAD' ? 'GET' : $requestMethod;
+
         // Rotaları tara ve eşleştir
         foreach ($this->routes as $route) {
-            if ($route['method'] !== $requestMethod) {
+            if ($route['method'] !== $matchMethod) {
                 continue;
             }
 

@@ -5,6 +5,10 @@ A=$WORK_DIR/admin; rm -f $A
 
 echo "== 1. Healthcheck"
 ok "GET /api/health -> 200" "$(code $B/api/health)" 200
+# HEAD, GET ile aynı rotayı kullanır (`curl -I` ve uptime araçları 404 görmesin)
+ok "HEAD /api/health -> 200" "$(code -I $B/api/health)" 200
+ok "HEAD / -> 200" "$(code -I $B/)" 200
+ok "HEAD unknown page -> 404" "$(code -I $B/no-such-page-xyz)" 404
 ok "health reports database ok" "$(curl -s $B/api/health | grep -c '"database": *"ok"')" 1
 ok "health reports storage ok" "$(curl -s $B/api/health | grep -c '"storage": *"ok"')" 1
 ok "health sets no session cookie" "$(curl -s -D - -o /dev/null $B/api/health | grep -ci '^set-cookie')" 0
