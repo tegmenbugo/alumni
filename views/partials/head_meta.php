@@ -184,6 +184,39 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
             letter-spacing: 0.14em;
             text-transform: uppercase;
         }
+        /* Hafta 14 · Etkinlik kartı (etkinlikler sayfası ve ana sayfa): lacivert tarih karosu + altın ay adı */
+        .event-card {
+            position: relative;
+            display: flex; gap: 16px; align-items: flex-start;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+            height: 100%;
+        }
+        .event-card:hover { transform: translateY(-3px); border-color: rgba(201, 162, 75, 0.6); box-shadow: 0 10px 24px rgba(30, 58, 138, 0.08); }
+        .event-card .event-title { color: var(--brand-ink, #0f172a); text-decoration: none; }
+        .event-card:hover .event-title { color: var(--brand-navy); }
+        .event-date {
+            flex-shrink: 0;
+            width: 64px;
+            border-radius: 12px;
+            background: var(--brand-navy);
+            color: #ffffff;
+            text-align: center;
+            padding: 8px 4px 9px;
+            line-height: 1;
+        }
+        .event-date-month { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-gold); }
+        .event-date-day { display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; margin: 4px 0 3px; }
+        .event-date-time { display: block; font-size: 0.72rem; opacity: 0.8; }
+        .event-card.is-muted .event-date { background: #e2e8f0; color: #475569; }
+        .event-card.is-muted .event-date-month { color: #64748b; }
+        .event-card.is-cancelled .event-title { text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, 0.6); }
+        .event-meta { color: #64748b; font-size: 0.84rem; }
+        .event-meta i { color: #94a3b8; }
     </style>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alumni Tracking System">

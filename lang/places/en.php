@@ -60,4 +60,6 @@ return [
     // Konum alanında sık yazılan çalışma biçimi ifadeleri
     'Hibrit' => 'Hybrid', 'Uzaktan' => 'Remote', 'Uzaktan / Remote' => 'Remote', 'Ofisten' => 'On-site',
     'Her Yerden' => 'Anywhere', 'Türkiye Geneli' => 'Nationwide (Türkiye)', 'Avrupa' => 'Europe',
+    // Hafta 14: örnek etkinliklerin yerleri
+    'Beyazıt Merkez Kampüsü' => 'Beyazit Main Campus', 'İktisat Fakültesi Konferans Salonu' => 'Faculty of Economics Conference Hall',
 ];

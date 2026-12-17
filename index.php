@@ -49,6 +49,7 @@ use App\Controllers\AdminController;
 use App\Controllers\DashboardController;
 use App\Controllers\AccountController;
 use App\Controllers\MessageController;
+use App\Controllers\EventController;
 
 // 1a. Girdi normalleştirme: ?q[]=a gibi dizi parametreleri metin bekleyen kodda 500 hatası üretiyordu
 \App\Core\Security::normalizeRequestInput();
@@ -183,6 +184,22 @@ $router->get('/jobs',               [JobPostingController::class, 'index']); // 
 $router->post('/jobs',              [JobPostingController::class, 'store']); // İlan Yayınlama Formu
 $router->get('/jobs/{id}',          [JobPostingController::class, 'show']);  // İlan Detayı & Başvuru UI
 $router->post('/jobs/{id}/apply',   [JobPostingController::class, 'apply']); // İlana Başvuru Formu
+
+// -------------------------------------------------------------
+// WEB UI: EventController · Etkinlikler (Hafta 14, ddd.md Kural 9.17)
+// /events/new, /events/{id} rotasından önce tanımlanır ("new" bir id gibi eşleşmesin)
+// -------------------------------------------------------------
+$router->get('/events',                       [EventController::class, 'index']);    // Yaklaşan ve geçmiş etkinlikler
+$router->get('/events/new',                   [EventController::class, 'create']);   // Oluşturma formu (akademisyen, admin)
+$router->post('/events',                      [EventController::class, 'store']);    // Etkinlik oluştur
+$router->get('/events/{id}',                  [EventController::class, 'show']);     // Etkinlik detayı
+$router->get('/events/{id}/edit',             [EventController::class, 'edit']);     // Düzenleme formu
+$router->post('/events/{id}/edit',            [EventController::class, 'update']);   // Güncelle
+$router->post('/events/{id}/cancel',          [EventController::class, 'cancel']);   // İptal et / yeniden etkinleştir
+$router->post('/events/{id}/delete',          [EventController::class, 'destroy']);  // Sil
+$router->post('/events/{id}/attend',          [EventController::class, 'attend']);   // Katılacağım
+$router->post('/events/{id}/leave',           [EventController::class, 'leave']);    // Katılımı geri al
+$router->get('/events/{id}/calendar.ics',     [EventController::class, 'calendar']); // Takvime ekle
 
 // -------------------------------------------------------------
 // REST API DOĞRUDAN ROTALAR (DIRECT ROUTES) - Hafta 06 (Görev 4 & 5)

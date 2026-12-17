@@ -233,3 +233,64 @@ if (!function_exists('ui_initials')) {
         return date('d.m.Y H:i', $ts);
     }
 }
+
+if (!function_exists('ui_event_date')) {
+    /**
+     * Etkinlik tarihi parçaları (Hafta 14). Saatler İstanbul saatiyle saklandığı için dönüştürülmez.
+     *   day "27", month "Aralık", month_short "Ara", weekday "Cumartesi", year "2026", time "18:30"
+     *   long: TR "27 Aralık 2026, Cumartesi" · EN "Saturday, 27 December 2026"
+     */
+    function ui_event_date(?string $at): array
+    {
+        static $months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        static $days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+        $ts = $at ? strtotime($at) : false;
+        if ($ts === false) {
+            return ['day' => '', 'month' => '', 'month_short' => '', 'weekday' => '', 'year' => '', 'time' => '', 'long' => ''];
+        }
+        $month = __($months[(int)date('n', $ts) - 1]);
+        $weekday = __($days[(int)date('N', $ts) - 1]);
+        $day = date('j', $ts);
+        $year = date('Y', $ts);
+        return [
+            'day'         => $day,
+            'month'       => $month,
+            'month_short' => mb_substr($month, 0, 3),
+            'weekday'     => $weekday,
+            'year'        => $year,
+            'time'        => date('H:i', $ts),
+            'long'        => \App\Core\Lang::current() === 'en'
+                ? "{$weekday}, {$day} {$month} {$year}"
+                : "{$day} {$month} {$year}, {$weekday}",
+        ];
+    }
+
+    /** "27 Aralık 2026, Cumartesi · 18:30–21:30" (bitiş başka gündeyse bitiş tarihi de yazılır) */
+    function ui_event_when(array $event): string
+    {
+        $start = ui_event_date($event['starts_at'] ?? null);
+        $text = $start['long'] . ' · ' . $start['time'];
+        if (!empty($event['ends_at'])) {
+            $end = ui_event_date($event['ends_at']);
+            $sameDay = substr((string)$event['ends_at'], 0, 10) === substr((string)$event['starts_at'], 0, 10);
+            $text .= $sameDay ? '–' . $end['time'] : ' – ' . $end['long'] . ' · ' . $end['time'];
+        }
+        return $text;
+    }
+
+    /** Etkinlik türü etiketi (çevrilmiş) */
+    function ui_event_type(?string $type): string
+    {
+        return __(\App\Models\Event::TYPES[$type ?? ''] ?? 'Etkinlik');
+    }
+
+    /** Katılım biçimi: [ikon, çevrilmiş etiket] */
+    function ui_event_format(?string $format): array
+    {
+        return match ($format) {
+            'online' => ['bi-camera-video', __('Çevrim içi')],
+            'hybrid' => ['bi-broadcast', __('Hibrit')],
+            default  => ['bi-geo-alt', __('Yüz yüze')],
+        };
+    }
+}
