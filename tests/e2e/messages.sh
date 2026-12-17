@@ -39,6 +39,10 @@ ok "recipient reads the message" "$(curl -s -b $M $B/messages/$AID | grep -c 'st
 ok "badge is gone after reading" "$(curl -s -b $M $B/users | grep -c 'class="nav-msg-badge"')" 0
 ok "sender sees 'Read'" "$(curl -s -b $A $B/messages/$MID | grep -c 'Okundu')" 1
 ok "reply works" "$(send $M $AID 'Tabii, memnuniyetle!')" 302
+# Saat İstanbul saatiyle gösterilir (sunucu UTC'de); dakika dönümüne denk gelirse bir önceki dakika da kabul
+SHOWN=$(curl -s -b $A $B/messages | grep -o 'conv-time">[0-9:]*' | head -1 | grep -o '[0-9:]*$')
+NOW1=$(TZ=Europe/Istanbul date +%H:%M); NOW0=$(TZ=Europe/Istanbul date -d '-1 minute' +%H:%M 2>/dev/null || TZ=Europe/Istanbul date -v-1M +%H:%M)
+ok "message time is shown in Istanbul time" "$([ "$SHOWN" = "$NOW1" ] || [ "$SHOWN" = "$NOW0" ] && echo yes || echo "$SHOWN (Istanbul $NOW1)")" yes
 ok "sender's inbox shows the reply first" "$(curl -s -b $A $B/messages | grep -A1 'class="conv-snippet' | head -2 | grep -c 'Tabii')" 1
 
 echo "== privacy and escaping"

@@ -16,7 +16,7 @@ use PDO;
  */
 class Event
 {
-    public const TIMEZONE = 'Europe/Istanbul';
+    public const TIMEZONE = \App\Core\Clock::TIMEZONE;
 
     /** Etkinlik türleri: anahtar -> Türkçe etiket (__() ile çevrilir) */
     public const TYPES = [
@@ -93,7 +93,7 @@ class Event
     /** Şu an, İstanbul saatiyle "Y-m-d H:i:s" */
     public static function now(): string
     {
-        return (new DateTimeImmutable('now', new DateTimeZone(self::TIMEZONE)))->format('Y-m-d H:i:s');
+        return \App\Core\Clock::now()->format('Y-m-d H:i:s');
     }
 
     // ------------------------------------------------------------------

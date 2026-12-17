@@ -306,7 +306,7 @@
                                        min="1950" max="2040" placeholder="2025"
                                        value="<?= htmlspecialchars((string)($old['graduationYear'] ?? '2025')) ?>">
                                 <!-- Hafta 14: hesap türü mezuniyet yılından belirlenir (ddd.md Kural 9.16) -->
-                                <div class="form-text"><?= __('{year} veya öncesi: Mezun hesabı. Sonrası: Öğrenci hesabı (beklenen mezuniyet yılı).', ['year' => (int)date('Y')]) ?></div>
+                                <div class="form-text"><?= __('{year} veya öncesi: Mezun hesabı. Sonrası: Öğrenci hesabı (beklenen mezuniyet yılı).', ['year' => \App\Core\Clock::year()]) ?></div>
                                 <?php if (!empty($errors['graduationYear'])): ?>
                                     <div class="invalid-feedback"><?= htmlspecialchars($errors['graduationYear']) ?></div>
                                 <?php endif; ?>
@@ -443,7 +443,7 @@
             if (!label) return;
             // Öğrenci seçilince yıl geçmişte kalmışsa beklenen yıl olarak gelecek yıl önerilir (ve tersi)
             const yearInput = document.getElementById('regGradYear');
-            const thisYear = <?= (int)date('Y') ?>;
+            const thisYear = <?= \App\Core\Clock::year() ?>;
             if (yearInput && yearInput.value !== '') {
                 const y = parseInt(yearInput.value, 10);
                 if (isStudent && y <= thisYear) { yearInput.value = thisYear + 1; }

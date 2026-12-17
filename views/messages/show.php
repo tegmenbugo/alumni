@@ -93,16 +93,16 @@ $subtitle  = array_filter([ui_role_label($other['role'] ?? null), $other['compan
                 <?php foreach ($messages as $i => $m): ?>
                     <?php
                         $mine = (int)$m['sender_id'] === $meId;
-                        $day = date('Y-m-d', strtotime($m['created_at']));
+                        $day = \App\Core\Clock::format('Y-m-d', $m['created_at']); // UTC kayıt, İstanbul günü
                         $isLast = $i === array_key_last($messages);
                     ?>
                     <?php if ($day !== $lastDay): $lastDay = $day; ?>
-                        <div class="day-sep"><?= $day === date('Y-m-d') ? __('Bugün') : htmlspecialchars(date('d.m.Y', strtotime($day))) ?></div>
+                        <div class="day-sep"><?= $day === \App\Core\Clock::today() ? __('Bugün') : htmlspecialchars(date('d.m.Y', strtotime($day))) ?></div>
                     <?php endif; ?>
                     <div class="bubble <?= $mine ? 'bubble-out' : 'bubble-in' ?>"<?= $isLast ? ' id="latest"' : '' ?>>
                         <div class="bubble-text"><?= htmlspecialchars($m['body']) ?></div>
                         <div class="bubble-meta">
-                            <?= htmlspecialchars(date('H:i', strtotime($m['created_at']))) ?>
+                            <?= htmlspecialchars(\App\Core\Clock::format('H:i', $m['created_at'])) ?>
                             <?php if ($mine): ?>
                                 · <?= !empty($m['read_at']) ? __('Okundu') : __('Gönderildi') ?>
                             <?php endif; ?>

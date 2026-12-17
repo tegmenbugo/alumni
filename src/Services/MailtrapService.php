@@ -337,7 +337,7 @@ class MailtrapService
         $html = self::wrapHtmlLayout(
             '✅ Parolanız Değiştirildi',
             "<p>Merhaba <strong>{$name}</strong>,</p>
-             <p>Alumni Tracking System hesabınızın parolası <strong>" . date('d.m.Y H:i') . "</strong> tarihinde başarıyla değiştirildi.</p>
+             <p>Alumni Tracking System hesabınızın parolası <strong>" . \App\Core\Clock::now()->format('d.m.Y H:i') . "</strong> tarihinde başarıyla değiştirildi.</p>
              <p>Artık yeni parolanızla giriş yapabilirsiniz.</p>
              <p style=\"margin-top:20px;\">
                 <a href=\"{$appUrl}/login\" style=\"background:#10b981;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
@@ -363,7 +363,7 @@ class MailtrapService
             '🧪 Mailtrap Bağlantı Testi Başarılı!',
             "<p>" . nl2br(htmlspecialchars($message)) . "</p>
              <hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\">
-             <p style=\"color:#64748b;font-size:12px;\">Gönderim Zamanı: " . date('Y-m-d H:i:s') . "</p>"
+             <p style=\"color:#64748b;font-size:12px;\">Gönderim Zamanı: " . \App\Core\Clock::now()->format('Y-m-d H:i:s') . "</p>"
         );
 
         return self::send($toEmail, 'Test Alıcısı', $subject, $html, $message, 'Integration Test');

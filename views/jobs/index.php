@@ -434,7 +434,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small" for="newJobDeadline"><?= __('Son Başvuru Tarihi (Opsiyonel)') ?></label>
-                            <input type="date" name="deadline" id="newJobDeadline" class="form-control" min="<?= date('Y-m-d') ?>">
+                            <input type="date" name="deadline" id="newJobDeadline" class="form-control" min="<?= \App\Core\Clock::today() ?>">
                             <div class="form-text"><?= __('İlan kartında "X gün kaldı" olarak gösterilir.') ?></div>
                         </div>
                         <div class="col-12">

@@ -102,7 +102,7 @@
                             <input type="number" name="graduationYear" id="graduationYear" min="1950" max="2040" class="form-control<?= $fieldClass('graduationYear') ?>"
                                    value="<?= htmlspecialchars((string)($user['graduationYear'] ?? '')) ?>">
                             <?php if (in_array($user['role'] ?? '', ['student', 'alumnus'], true)): ?>
-                                <div class="form-text"><?= __('{year} veya öncesi: Mezun. Sonrası: Öğrenci (beklenen yıl).', ['year' => (int)date('Y')]) ?></div>
+                                <div class="form-text"><?= __('{year} veya öncesi: Mezun. Sonrası: Öğrenci (beklenen yıl).', ['year' => \App\Core\Clock::year()]) ?></div>
                             <?php endif; ?>
                             <?= $fieldError('graduationYear') ?>
                         </div>

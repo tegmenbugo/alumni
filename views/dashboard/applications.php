@@ -103,7 +103,7 @@
                                         <div class="text-muted"><?= htmlspecialchars(__($app['job_type'] ?? '—')) ?></div>
                                     </div>
                                 </td>
-                                <td class="small text-muted" data-label="<?= __('Başvuru Tarihi') ?>"><?= !empty($app['applied_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime($app['applied_at']))) : '—' ?></td>
+                                <td class="small text-muted" data-label="<?= __('Başvuru Tarihi') ?>"><?= htmlspecialchars(ui_datetime($app['applied_at'] ?? null)) ?></td>
                                 <td data-label="<?= __('Durum') ?>"><span class="badge <?= $stClass ?> px-3 py-2"><?= htmlspecialchars($stLabel) ?></span></td>
                                 <td class="text-end pe-4 stack-actions">
                                     <?php if ($st !== 'withdrawn' && $st !== 'rejected' && $st !== 'accepted'): ?>

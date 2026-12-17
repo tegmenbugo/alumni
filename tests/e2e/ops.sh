@@ -53,4 +53,11 @@ ok "robots.txt is plain text" "$(curl -s -o /dev/null -D - $B/robots.txt | grep 
 ok "robots.txt hides private areas and points to the sitemap" "$(curl -s $B/robots.txt | grep -cE '^Disallow: /admin$|^Disallow: /account$|^Sitemap: .*/sitemap.xml$')" 3
 ok "sitemap.xml is valid XML with the jobs page" "$(curl -s $B/sitemap.xml | python3 -c "import sys,xml.dom.minidom as m; d=m.parseString(sys.stdin.read()); print(any(l.firstChild.data.endswith('/jobs') for l in d.getElementsByTagName('loc')))")" True
 
+echo "== time zone (UTC storage, Istanbul display)"
+clock() { docker exec "$CONTAINER" php -r 'require "/var/www/html/src/Core/Clock.php"; echo eval("return " . $argv[1] . ";");' "$1"; }
+ok "server stores times in UTC" "$(docker exec "$CONTAINER" php -r 'echo date_default_timezone_get();')" UTC
+ok "UTC 17:00 is shown as 20:00 in Istanbul" "$(clock 'App\Core\Clock::format("H:i", "2026-12-17 17:00:00")')" 20:00
+ok "UTC 22:30 is the next day in Istanbul" "$(clock 'App\Core\Clock::format("d.m.Y H:i", "2026-12-31 22:30:00")')" "01.01.2027 01:30"
+ok "empty time stays empty" "$(clock 'App\Core\Clock::format("H:i", "")')" ""
+
 summary

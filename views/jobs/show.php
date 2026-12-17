@@ -178,7 +178,7 @@
                                         </div>
                                         <small class="text-muted text-break">
                                             <?= htmlspecialchars($app['applicant_email'] ?? '') ?> ·
-                                            <?= date('d.m.Y H:i', strtotime($app['applied_at'] ?? 'now')) ?>
+                                            <?= htmlspecialchars(ui_datetime($app['applied_at'] ?? null)) ?>
                                         </small>
                                         <?php if (!empty($app['cover_letter'])): ?>
                                             <p class="small text-secondary mt-1 mb-0 fst-italic">
@@ -224,7 +224,7 @@
                         <?php [$myBadge, $myLabel] = ui_application_status($myApplication['status'] ?? 'applied'); ?>
                         <h5 class="fw-bold mb-2"><i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('Bu ilana başvurdunuz') ?></h5>
                         <p class="text-muted small mb-3">
-                            <?= __('{date} tarihinde başvurdunuz.', ['date' => date('d.m.Y H:i', strtotime($myApplication['applied_at'] ?? 'now'))]) ?>
+                            <?= __('{date} tarihinde başvurdunuz.', ['date' => ui_datetime($myApplication['applied_at'] ?? null)]) ?>
 
                         </p>
                         <div class="d-flex align-items-center justify-content-between p-3 bg-light border rounded-3 mb-3">

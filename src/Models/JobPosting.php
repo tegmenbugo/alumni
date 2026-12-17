@@ -226,7 +226,7 @@ class JobPosting
             $deadlineTime = strtotime($data['deadline']);
             if ($deadlineTime === false) {
                 $errors['deadline'] = __('Son başvuru tarihi geçerli bir tarih formatında (YYYY-MM-DD) olmalıdır.');
-            } elseif (date('Y-m-d', $deadlineTime) < date('Y-m-d')) {
+            } elseif (date('Y-m-d', $deadlineTime) < \App\Core\Clock::today()) {
                 $errors['deadline'] = __('Son başvuru tarihi geçmiş bir tarih olamaz.');
             }
         }
@@ -278,7 +278,7 @@ class JobPosting
         // Hafta 14: 'open' => son başvuru tarihi geçmemiş ilanlar (tarih PHP'den verilir: SQLite ve MySQL'de aynı çalışır)
         if (!empty($filters['open'])) {
             $sql .= " AND (jp.deadline IS NULL OR jp.deadline = '' OR jp.deadline >= :today)";
-            $params[':today'] = date('Y-m-d');
+            $params[':today'] = \App\Core\Clock::today();
         }
 
         $sql .= " ORDER BY jp.created_at DESC";
@@ -300,7 +300,7 @@ class JobPosting
     public static function isExpired(array $job): bool
     {
         $deadline = substr((string)($job['deadline'] ?? ''), 0, 10);
-        return $deadline !== '' && $deadline < date('Y-m-d');
+        return $deadline !== '' && $deadline < \App\Core\Clock::today();
     }
 
     /** Başvuruya açık mı: yayında ve son tarihi geçmemiş */
@@ -477,7 +477,7 @@ class JobPosting
         }
         if (!empty($filters['open'])) {
             $sql .= " AND (deadline IS NULL OR deadline = '' OR deadline >= :today)";
-            $params[':today'] = date('Y-m-d');
+            $params[':today'] = \App\Core\Clock::today();
         }
 
         $stmt = $db->prepare($sql);

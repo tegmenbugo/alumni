@@ -381,7 +381,7 @@
                                                 (<?= htmlspecialchars($app['job_company'] ?? $app['company_name'] ?? '') ?>)
                                             </div>
                                         </td>
-                                        <td class="small text-muted" data-label="<?= __('Tarih') ?>"><?= !empty($app['applied_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime($app['applied_at']))) : '—' ?></td>
+                                        <td class="small text-muted" data-label="<?= __('Tarih') ?>"><?= htmlspecialchars(ui_datetime($app['applied_at'] ?? null)) ?></td>
                                         <td class="stack-block" data-label="<?= __('Durum Güncelle') ?>">
                                             <form action="/admin/applications/<?= (int)$app['id'] ?>/status" method="POST" class="d-flex gap-2 align-items-center"><?= \App\Core\Security::csrfField() ?>
                                                 <select name="status" class="form-select form-select-sm" style="width: 150px;">
@@ -455,7 +455,7 @@
                                         <tr>
                                             <td><code class="small"><?= htmlspecialchars($b['name']) ?></code></td>
                                             <td><span class="badge <?= $bClass ?>"><?= htmlspecialchars($b['label']) ?></span></td>
-                                            <td class="small text-muted text-nowrap"><?= htmlspecialchars(date('d.m.Y H:i', strtotime($b['created_at']))) ?></td>
+                                            <td class="small text-muted text-nowrap"><?= htmlspecialchars(ui_datetime($b['created_at'])) ?></td>
                                             <td class="small text-end text-nowrap"><?= number_format($b['size'] / 1024, 1, ',', '.') ?> <?= __('KB') ?></td>
                                             <td class="text-end"><a href="/admin/backups/<?= rawurlencode($b['name']) ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download" aria-hidden="true"></i> <?= __('İndir') ?></a></td>
                                         </tr>

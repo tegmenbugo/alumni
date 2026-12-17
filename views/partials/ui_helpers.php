@@ -204,8 +204,9 @@ if (!function_exists('ui_initials')) {
         if (!$deadline) {
             return null;
         }
+        // Son başvuru bir takvim günüdür; "bugün" İstanbul'a göre (sunucu UTC'de)
         $end = strtotime(date('Y-m-d', strtotime($deadline)));
-        $today = strtotime(date('Y-m-d'));
+        $today = strtotime(\App\Core\Clock::today());
         if ($end === false || $end < $today) {
             return null;
         }
@@ -216,21 +217,29 @@ if (!function_exists('ui_initials')) {
         ];
     }
 
-    /** Mesaj zamanı: bugün "14:05", dün "Dün 14:05", daha eski "13.12.2026 14:05" */
+    /** Mesaj zamanı (UTC kayıt, İstanbul saatiyle): bugün "14:05", dün "Dün 14:05", daha eski "13.12.2026 14:05" */
     function ui_message_time(?string $at): string
     {
-        $ts = $at ? strtotime($at) : false;
-        if ($ts === false) {
+        $local = \App\Core\Clock::local($at);
+        if ($local === null) {
             return '';
         }
-        $day = date('Y-m-d', $ts);
-        if ($day === date('Y-m-d')) {
-            return date('H:i', $ts);
+        $now = \App\Core\Clock::now();
+        $day = $local->format('Y-m-d');
+        if ($day === $now->format('Y-m-d')) {
+            return $local->format('H:i');
         }
-        if ($day === date('Y-m-d', strtotime('-1 day'))) {
-            return __('Dün') . ' ' . date('H:i', $ts);
+        if ($day === $now->modify('-1 day')->format('Y-m-d')) {
+            return __('Dün') . ' ' . $local->format('H:i');
         }
-        return date('d.m.Y H:i', $ts);
+        return $local->format('d.m.Y H:i');
+    }
+
+    /** UTC zaman damgası -> İstanbul saatiyle "17.12.2026 20:14" (boşsa $empty) */
+    function ui_datetime(?string $at, string $empty = '—'): string
+    {
+        $text = \App\Core\Clock::format('d.m.Y H:i', $at);
+        return $text !== '' ? $text : $empty;
     }
 }
 

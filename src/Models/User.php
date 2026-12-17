@@ -609,7 +609,7 @@ class User
         if ($year === '' || !ctype_digit($year)) {
             return $role;
         }
-        return (int)$year <= (int)date('Y') ? 'alumnus' : 'student';
+        return (int)$year <= \App\Core\Clock::year() ? 'alumnus' : 'student';
     }
 
     /**
@@ -626,7 +626,7 @@ class User
         try {
             $db = self::getDb();
             $one = $userId !== null ? ' AND id = :id' : '';
-            $y = (int)date('Y');
+            $y = \App\Core\Clock::year();
             $params = [':y1' => $y, ':y2' => $y] + ($userId !== null ? [':id' => $userId] : []);
             // Aynı adlı parametre bir sorguda iki kez kullanılamaz (PDO, emülasyon kapalı): :y1, :y2, :y3
             $mismatch = "graduationYear IS NOT NULL AND ((role = 'student' AND graduationYear <= :y1) OR (role = 'alumnus' AND graduationYear > :y2))";
