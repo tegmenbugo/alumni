@@ -376,6 +376,20 @@ Mezun buluşması, kariyer günü, seminer ve atölyeler ile "Katılacağım" ka
 | `user_id` | `INTEGER` | NOT NULL, FK → `users(id)` ON DELETE CASCADE, INDEX | - | Katılımcı (bir etkinliğe bir kez) |
 | `created_at` | `DATETIME` | NOT NULL | - | Kayıt zamanı |
 
+### 4.13. `announcements` Tablosu (Duyurular - Hafta 14)
+Mezun ağından duyurular (burslar, kariyer fırsatları, akademik haberler). Migrasyon: `025_create_announcements_table.sql`. Kurallar: [Bölüm 9.19](#announcement-rules). Zaman damgaları UTC saklanır, İstanbul saatiyle gösterilir ([Bölüm 9.18](#timezone-rules)).
+
+| Sütun Adı | Veri Tipi | Kısıtlamalar | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | PK, AUTOINCREMENT | - | Duyuru ID |
+| `created_by_user_id` | `INTEGER` | NULL, FK → `users(id)` ON DELETE SET NULL | - | Yazan (akademisyen/admin). Hesap silinirse duyuru kalır. |
+| `title` / `title_en` | `VARCHAR(150)` | `title` NOT NULL | - | Başlık (3–150) ve isteğe bağlı İngilizce başlık |
+| `body` / `body_en` | `TEXT` | `body` NOT NULL | - | Düz metin (10–5000, satır sonları korunur) ve isteğe bağlı İngilizce metin |
+| `category` | `VARCHAR(20)` | NOT NULL | `'general'` | `general`, `career`, `academic`, `scholarship` |
+| `link_url` | `VARCHAR(255)` | NULL | - | İsteğe bağlı "Ayrıntılar" bağlantısı (yalnızca `http(s)`) |
+| `is_pinned` | `INTEGER` | NOT NULL, INDEX (`is_pinned`, `created_at`) | `0` | `1` ise listede ve ana sayfada en üstte |
+| `created_at` / `updated_at` | `DATETIME` | `created_at` NOT NULL | - | Yayın / son değişiklik (UTC) |
+
 ---
 
 ## 💻 5. Veri Tanımlama Dili (DDL - Data Definition Language)
@@ -1019,6 +1033,18 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 3. **Takvim günü İstanbul'a göre:** "Bugün" gerektiren kararlar `Clock::today()` / `Clock::year()` kullanır: ilan son başvuru tarihinin geçip geçmediği ve kalan gün, ilan formundaki en erken tarih, öğrenci/mezun rolünün mezuniyet yılından belirlenmesi ([Bölüm 9.16](#graduation-role-rules)). Böylece gece 00:00–03:00 arasında bir önceki gün sayılmaz.
 4. **İstisna, etkinlikler:** Etkinlik saatleri düzenleyicinin girdiği İstanbul saatiyle saklanır ve dönüştürülmeden gösterilir ([Bölüm 9.17](#event-rules)).
 
+<a id="announcement-rules"></a>
+### 9.19. Duyurular (Hafta 14)
+
+1. **Rotalar:** `GET /announcements` (sabitlenenler önce, sonra en yeni; `?category=general|career|academic|scholarship`, `?q=` arama, sayfa başına 10), `GET /announcements/{id}`, `GET /announcements/new` + `POST /announcements`, `GET|POST /announcements/{id}/edit`, `POST /announcements/{id}/pin` (sabitle / kaldır), `POST /announcements/{id}/delete`.
+2. **Menü:** Navbar'daki "Topluluk" açılır menüsünde Etkinlikler ve Duyurular bulunur (menü tek satıra sığsın diye iki bağlantı tek yerde). Ana sayfada "Mezun Ağından Haberler" bölümü en fazla 3 duyuru gösterir (sabitlenenler önce). Footer ve sitemap'te de yer alır.
+3. **Görünürlük:** Duyurular herkese açıktır.
+4. **Yayınlama ve yönetim:** Aktif **akademisyen** ve **admin** yayınlar (öğrenci/mezun → `403`). `EMAIL_VERIFICATION_REQUIRED=true` iken akademisyenin e-postası doğrulanmış olmalıdır. Düzenleme, sabitleme ve silme: yazan akademisyen veya admin. Yetki kararı veritabanındaki güncel rol ve durumla verilir.
+5. **Doğrulama (`422`):** Başlık 3–150, metin 10–5000 karakter, kategori sabit listeden, bağlantı yalnızca `http(s)` (`javascript:` gibi adresler reddedilir). İngilizce alanlar isteğe bağlıdır; boşsa İngilizce arayüzde Türkçe metin gösterilir.
+6. **Güvenlik:** Metin düz metindir ve `htmlspecialchars` ile basılır (HTML çalışmaz), bağlantı yeni sekmede `rel="noopener noreferrer nofollow"` ile açılır. Formlar CSRF korumalıdır.
+7. **Görünüm:** Satırda tarih sütunu (gün + kısa ay), kategori etiketi, son 7 günde yayınlananlarda "Yeni", sabitlenende altın "Sabitlendi" etiketi, solda altın çizgi ve krem zemin.
+8. **Demo veri:** Migrasyon 025, kurgusal demo akademisyen Dr. Ahmet Aydın adına 4 örnek duyuru ekler (biri sabitlenmiş). Metinlerinde örnek duyuru oldukları yazar, bağlantılar `example.com` adresidir.
+
 ### 9.8. Oturum, CSRF ve Güvenlik Başlıkları (Hafta 13)
 
 `App\Core\Security`, front controller (`index.php`) içinde rotalar çalışmadan önce her istekte uygulanır:
@@ -1061,6 +1087,7 @@ Mesajlaşma eklendikten sonra öğrencilerin kime yazacağını bilmesi için me
 | `022_rename_bmo_internship_title.sql` | (Hafta 14) Canlıda girilmiş BMO LTD.ŞTİ staj ilanının başlığı "Mobile Development Stajyeri" yapılır, İngilizce başlık (`title_en`) "Mobile Development Intern" olarak eklenir. Kayıt yoksa satır değişmez. | `job_postings` |
 | `023_fix_bmo_internship_location.sql` | (Hafta 14) Aynı ilanın konumu "İstanbul Şişli" yerine "Şişli, İstanbul" yapılır (ilçe, il). İngilizcede yer adı sözlüğü "Sisli, Istanbul" gösterir. Kayıt yoksa satır değişmez. | `job_postings` |
 | `024_create_events_tables.sql` | (Hafta 14) Etkinlikler: `events` ve `event_attendees` tabloları ([Bölüm 4.12](#412-events-ve-event_attendees-tabloları-etkinlikler---hafta-14), [Bölüm 9.17](#event-rules)) ve kurgusal demo akademisyen adına 5 örnek etkinlik. | `events`, `event_attendees` |
+| `025_create_announcements_table.sql` | (Hafta 14) Duyurular: `announcements` tablosu ([Bölüm 4.13](#413-announcements-tablosu-duyurular---hafta-14), [Bölüm 9.19](#announcement-rules)) ve kurgusal demo akademisyen adına 4 örnek duyuru. | `announcements` |
 | `017_add_salaries_to_demo_job_postings.sql` | (Hafta 14) 016'daki örnek ilanlara aylık maaş: Microsoft 5.200 EUR, Türkiye İş Bankası 110.000 TRY, Tümosan 53.450 TRY (salary_min = salary_max, tek değer). | `job_postings` |
 
 ### CLI ve API Üzerinden Çalıştırma:
