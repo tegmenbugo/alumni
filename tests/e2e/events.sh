@@ -69,7 +69,7 @@ ok "online event with capacity created" "$(echo "$R" | cut -d' ' -f1)" 302
 ok "new event is on the list" "$(curl -s $B/events | grep -c "href=\"/events/$E1\"")" 1
 ok "organizer sees a success message" "$(curl -s -b $F $B/events/$E1 | grep -c 'Etkinlik yayınlandı')" 1
 ok "time is shown as written (Istanbul time)" "$(curl -s $B/events/$E1 | grep -c '10 Mayıs 2030, Cuma · 18:30–21:00')" 2
-ok "html in the title is escaped" "$(R=$(create $AD "${VALID[@]}" --data-urlencode 'title=<b>Kalın</b> Etkinlik'); curl -s $B/events/$(echo "$R" | grep -o '[0-9]*$') | grep -c '&lt;b&gt;Kalın&lt;/b&gt; Etkinlik')" 2
+ok "html in the title is escaped" "$(R=$(create $AD "${VALID[@]}" --data-urlencode 'title=<b>Kalın</b> Etkinlik'); curl -s $B/events/$(echo "$R" | grep -o '[0-9]*$') | grep -c '&lt;b&gt;Kalın&lt;/b&gt; Etkinlik')" 3
 
 echo "== link privacy"
 ok "guest does not see the online link" "$(curl -s $B/events/$E2 | grep -c 'gizli-oda')" 0
@@ -111,7 +111,8 @@ db_exec "INSERT INTO event_attendees (event_id, user_id, created_at) SELECT $E2,
 T=$(tok $F /events/$E2/edit)
 ok "capacity below attendee count -> 422" "$(code -b $F -X POST $B/events/$E2/edit --data-urlencode "_csrf=$T" --data-urlencode 'title=Çevrim İçi Atölye' --data-urlencode 'description=Kontenjanı bir kişi olan çevrim içi test atölyesi.' --data-urlencode 'event_type=workshop' --data-urlencode 'format=online' --data-urlencode 'online_url=https://meet.example.com/gizli-oda' --data-urlencode 'starts_at=2030-06-01T19:00' --data-urlencode 'capacity=1')" 422
 ok "organizer edits the title" "$(T=$(tok $F /events/$E1/edit); code -b $F -X POST $B/events/$E1/edit --data-urlencode "_csrf=$T" "${VALID[@]}" --data-urlencode 'title=Güncellenmiş Buluşma')" 302
-ok "new title is shown" "$(curl -s $B/events/$E1 | grep -c 'Güncellenmiş Buluşma')" 2
+# <title>, h1, gezinme yolu ve yapılandırılmış veri (JSON-LD)
+ok "new title is shown" "$(curl -s $B/events/$E1 | grep -c 'Güncellenmiş Buluşma')" 4
 ok "organizer cancels the event" "$(post $F /events/$E1/cancel)" 302
 ok "cancelled tag on the event page" "$(curl -s $B/events/$E1 | grep -c 'tag-danger">İptal edildi')" 1
 ok "cannot attend a cancelled event" "$(post $A /events/$E1/attend >/dev/null; count $A $E1)" 0

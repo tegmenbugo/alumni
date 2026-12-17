@@ -67,7 +67,8 @@ R=$(publish $AD --data-urlencode 'title=<script>alert(1)</script> Duyuru' --data
 A2=$(echo "$R" | grep -o '[0-9]*$')
 P=$(curl -s $B/announcements/$A2)
 ok "no raw script tag in the title" "$(echo "$P" | grep -c '<script>alert(1)')" 0
-ok "escaped title is shown" "$(echo "$P" | grep -c '&lt;script&gt;alert(1)&lt;/script&gt; Duyuru')" 2
+# <title>, h1 ve gezinme yolu (JSON-LD'de < işareti \u003C olarak kaçışlıdır)
+ok "escaped title is shown" "$(echo "$P" | grep -c '&lt;script&gt;alert(1)&lt;/script&gt; Duyuru')" 3
 # Metin gövdede ve sayfanın meta açıklamasında geçer, ikisinde de kaçışlı
 ok "html in the text is escaped" "$(echo "$P" | grep -c '&lt;b&gt;Satır iki&lt;/b&gt;')" 2
 ok "no raw html from the text" "$(echo "$P" | grep -c '<b>Satır iki</b>')" 0
@@ -91,7 +92,7 @@ ok "student cannot pin (403)" "$(post $S /announcements/$A1/pin)" 403
 ok "admin can edit any announcement" "$(code -b $AD $B/announcements/$A1/edit)" 200
 ok "edit form shows the current title" "$(curl -s -b $F $B/announcements/$A1/edit | grep -c 'value="Test Duyurusu"')" 1
 ok "author updates the title" "$(T=$(tok $F /announcements/$A1/edit); code -b $F -X POST $B/announcements/$A1/edit --data-urlencode "_csrf=$T" "${VALID[@]}" --data-urlencode 'title=Güncellenmiş Duyuru')" 302
-ok "new title is shown" "$(curl -s $B/announcements/$A1 | grep -c 'Güncellenmiş Duyuru')" 2
+ok "new title is shown" "$(curl -s $B/announcements/$A1 | grep -c 'Güncellenmiş Duyuru')" 4
 ok "author deletes the announcement" "$(curl -s -o /dev/null -w '%{redirect_url}' -b $F -X POST $B/announcements/$A1/delete --data-urlencode "_csrf=$(tok $F /announcements/new)")" "$B/announcements"
 ok "deleted announcement -> 404" "$(code $B/announcements/$A1)" 404
 

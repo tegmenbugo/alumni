@@ -137,4 +137,31 @@ for IMG in $(echo "$HOME_HTML" | grep -oE 'data-img(-m)?="/assets/img/hero-[a-z-
 done
 ok "every hero photo (desktop and mobile) is served" "${MISSING:-none}" none
 
+echo "== feedback: error pages, breadcrumbs, PWA, print, report link, About"
+E404=$(curl -s $B/olmayan-sayfa-xyz)
+ok "404 page has the site navbar" "$(echo "$E404" | grep -c 'class="navbar navbar-expand-lg')" 1
+ok "404 page uses the brand header" "$(echo "$E404" | grep -c 'class="error-hero photo-band')" 1
+ok "404 auto-redirect is JS only (Stop really stops it)" "$(echo "$E404" | grep -c '<noscript><meta http-equiv="refresh"')" 1
+ok "404 has no other meta refresh" "$(echo "$E404" | grep 'http-equiv="refresh"' | grep -vc noscript)" 0
+E403=$(curl -s -b $D/u1 $B/my-jobs)
+ok "403 page has the site navbar" "$(echo "$E403" | grep -c 'class="navbar navbar-expand-lg')" 1
+ok "403 page has no red danger alert" "$(echo "$E403" | grep -c 'alert-danger')" 0
+ok "403 shows the role as a brand tag" "$(echo "$E403" | grep -A1 'class="badge tag tag-outline"' | grep -c 'Öğrenci')" 1
+ok "job detail has a breadcrumb" "$(curl -s $B/jobs/1 | grep -c 'class="site-breadcrumb')" 1
+ok "breadcrumb links to the jobs list" "$(curl -s $B/jobs/1 | grep -A6 'class="site-breadcrumb' | grep -c 'href="/jobs"')" 1
+ok "breadcrumb structured data" "$(curl -s $B/jobs/1 | grep -c '"@type":"BreadcrumbList"')" 1
+ok "event detail has a breadcrumb" "$(curl -s $B/events/1 | grep -c 'class="site-breadcrumb')" 1
+ok "manifest is linked on every page" "$(curl -s $B/about | grep -c 'rel="manifest" href="/manifest.webmanifest"')" 1
+MAN=$(curl -s -D - $B/manifest.webmanifest)
+ok "manifest content type" "$(echo "$MAN" | grep -ci '^content-type: application/manifest+json')" 1
+ok "manifest is valid JSON with icons" "$(curl -s $B/manifest.webmanifest | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["display"], d["theme_color"], len(d["icons"]))')" "standalone #1e3a8a 3"
+MISSING=""
+for IMG in /assets/img/icon-192.png /assets/img/icon-512.png /assets/img/icon-maskable-512.png; do
+  C=$(code "$B$IMG"); [ "$C" = "200" ] || MISSING="$MISSING $IMG:$C"
+done
+ok "manifest icons are served" "${MISSING:-none}" none
+ok "print styles hide the navbar" "$(curl -s $B/jobs/1 | grep -c '@media print')" 1
+ok "footer has a bug report link" "$(curl -s $B/about | grep -c 'href="https://github.com/tegmenbugo/alumni/issues/new"')" 1
+ok "About has the tech grid" "$(curl -s $B/about | grep -c 'class="tech-tile"')" 9
+
 summary
