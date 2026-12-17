@@ -3,7 +3,7 @@
  * Ortak Üst Menü (Navbar) - Rol tabanlı dinamik navigasyon (Hafta 09 · Görev 6)
  *
  * Hafta 13 (Feedback 2a / 2b): Menü tek satıra sığacak şekilde gruplandı.
- *   - Ana bağlantılar (herkes): Ana Sayfa, Mezunlar, Kariyer & İlanlar, Hakkında
+ *   - Ana bağlantılar (herkes): Ana Sayfa, Mezunlar, Kariyer & İlanlar, Topluluk (Etkinlikler, Duyurular), Hakkında
  *   - "Yönetim" açılır menüsü (yalnızca admin): Admin Paneli, Migrasyonlar, Swagger API
  *   - "İlan Yayınla" butonu (alumnus, faculty, admin)
  *   - Kullanıcı açılır menüsü: Panelim, Profilim, İlanlarım, Başvurularım, Çıkış Yap
@@ -91,6 +91,26 @@ if ($navUser) {
             <!-- Ana bağlantılar -->
             <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0 align-items-lg-center">
                 <?php foreach ($navGroups['main'] as $item): ?>
+                    <?php if (!empty($item['children'])): ?>
+                        <!-- Hafta 14: alt bağlantıları olan öğe açılır menü olur (Topluluk: Etkinlikler, Duyurular) -->
+                        <?php $groupActive = (bool)array_filter($item['children'], $navIsActive); ?>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle<?= $groupActive ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi <?= htmlspecialchars($item['icon']) ?>" aria-hidden="true"></i><span><?= htmlspecialchars(__($item['label'])) ?></span>
+                            </a>
+                            <ul class="dropdown-menu shadow-sm border-0">
+                                <?php foreach ($item['children'] as $child): ?>
+                                    <?php $childActive = $navIsActive($child); ?>
+                                    <li>
+                                        <a class="dropdown-item<?= $childActive ? ' active' : '' ?>" href="<?= htmlspecialchars($child['href']) ?>"<?= $childActive ? ' aria-current="page"' : '' ?>>
+                                            <i class="bi <?= htmlspecialchars($child['icon']) ?>" aria-hidden="true"></i><?= htmlspecialchars(__($child['label'])) ?>
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </li>
+                        <?php continue; ?>
+                    <?php endif; ?>
                     <?php $active = $navIsActive($item); ?>
                     <li class="nav-item">
                         <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= htmlspecialchars($item['href']) ?>"<?= $active ? ' aria-current="page"' : '' ?>>

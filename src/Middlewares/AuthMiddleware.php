@@ -366,7 +366,12 @@ class AuthMiddleware
             ['id' => 'home',            'group' => 'main',  'label' => 'Ana Sayfa',         'icon' => 'bi-house',          'href' => '/',               'roles' => $all],
             ['id' => 'users',           'group' => 'main',  'label' => 'Mezunlar',          'icon' => 'bi-people',         'href' => '/users',          'roles' => $all],
             ['id' => 'jobs',            'group' => 'main',  'label' => 'Kariyer & İlanlar', 'icon' => 'bi-briefcase',      'href' => '/jobs',           'roles' => $all],
-            ['id' => 'events',          'group' => 'main',  'label' => 'Etkinlikler',       'icon' => 'bi-calendar-event', 'href' => '/events',         'roles' => $all], // Hafta 14
+            // Hafta 14: "Topluluk" açılır menüsü (Etkinlikler + Duyurular); menü tek satıra sığsın diye iki bağlantı tek yerde
+            ['id' => 'community',       'group' => 'main',  'label' => 'Topluluk',          'icon' => 'bi-people-fill',    'href' => '/events',         'roles' => $all,
+                'children' => [
+                    ['id' => 'events',        'label' => 'Etkinlikler', 'icon' => 'bi-calendar-event', 'href' => '/events'],
+                    ['id' => 'announcements', 'label' => 'Duyurular',   'icon' => 'bi-megaphone',      'href' => '/announcements'],
+                ]],
             ['id' => 'about',           'group' => 'main',  'label' => 'Hakkında',          'icon' => 'bi-info-circle',    'href' => '/about',          'roles' => $all],
 
             ['id' => 'post_job',        'group' => 'cta',   'label' => 'İlan Yayınla',      'icon' => 'bi-plus-lg',        'href' => '/jobs?new=1',     'roles' => ['alumnus', 'faculty', 'admin']], // student ve guest göremez!
