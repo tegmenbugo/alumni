@@ -314,6 +314,7 @@
         .mentor-card .mentor-chip { font-size: 0.74rem; padding: 3px 10px; }
         .mentor-cta { margin-top: auto; padding-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--brand-navy); }
         .btn-outline-gold { border: 1px solid var(--brand-gold); color: var(--brand-gold); }
+        .home-ann-list { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04); }
         .btn-outline-gold:hover, .btn-outline-gold:focus { background: var(--brand-gold); color: var(--brand-ink); }
         @media (max-width: 575.98px) {
             .mentor-band { margin-top: 56px; padding: 48px 0; }
@@ -681,6 +682,24 @@
         <div class="row g-3">
             <?php foreach ($upcomingEvents as $ev): ?>
                 <div class="col-md-4" data-reveal><?php include __DIR__ . '/partials/event_card.php'; ?></div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
+    <!-- 3e. DUYURULAR (Hafta 14): sabitlenenler önce, en fazla 3; satır duyurular sayfasıyla aynı -->
+    <?php if (!empty($latestAnnouncements)): ?>
+    <section class="container pt-5" aria-labelledby="annBandTitle">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+            <div>
+                <div class="eyebrow section-eyebrow mb-1"><?= __('Duyurular') ?></div>
+                <h2 id="annBandTitle" class="fw-bold h3 mb-0"><?= __('Mezun Ağından Haberler') ?></h2>
+            </div>
+            <a href="/announcements" class="btn btn-outline-primary btn-sm fw-semibold"><?= __('Tüm Duyurular →') ?></a>
+        </div>
+        <div class="home-ann-list" data-reveal>
+            <?php foreach ($latestAnnouncements as $an): ?>
+                <?php include __DIR__ . '/partials/announcement_row.php'; ?>
             <?php endforeach; ?>
         </div>
     </section>

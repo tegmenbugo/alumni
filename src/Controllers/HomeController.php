@@ -27,6 +27,7 @@ class HomeController
         $mentorCount = 0;
         $mentors = [];
         $upcomingEvents = [];
+        $latestAnnouncements = [];
         try {
             User::syncGraduationRoles(); // Hafta 14: öğrenci/mezun ayrımı mezuniyet yılına göre güncel kalır
             // Feedback 1b: Ana sayfa vitrini - en yeni 3 aktif ilan
@@ -47,6 +48,8 @@ class HomeController
             // Hafta 14: yaklaşan etkinlikler vitrini (iptal edilenler gösterilmez)
             $me = AuthMiddleware::user();
             $upcomingEvents = \App\Models\Event::upcoming(['active_only' => true, 'limit' => 3], $me ? (int)$me['id'] : null);
+            // Hafta 14: duyurular (sabitlenenler önce, en fazla 3)
+            $latestAnnouncements = \App\Models\Announcement::all(['limit' => 3]);
         } catch (\Throwable $e) {
             // Veritabanına ulaşılamazsa ana sayfa yine açılır, sayılar "-" görünür
         }
@@ -62,6 +65,7 @@ class HomeController
             'mentorCount'    => $mentorCount,
             'mentors'        => $mentors,
             'upcomingEvents' => $upcomingEvents,
+            'latestAnnouncements' => $latestAnnouncements,
             'latestJobs'     => $latestJobs,
             'showDevConsole' => $showDevConsole,
         ]);
@@ -127,7 +131,7 @@ class HomeController
     public function robots(): void
     {
         header('Content-Type: text/plain; charset=utf-8');
-        $disallow = ['/admin', '/dashboard', '/my-jobs', '/my-applications', '/account', '/api/', '/login', '/forgot-password', '/reset-password', '/404', '/events/new'];
+        $disallow = ['/admin', '/dashboard', '/my-jobs', '/my-applications', '/account', '/api/', '/login', '/forgot-password', '/reset-password', '/404', '/events/new', '/announcements/new'];
         echo "User-agent: *\n";
         foreach ($disallow as $path) {
             echo "Disallow: {$path}\n";
@@ -141,7 +145,7 @@ class HomeController
         header('Content-Type: application/xml; charset=utf-8');
         $base = self::baseUrl();
         $urls = [];
-        foreach (['/' => 'daily', '/jobs' => 'daily', '/events' => 'daily', '/users' => 'weekly', '/about' => 'monthly', '/privacy' => 'yearly', '/register' => 'yearly'] as $path => $freq) {
+        foreach (['/' => 'daily', '/jobs' => 'daily', '/events' => 'daily', '/announcements' => 'daily', '/users' => 'weekly', '/about' => 'monthly', '/privacy' => 'yearly', '/register' => 'yearly'] as $path => $freq) {
             $urls[] = ['loc' => $base . $path, 'changefreq' => $freq, 'lastmod' => null];
         }
         foreach (JobPosting::active() as $job) {
@@ -156,6 +160,15 @@ class HomeController
             }
         } catch (\Throwable $e) {
             // Etkinlik tablosuna ulaşılamazsa sitemap yine üretilir
+        }
+        // Hafta 14: duyurular
+        try {
+            foreach (\App\Models\Announcement::all(['limit' => 200]) as $an) {
+                $date = substr((string)($an['updated_at'] ?? '') ?: (string)($an['created_at'] ?? ''), 0, 10);
+                $urls[] = ['loc' => $base . '/announcements/' . (int)$an['id'], 'changefreq' => 'monthly', 'lastmod' => $date !== '' ? $date : null];
+            }
+        } catch (\Throwable $e) {
+            // Duyuru tablosuna ulaşılamazsa sitemap yine üretilir
         }
 
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
