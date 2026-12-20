@@ -201,70 +201,76 @@ class ServerErrorGuardianMiddleware
         $safeErrorId = htmlspecialchars($errorId, ENT_QUOTES, 'UTF-8');
         $safeReason = htmlspecialchars($analysis['reason'], ENT_QUOTES, 'UTF-8');
         $safeCategory = htmlspecialchars($analysis['category'], ENT_QUOTES, 'UTF-8');
-        $time = date('H:i:s d.m.Y');
+        $time = \App\Core\Clock::now()->format('d.m.Y H:i'); // İstanbul saati (ddd.md 9.18)
 
         $debugHtml = '';
         if ($debugDetail !== null) {
             $safeDebug = htmlspecialchars($debugDetail, ENT_QUOTES, 'UTF-8');
             $debugHtml = <<<HTML
-            <div class="mt-3 p-3 bg-dark text-danger font-monospace small rounded">
+            <div class="debug">
                 <strong>Hata Detayı (APP_DEBUG=true):</strong><br>{$safeDebug}
             </div>
 HTML;
         }
 
+        // Hafta 14 sadeleştirme: emojiler ve sunucudaki günlük dosyasının yolu kullanıcıya gösterilmez.
+        // Sayfa kendi içinde biçimlenir (uygulama hata verdiği için görünüm katmanına güvenilmez); sitenin
+        // lacivert-altın paleti ve takip numarası korunur, ayrıntılar logs/error.logs'a yazılmaya devam eder.
         echo <<<HTML
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 Sunucu Hatası · 5xx Guardian</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="robots" content="noindex">
+    <title>{$statusCode} Sunucu Hatası · Alumni Tracking System</title>
+    <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
     <style>
-        body { background: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        .guardian-card { max-width: 680px; margin: 60px auto; border-radius: 16px; border: 1px solid #fee2e2; }
+        :root { --navy: #1e3a8a; --ink: #0f172a; --gold: #c9a24b; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f8fafc; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .hero { background: linear-gradient(135deg, #0b1630 0%, var(--navy) 100%); color: #fff; text-align: center; padding: 56px 20px 96px; }
+        .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+        .code { font-family: Georgia, "Times New Roman", serif; font-size: clamp(4rem, 12vw, 6.5rem); line-height: 1; margin: 10px 0 12px; }
+        .code span { color: var(--gold); }
+        h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 1.6rem; margin: 0 0 8px; }
+        .hero p { margin: 0; opacity: 0.75; font-size: 0.92rem; }
+        .card { max-width: 640px; margin: -56px auto 48px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); padding: 32px; position: relative; }
+        .note { background: #fdfaf2; border: 1px solid rgba(201, 162, 75, 0.35); border-left: 4px solid var(--gold); border-radius: 12px; padding: 16px 18px; font-size: 0.92rem; }
+        .note strong { display: block; margin-bottom: 4px; }
+        .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; font-size: 0.82rem; color: #64748b; }
+        .meta b { color: var(--ink); font-weight: 600; }
+        .debug { margin-top: 16px; padding: 14px; background: #0f172a; color: #fecaca; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; border-radius: 10px; white-space: pre-wrap; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
+        .btn { display: inline-block; padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; text-decoration: none; border: 1px solid var(--navy); }
+        .btn-primary { background: var(--navy); color: #fff; }
+        .btn-outline { color: var(--navy); background: #fff; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="card guardian-card shadow-sm p-4 p-md-5 bg-white">
-            <div class="text-center mb-4">
-                <span class="badge bg-danger text-white px-3 py-2 rounded-pill fw-semibold mb-2">
-                    🛡️ 5xx Guardian Middleware
-                </span>
-                <h1 class="display-5 fw-bold text-dark mt-2">500 - Sunucu Hatası</h1>
-                <p class="text-muted">İşleminiz gerçekleştirilirken beklenmeyen bir sunucu hatası oluştu.</p>
-            </div>
-
-            <div class="alert alert-danger border-danger-subtle" role="alert">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="alert-heading fw-bold mb-0">🚨 Hatanın Gerekçesi (Reason):</h6>
-                    <span class="badge bg-danger-subtle text-danger">Takip ID: {$safeErrorId}</span>
-                </div>
-                <p class="mb-1">{$safeReason}</p>
-                <hr class="my-2">
-                <div class="small text-secondary">
-                    <strong>Hata Kategorisi:</strong> <code>{$safeCategory}</code> | 
-                    <strong>Kayıt Yeri:</strong> <code>logs/error.logs</code>
-                </div>
-                {$debugHtml}
-            </div>
-
-            <div class="p-3 bg-light rounded small text-secondary mb-4">
-                💡 <strong>Geliştirici Notu:</strong> Hatanın tüm teknik ayrıntıları ve çağrı yığını (stack trace) <code>logs/error.logs</code> dosyasına güvenli biçimde arşivlenmiştir.
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top text-muted small">
-                <span>Zaman: {$time}</span>
-                <div class="d-flex gap-2">
-                    <a href="/" class="btn btn-primary btn-sm">🏠 Ana Sayfa</a>
-                    <a href="/jobs" class="btn btn-outline-secondary btn-sm">💼 İlanlar</a>
-                    <a href="javascript:location.reload()" class="btn btn-outline-danger btn-sm">🔄 Yeniden Dene</a>
-                </div>
-            </div>
+    <header class="hero">
+        <div class="eyebrow">Sunucu hatası</div>
+        <div class="code" aria-hidden="true">5<span>0</span>0</div>
+        <h1>Beklenmeyen bir sorun oluştu</h1>
+        <p>İşleminiz tamamlanamadı. Lütfen birkaç dakika sonra tekrar deneyin.</p>
+    </header>
+    <main class="card">
+        <div class="note" role="alert">
+            <strong>Ne oldu?</strong>
+            {$safeReason}
         </div>
-    </div>
+        <div class="meta">
+            <span>Takip numarası: <b>{$safeErrorId}</b></span>
+            <span>Kategori: <b>{$safeCategory}</b></span>
+            <span>Zaman: <b>{$time}</b></span>
+        </div>
+        {$debugHtml}
+        <div class="actions">
+            <a href="javascript:location.reload()" class="btn btn-outline">Yeniden Dene</a>
+            <a href="/jobs" class="btn btn-outline">İlanlar</a>
+            <a href="/" class="btn btn-primary">Ana Sayfa</a>
+        </div>
+    </main>
 </body>
 </html>
 HTML;

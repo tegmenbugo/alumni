@@ -161,14 +161,14 @@ class NotFoundGuardianMiddleware
         <div class="card guardian-card shadow-sm p-4 p-md-5 bg-white">
             <div class="text-center mb-4">
                 <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-semibold mb-2">
-                    🛡️ 404 Guardian Middleware
+                    404 Guardian Middleware
                 </span>
                 <h1 class="display-5 fw-bold text-dark mt-2">Sayfa Bulunamadı</h1>
                 <p class="text-muted">İstediğiniz kaynak sunucuda mevcut değil veya taşınmış olabilir.</p>
             </div>
 
             <div class="alert alert-warning border-warning-subtle" role="alert">
-                <h6 class="alert-heading fw-bold mb-2">🔍 Hatanın Gerekçesi (Reason):</h6>
+                <h6 class="alert-heading fw-bold mb-2">Hatanın Gerekçesi (Reason):</h6>
                 <p class="mb-1">{$safeReason}</p>
                 <hr class="my-2">
                 <div class="small text-secondary">
@@ -181,7 +181,7 @@ class NotFoundGuardianMiddleware
 HTML;
 
         if (!empty($analysis['suggestions'])) {
-            echo '<div class="mb-4"><h6 class="fw-semibold text-secondary">💡 Önerilen Geçerli Rotalar:</h6><div class="d-flex flex-wrap gap-2">';
+            echo '<div class="mb-4"><h6 class="fw-semibold text-secondary">Önerilen Geçerli Rotalar:</h6><div class="d-flex flex-wrap gap-2">';
             foreach ($analysis['suggestions'] as $sug) {
                 $cleanSug = htmlspecialchars($sug, ENT_QUOTES, 'UTF-8');
                 if (str_starts_with($sug, '/')) {
@@ -197,9 +197,9 @@ HTML;
             <div class="d-flex justify-content-between align-items-center pt-3 border-top text-muted small">
                 <span>Zaman: {$time}</span>
                 <div class="d-flex gap-2">
-                    <a href="/" class="btn btn-primary btn-sm">🏠 Ana Sayfa</a>
-                    <a href="/jobs" class="btn btn-outline-secondary btn-sm">💼 İlanlar</a>
-                    <a href="/api/swagger" class="btn btn-outline-dark btn-sm">📚 Swagger UI</a>
+                    <a href="/" class="btn btn-primary btn-sm">Ana Sayfa</a>
+                    <a href="/jobs" class="btn btn-outline-secondary btn-sm">İlanlar</a>
+                    <a href="/api/swagger" class="btn btn-outline-dark btn-sm">Swagger UI</a>
                 </div>
             </div>
         </div>
