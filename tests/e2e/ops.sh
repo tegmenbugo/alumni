@@ -60,4 +60,10 @@ ok "UTC 17:00 is shown as 20:00 in Istanbul" "$(clock 'App\Core\Clock::format("H
 ok "UTC 22:30 is the next day in Istanbul" "$(clock 'App\Core\Clock::format("d.m.Y H:i", "2026-12-31 22:30:00")')" "01.01.2027 01:30"
 ok "empty time stays empty" "$(clock 'App\Core\Clock::format("H:i", "")')" ""
 
+echo "== database unreachable -> exception, not plain text"
+# Veritabanı yolu bir klasör olunca bağlantı kurulamaz: hata ekrana yazılıp çıkılmamalı, istisna fırlatılmalı
+# (web'de 500 sayfası, API'de JSON, sağlık kontrolünde 503). Mesajda dosya yolu bulunmamalı.
+DBERR=$(docker exec -w /var/www/html -e DB_CONNECTION=sqlite -e DB_DATABASE=/var/www/html/data "$CONTAINER" php -d variables_order=EGPCS -r 'spl_autoload_register(function($c){ $f="src/".str_replace(["App\\","\\"],["","/"],$c).".php"; if(is_file($f)) require $f; }); try { App\Core\Database::connect(); echo "no-exception"; } catch (PDOException $e) { echo "thrown: ".$e->getMessage(); }' 2>/dev/null)
+ok "unreachable database throws instead of printing" "$DBERR" "thrown: Veritabanına bağlanılamadı."
+
 summary

@@ -65,9 +65,12 @@ class Database
             $pdo->exec("PRAGMA foreign_keys = ON;");
             return $pdo;
         } catch (PDOException $e) {
-            http_response_code(500);
-            echo "SQLite veritabanı bağlantı hatası: " . $e->getMessage();
-            exit;
+            // Hafta 14: Hata ekrana düz metin olarak yazılıp çalışma durdurulmaz (kullanıcı ham SQL hatasını
+            // ve dosya yolunu görüyordu, /api/health de JSON yerine düz metin dönüyordu). İstisna fırlatılır:
+            // web sayfalarında 5xx Guardian'ın 500 sayfası, API'de JSON hata, sağlık kontrolünde 503 "unhealthy".
+            // Ayrıntı (dosya yolu dahil) yalnızca sunucu günlüğüne yazılır.
+            error_log('SQLite veritabanı bağlantı hatası: ' . $e->getMessage());
+            throw new PDOException('Veritabanına bağlanılamadı.', (int)$e->getCode(), $e);
         }
     }
 
