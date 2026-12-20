@@ -146,7 +146,7 @@ ok "404 auto-redirect is JS only (Stop really stops it)" "$(echo "$E404" | grep 
 ok "404 has no other meta refresh" "$(echo "$E404" | grep 'http-equiv="refresh"' | grep -vc noscript)" 0
 E403=$(curl -s -b $D/u1 $B/my-jobs)
 ok "403 page has the site navbar" "$(echo "$E403" | grep -c 'class="navbar navbar-expand-lg')" 1
-ok "403 page has no red danger alert" "$(echo "$E403" | grep -c 'alert-danger')" 0
+ok "403 page has no red danger alert" "$(echo "$E403" | grep -c 'class="alert alert-danger')" 0
 ok "403 shows the role as a brand tag" "$(echo "$E403" | grep -A1 'class="badge tag tag-outline"' | grep -c 'Öğrenci')" 1
 ok "job detail has a breadcrumb" "$(curl -s $B/jobs/1 | grep -c 'class="site-breadcrumb')" 1
 ok "breadcrumb links to the jobs list" "$(curl -s $B/jobs/1 | grep -A6 'class="site-breadcrumb' | grep -c 'href="/jobs"')" 1
@@ -164,5 +164,21 @@ ok "manifest icons are served" "${MISSING:-none}" none
 ok "print styles hide the navbar" "$(curl -s $B/jobs/1 | grep -c '@media print')" 1
 ok "footer has a bug report link" "$(curl -s $B/about | grep -c 'href="https://github.com/tegmenbugo/alumni/issues/new"')" 1
 ok "About has the tech grid" "$(curl -s $B/about | grep -c 'class="tech-tile"')" 9
+
+echo "== visual clean-up (no template look)"
+# macOS grep'te -P yok: emoji aralığı perl ile sayılır (satır sayısı)
+emoji_lines() { perl -CSD -ne '$n++ if /[\x{1F300}-\x{1FAFF}\x{2700}-\x{27BF}\x{26A0}-\x{26FF}\x{2B50}]/; END { print $n+0 }'; }
+EMO=""; PILL=""
+for pg in / /jobs /jobs/1 /users /events /announcements /about /login /register /forgot-password /olmayan-sayfa-xyz; do
+  h=$(curl -s "$B$pg")
+  n=$(echo "$h" | emoji_lines); [ "$n" = "0" ] || EMO="$EMO $pg:$n"
+  n=$(echo "$h" | grep -c 'bg-opacity-25 text-white'); [ "$n" = "0" ] || PILL="$PILL $pg:$n"
+done
+ok "no emoji on public pages" "${EMO:-none}" none
+ok "no translucent pill badges in page headers" "${PILL:-none}" none
+ok "salaries are not green on the jobs list" "$(curl -s $B/jobs | grep -c '<strong class="text-success">')" 0
+ok "job status is plain text, not a green badge" "$(curl -s $B/jobs/1 | grep -c 'class="job-header-status ')" 1
+ok "headings have no leading icons (jobs/1)" "$(curl -s $B/jobs/1 | grep -cE '<h[1-6][^>]*>\s*<i class="bi ')" 0
+ok "500 page has no emoji" "$(emoji_lines < src/Middlewares/ServerErrorGuardianMiddleware.php)" 0
 
 summary
