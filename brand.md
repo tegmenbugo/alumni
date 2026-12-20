@@ -143,7 +143,7 @@ Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://gi
 * **Uygulama simgesi (PWA):** Favicon'daki kapı silüeti 192/512 px ikon; Android için kenarları kırpılabilen "maskable" sürüm tam lacivert zeminlidir. Tema rengi `#1e3a8a`.
 * **Hakkında · Altyapı ve güvenlik:** Üstte 3 px altın çizgili beyaz kartlar, lacivert kare içinde simge, kısa başlık ve tek cümle. Yalnızca kodda gerçekten var olan özellikler yazılır.
 * **Resmî amblem marka kimliğinde kullanılmaz:** Navbar, favicon ve hero'da üniversitenin resmî logosu ve mührü yerine projeye özel kapı silüeti ve kapının fotoğrafı kullanılır. Mühür yalnızca, bir mezunun işvereni olarak İstanbul Üniversitesi gösterildiğinde küçük şirket rozetinde yer alır.
-* **Şirket logoları (veriye bağlı):** `assets/img/logos/*.png` (128 px kare kutucuk). Logo yalnızca o şirket veride geçtiğinde (ilan veren şirket, mezunun çalıştığı şirket) gösterilir; "iş ortaklarımız" türünde bir logo duvarı yapılmaz. Eşleştirme `ui_company_logo()` ile büyük/küçük harf ve Türkçe karakterden bağımsızdır; logosu olmayan ve kurgusal (Demo) şirketler renkli baş harf rozetiyle görünür. Footer'da logoların ilgili şirketlere ait olduğu ve iş birliği anlamına gelmediği belirtilir.
+* **Şirket logoları (veriye bağlı):** `assets/img/logos/*.png` (128 px kare kutucuk). Logo yalnızca o şirket veride geçtiğinde (ilan veren şirket, mezunun çalıştığı şirket) gösterilir; "iş ortaklarımız" türünde bir logo duvarı yapılmaz. Eşleştirme `ui_company_logo()` ile büyük/küçük harf ve Türkçe karakterden bağımsızdır; logosu olmayan ve kurgusal (Demo) şirketler baş harf monogramıyla görünür. Footer'da logoların ilgili şirketlere ait olduğu ve iş birliği anlamına gelmediği belirtilir.
 * **Ana sayfa metinleri kullanıcıya hitap eder:** Teknik ayrıntılar (Swagger, Guardian, Docker) Hakkında sayfasında ve yalnızca admin'e görünen geliştirici panelindedir.
 * **Emoji yok:** Tüm ikonlar Bootstrap Icons'tır (her işletim sisteminde aynı görünür).
 * **Hazır şablon görüntüsünden kaçınma (Hafta 14):**
@@ -154,4 +154,5 @@ Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://gi
   * **Durum yazısı rozet değil:** İlan başlığında "● Başvuruya Açık" yeşil rozeti yerine küçük büyük harfli yazı, açık ilanda altın nokta.
   * **Parıltı ve roket ikonları yok** (`bi-stars`, `bi-rocket`). Cam efektli kutular yerine ince çizgiyle ayrılan bölümler, koyu panellerde maddeler altın kısa çizgiyle (`.panel-list`).
   * **Kullanıcıya teknik ifade gösterilmez:** "HTTP 201 Created", "Mailtrap Out Service", kayıt/kimlik numaraları, sunucudaki günlük dosyasının yolu arayüzden kaldırıldı. 500 sayfası 403/404 ile aynı dilde, emojisiz.
+  * **Baş harf avatarları (monogram):** İsme göre değişen 7 pastel renk (mavi, yeşil, pembe, mor...) yerine herkes için tek görünüm: açık lacivert-gri zemin `#eef2f8`, 1 px `#d5ddeb` kenarlık, Fraunces ile lacivert baş harfler (`ui_avatar_style()`). Logosu olmayan şirket kutuları da aynıdır.
 
