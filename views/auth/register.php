@@ -62,11 +62,10 @@
             background: #eff6ff;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
+        /* Hafta 14 sadeleştirme: cam efektli kutular yerine ince çizgiyle ayrılan bölümler */
         .rbac-card {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 14px;
-            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            padding-top: 14px;
         }
         .form-control:focus, .form-select:focus {
             border-color: var(--color-accent);
@@ -91,21 +90,18 @@
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel d-flex flex-column justify-content-between photo-band photo-band-even" style="--band-photo: url('/assets/img/hero-gate-mobile.jpg'); --band-pos: 60% 40%;">
                     <div>
-                        <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3">
-                            <i class="bi bi-bank" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Ağı') ?>
-
-                        </span>
+                        <span class="eyebrow header-eyebrow"><?= __('İstanbul Üniversitesi Mezun Ağı') ?></span>
                         <h1 class="h3 fw-bold mb-3"><?= __('Mezun ve Öğrenci Ağına Katılın') ?></h1>
                         <p class="small opacity-90 mb-4">
                             <?= __('Kariyer fırsatlarına erişmek, staj ve iş ilanlarına başvurmak ya da İÜ mezunlarıyla deneyim paylaşmak için hesabınızı oluşturun.') ?>
 
                         </p>
 
-                        <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap Türleri') ?></h6>
+                        <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><?= __('Hesap Türleri') ?></h6>
 
                         <div class="rbac-card mb-3">
-                            <div class="fw-bold mb-1"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun') ?></div>
-                            <ul class="small mb-0 ps-3 opacity-90">
+                            <div class="fw-bold mb-2"><?= __('Mezun') ?></div>
+                            <ul class="panel-list small mb-0 opacity-90">
                                 <li><?= __('Kendi profilini ve şirket bilgisini yönetebilir') ?></li>
                                 <li><?= __('Şirketi adına') ?> <strong><?= __('iş / staj ilanı yayınlayabilir') ?></strong></li>
                                 <li><?= __('Açtığı ilanlara gelen başvuruları değerlendirir') ?></li>
@@ -114,8 +110,8 @@
                         </div>
 
                         <div class="rbac-card mb-3">
-                            <div class="fw-bold mb-1"><i class="bi bi-book" aria-hidden="true"></i> <?= __('Öğrenci') ?></div>
-                            <ul class="small mb-0 ps-3 opacity-90">
+                            <div class="fw-bold mb-2"><?= __('Öğrenci') ?></div>
+                            <ul class="panel-list small mb-0 opacity-90">
                                 <li><?= __('Mezun rehberini ve kariyer profillerini inceler') ?></li>
                                 <li><?= __('Aktif iş ve staj ilanlarına') ?> <strong><?= __('başvurabilir') ?></strong></li>
                                 <li><?= __('Yaptığı başvuruların durumunu takip edebilir') ?></li>
@@ -125,7 +121,7 @@
                     </div>
 
                     <div class="pt-3 border-top border-white border-opacity-25 small opacity-75">
-                        <i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Parolanız geri çözülemeyecek biçimde saklanır; yöneticiler dahil kimse göremez. Akademisyen ve yönetici hesapları yalnızca site yöneticisi tarafından tanımlanır.') ?>
+                        <?= __('Parolanız geri çözülemeyecek biçimde saklanır; yöneticiler dahil kimse göremez. Akademisyen ve yönetici hesapları yalnızca site yöneticisi tarafından tanımlanır.') ?>
 
                     </div>
                 </div>
@@ -137,16 +133,12 @@
                     <?php if (!empty($registeredUser)): ?>
                         <!-- Kayıt Başarılı Durumu -->
                         <div class="text-center py-3">
-                            <div class="mb-3" style="font-size: 3.5rem;"><i class="bi bi-stars" aria-hidden="true"></i></div>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill mb-3">
-                                <?= __('HTTP 201 Created · Kayıt Tamamlandı') ?>
-
-                            </span>
+                            <span class="eyebrow header-eyebrow on-light"><?= __('Kayıt tamamlandı') ?></span>
                             <h2 class="h3 fw-bold text-dark mb-2"><?= __('Aramıza Hoş Geldiniz!') ?></h2>
                             <p class="text-muted mb-4"><?= htmlspecialchars($message ?? '') ?></p>
 
                             <div class="card bg-light border rounded-4 p-4 text-start mb-4">
-                                <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Oluşturulan Hesap Özeti') ?></h6>
+                                <h6 class="fw-bold text-secondary mb-3"><?= __('Oluşturulan Hesap Özeti') ?></h6>
                                 <div class="row g-2 small">
                                     <div class="col-sm-6">
                                         <span class="text-muted d-block"><?= __('Kullanıcı ID:') ?></span>
@@ -196,10 +188,7 @@
                         <div class="mb-4 pb-3 border-bottom">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div>
-                                    <span class="badge bg-primary-subtle text-primary border px-3 py-1 rounded-pill mb-2">
-                                        <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Yeni Hesap') ?>
-
-                                    </span>
+                                    <span class="eyebrow header-eyebrow on-light"><?= __('Yeni Hesap') ?></span>
                                     <h2 class="h4 fw-bold mb-0"><?= __('Yeni Hesap Oluştur') ?></h2>
                                 </div>
                                 <a href="/users" class="btn btn-sm btn-outline-secondary"><i class="bi bi-people" aria-hidden="true"></i> <?= __('Mezun Listesi') ?></a>

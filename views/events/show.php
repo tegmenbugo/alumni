@@ -158,7 +158,7 @@ $maxShown    = 24;
 
                 <?php if (!empty($canManage)): ?>
                     <section class="card card-custom p-4 mb-4" aria-labelledby="manageTitle">
-                        <h2 id="manageTitle" class="h6 fw-bold mb-3"><i class="bi bi-sliders" aria-hidden="true"></i> <?= __('Etkinliği Yönet') ?></h2>
+                        <h2 id="manageTitle" class="h6 fw-bold mb-3"><?= __('Etkinliği Yönet') ?></h2>
                         <div class="d-grid gap-2">
                             <?php if (!$isPast): ?>
                                 <a href="<?= $selfUrl ?>/edit" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil" aria-hidden="true"></i> <?= __('Düzenle') ?></a>
@@ -183,7 +183,7 @@ $maxShown    = 24;
             <!-- Sol kolon: ayrıntılar -->
             <div class="col-lg-8 order-lg-1">
                 <section class="card card-custom p-4 mb-4" aria-labelledby="aboutTitle">
-                    <h2 id="aboutTitle" class="h5 fw-bold mb-3 text-secondary"><i class="bi bi-card-text" aria-hidden="true"></i> <?= __('Etkinlik Hakkında') ?></h2>
+                    <h2 id="aboutTitle" class="h5 fw-bold mb-3 text-secondary"><?= __('Etkinlik Hakkında') ?></h2>
                     <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($event, 'description'))) ?></p>
 
                     <dl class="row detail-grid p-3 bg-light rounded-3 border mb-0 mx-0">
@@ -226,7 +226,7 @@ $maxShown    = 24;
                 </section>
 
                 <section class="card card-custom p-4" aria-labelledby="attendeesTitle">
-                    <h2 id="attendeesTitle" class="h5 fw-bold mb-3 text-secondary"><i class="bi bi-people" aria-hidden="true"></i> <?= __('Katılımcılar') ?> <span class="text-muted fw-normal">(<?= (int)$event['attendee_count'] ?>)</span></h2>
+                    <h2 id="attendeesTitle" class="h5 fw-bold mb-3 text-secondary"><?= __('Katılımcılar') ?> <span class="text-muted fw-normal">(<?= (int)$event['attendee_count'] ?>)</span></h2>
                     <?php if (empty($user)): ?>
                         <p class="text-muted small mb-0"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Katılımcıların adlarını görmek için giriş yapın.') ?></p>
                     <?php elseif (!$attendees): ?>

@@ -35,6 +35,8 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.06);
             margin-top: -50px;
             padding: 35px;
+            position: relative; /* fotoğraflı başlık (.photo-band) konumlandırılmış; kart onun üstünde kalsın */
+            z-index: 2;
         }
         .big-avatar {
             width: 80px;
@@ -115,9 +117,6 @@
     <div class="profile-header text-center photo-band photo-band-even" style="--band-photo: url('/assets/img/hero-courtyard-mobile.jpg'); --band-pos: center 55%;">
         <div class="container">
             <?php $crumbs = [[__('Ana Sayfa'), '/'], [__('Mezunlar'), '/users'], [$user['name'], null]]; $crumbCenter = true; include __DIR__ . '/../partials/breadcrumb.php'; ?>
-            <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                <?= __('Mezun Kimlik No: #') ?><?= htmlspecialchars((string)$user['id']) ?>
-            </span>
             <h1 class="h3 fw-bold mb-0"><?= __('İstanbul Üniversitesi Mezun Profili') ?></h1>
         </div>
     </div>
@@ -165,7 +164,7 @@
                         <section class="mentor-box mb-4" aria-labelledby="mentorTitle">
                             <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
                                 <div>
-                                    <h5 id="mentorTitle" class="fw-bold mb-1"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= __('Mentorluk veriyor') ?></h5>
+                                    <h5 id="mentorTitle" class="fw-bold mb-1"><?= __('Mentorluk veriyor') ?></h5>
                                     <p class="small text-muted mb-2">
                                         <?= $isOwn
                                             ? __('Öğrenciler bu konularda size site içinden mesaj atabilir.')
@@ -220,7 +219,7 @@
                             <?php endforeach; ?>
                         </div>
                     <?php elseif ($isOwn): ?>
-                        <p class="small text-muted mb-4"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Henüz yetenek eklemediniz.') ?> <a href="/users/<?= (int)$user['id'] ?>/edit"><?= __('Yetenek ekle →') ?></a></p>
+                        <p class="small text-muted mb-4"><?= __('Henüz yetenek eklemediniz.') ?> <a href="/users/<?= (int)$user['id'] ?>/edit"><?= __('Yetenek ekle →') ?></a></p>
                     <?php endif; ?>
 
                     <!-- Detay Bilgi Kutuları -->

@@ -62,9 +62,7 @@ $chipUrl = static function (array $change) use ($filters): string {
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        <i class="bi bi-calendar-event" aria-hidden="true"></i> <?= __('Mezun Ağı Etkinlikleri') ?>
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= __('Mezun Ağı Etkinlikleri') ?></span>
                     <h1 class="h2 fw-bold mb-1"><?= __('Etkinlikler') ?></h1>
                     <p class="mb-0 opacity-75 small"><?= __('Mezun buluşmaları, kariyer günleri, seminerler ve atölyeler. Katılacağınızı bildirin, takviminize ekleyin.') ?></p>
                 </div>

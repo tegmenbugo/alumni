@@ -1221,4 +1221,10 @@ return [
     'Sayfa bulunamadı' => 'Page not found',
     'Gezinme yolu' => 'Breadcrumb',
     'Hata Bildir / Öneri ↗' => 'Report a Bug / Suggest ↗',
+    'Hesap Kurtarma' => 'Account Recovery',
+    'Kayıt tamamlandı' => 'Registration complete',
+    'Mezunların ve işverenlerin paylaştığı güncel iş ve staj ilanları.' => 'Current job and internship postings shared by alumni and employers.',
+    'Son Başvuru Tarihi Geçti' => 'Application Deadline Passed',
+    'Başvuruya Açık' => 'Open for Applications',
+    'Başvurulara Kapandı' => 'Closed to Applications',
 ];

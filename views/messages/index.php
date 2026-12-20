@@ -66,7 +66,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 
     <header class="page-header">
         <div class="container" style="max-width: 760px;">
-            <h1 class="h2 fw-bold mb-1"><i class="bi bi-chat-dots" aria-hidden="true"></i> <?= __('Mesajlar') ?></h1>
+            <h1 class="h2 fw-bold mb-1"><?= __('Mesajlar') ?></h1>
             <p class="mb-0 opacity-75 small">
                 <?= $totalUnread > 0
                     ? htmlspecialchars(__('{count} okunmamış mesajınız var.', ['count' => $totalUnread]))

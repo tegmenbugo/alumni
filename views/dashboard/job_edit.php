@@ -48,7 +48,7 @@ $hasEnglish = trim((string)($old['title_en'] ?? '') . ($old['description_en'] ??
     <header class="page-header">
         <div class="container">
             <a href="/my-jobs" class="text-white text-decoration-none small opacity-75"><i class="bi bi-arrow-left" aria-hidden="true"></i> <?= __('İlanlarım') ?></a>
-            <h1 class="h2 fw-bold mb-1 mt-2"><i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('İlanı Düzenle') ?></h1>
+            <h1 class="h2 fw-bold mb-1 mt-2"><?= __('İlanı Düzenle') ?></h1>
             <p class="mb-0 opacity-75 small"><?= htmlspecialchars($job['title']) ?> · <?= htmlspecialchars($job['company_name']) ?></p>
         </div>
     </header>
@@ -197,7 +197,7 @@ $hasEnglish = trim((string)($old['title_en'] ?? '') . ($old['description_en'] ??
         <div class="card card-custom p-4 border-danger-subtle">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <h2 class="h6 fw-bold text-danger mb-1"><i class="bi bi-trash" aria-hidden="true"></i> <?= __('İlanı Sil') ?></h2>
+                    <h2 class="h6 fw-bold text-danger mb-1"><?= __('İlanı Sil') ?></h2>
                     <p class="small text-muted mb-0"><?= __('İlan ve bu ilana gelen tüm başvurular kalıcı olarak silinir. Yalnızca yayından kaldırmak istiyorsanız durumu "Kapandı" yapın.') ?></p>
                 </div>
                 <form action="/my-jobs/<?= (int)$job['id'] ?>/delete" method="POST"

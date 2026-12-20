@@ -28,6 +28,12 @@
             padding: 50px 0 70px;
             border-radius: 0 0 24px 24px;
         }
+        .job-header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 0.88rem; }
+        .job-header-company { font-weight: 600; color: rgba(255, 255, 255, 0.92); }
+        .job-header-status { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+        .job-header-status.is-open { color: var(--brand-gold); }
+        .job-header-status.is-open::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand-gold); margin-right: 6px; vertical-align: 1px; }
+        .job-header-status.is-draft { color: #f3e6c4; }
         .card-custom {
             background: #ffffff;
             border-radius: 18px;
@@ -48,15 +54,16 @@
         $hasLiveApplication = $myApplication && ($myApplication['status'] ?? '') !== 'withdrawn';
         $canManage      = $canManage ?? false;
         $applicationCount = $applicationCount ?? count($applications ?? []);
-        $statusLabel = $isExpiredJob ? ['bg-secondary', __('● Son Başvuru Tarihi Geçti')] : match ($job['status'] ?? 'active') {
-            'active' => ['bg-success', __('● Başvuruya Açık')],
-            'closed' => ['bg-secondary', __('● Başvurulara Kapandı')],
-            default  => ['bg-warning text-dark', __('● Taslak')],
+        // Hafta 14 sadeleştirme: yeşil/sarı Bootstrap rozetleri yerine başlıkta küçük durum yazısı (açık ilanda altın nokta)
+        $statusLabel = $isExpiredJob ? ['is-closed', __('Son Başvuru Tarihi Geçti')] : match ($job['status'] ?? 'active') {
+            'active' => ['is-open', __('Başvuruya Açık')],
+            'closed' => ['is-closed', __('Başvurulara Kapandı')],
+            default  => ['is-draft', __('Taslak')],
         };
         $mobileCta = match (true) {
             $hasLiveApplication => '<i class="bi bi-envelope-check" aria-hidden="true"></i> ' . __('Başvuru Durumum'),
             $canManage          => '<i class="bi bi-inbox" aria-hidden="true"></i> ' . __('Başvuruları Gör'),
-            default             => '<i class="bi bi-rocket-takeoff" aria-hidden="true"></i> ' . __('Başvuruya Git'),
+            default             => __('Başvuruya Git'),
         };
     ?>
 
@@ -73,13 +80,9 @@
             <?php $crumbs = [[__('Ana Sayfa'), '/'], [__('Kariyer & İlanlar'), '/jobs'], [__field($job, 'title'), null]]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div class="flex-grow-1">
-                    <div class="d-flex flex-wrap gap-2 mb-2">
-                        <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
-                            <?= ui_company_icon($job['company_name']) ?> <?= htmlspecialchars($job['company_name']) ?>
-                        </span>
-                        <span class="badge <?= $statusLabel[0] ?> px-3 py-1 rounded-pill">
-                            <?= $statusLabel[1] ?>
-                        </span>
+                    <div class="job-header-meta mb-2">
+                        <span class="job-header-company"><?= ui_company_icon($job['company_name']) ?> <?= htmlspecialchars($job['company_name']) ?></span>
+                        <span class="job-header-status <?= $statusLabel[0] ?>"><?= htmlspecialchars($statusLabel[1]) ?></span>
                     </div>
                     <h1 class="h2 fw-bold mb-1"><?= htmlspecialchars(__field($job, 'title')) ?></h1>
                     <p class="mb-0 opacity-75 small">
@@ -109,18 +112,18 @@
             <!-- Sol Kolon: İlan Detayları -->
             <div class="col-lg-7">
                 <div class="card card-custom p-4 mb-4">
-                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Pozisyon Tanımı ve Sorumluluklar') ?></h5>
+                    <h5 class="fw-bold mb-3 text-secondary"><?= __('Pozisyon Tanımı ve Sorumluluklar') ?></h5>
                     <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($job, 'description')) ?: __('Detaylı bir iş tanımı girilmedi.')) ?></p>
 
                     <?php if (trim(__field($job, 'requirements')) !== ''): ?>
-                        <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-bullseye" aria-hidden="true"></i> <?= __('Aranan Nitelikler & Yetkinlikler') ?></h5>
+                        <h5 class="fw-bold mb-3 text-secondary"><?= __('Aranan Nitelikler & Yetkinlikler') ?></h5>
                         <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;"><?= htmlspecialchars(trim(__field($job, 'requirements'))) ?></p>
                     <?php endif; ?>
 
                     <div class="row g-3 p-3 bg-light rounded-3 border mt-2">
                         <div class="col-sm-6">
                             <small class="text-muted d-block"><?= __('Maaş Skalası') ?></small>
-                            <strong class="text-success">
+                            <strong class="text-salary">
                                 <?php if (!empty($job['salary_min'])): ?>
                                     <?= htmlspecialchars(ui_money($job['salary_min'], $job['salary_currency'] ?? 'TRY')) ?>
                                     <?php if (!empty($job['salary_max']) && $job['salary_max'] != $job['salary_min']): ?>
@@ -161,8 +164,7 @@
                 <?php if ($canManage): ?>
                 <div class="card card-custom p-4" id="applications-card">
                     <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-                        <h5 class="fw-bold mb-0 text-secondary">
-                            <i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Gelen Başvurular (') ?><?= count($applications) ?>)
+                        <h5 class="fw-bold mb-0 text-secondary"><?= __('Gelen Başvurular (') ?><?= count($applications) ?>)
                         </h5>
                         <a href="/my-jobs" class="btn btn-outline-primary btn-sm"><?= __('Başvuruları Yönet →') ?></a>
                     </div>
@@ -212,7 +214,7 @@
                 <div class="card card-custom p-4 sticky-lg-top" style="top: 85px;" id="apply-card">
 
                     <?php if ($canManage && $isOwnJob): ?>
-                        <h5 class="fw-bold mb-2"><i class="bi bi-pin-angle" aria-hidden="true"></i> <?= __('Bu sizin ilanınız') ?></h5>
+                        <h5 class="fw-bold mb-2"><?= __('Bu sizin ilanınız') ?></h5>
                         <p class="text-muted small mb-3">
                             <?= __('Kendi ilanınıza başvuru yapamazsınız. Bu ilana şu ana kadar') ?>
 
@@ -223,7 +225,7 @@
 
                     <?php elseif ($hasLiveApplication): ?>
                         <?php [$myBadge, $myLabel] = ui_application_status($myApplication['status'] ?? 'applied'); ?>
-                        <h5 class="fw-bold mb-2"><i class="bi bi-check-circle" aria-hidden="true"></i> <?= __('Bu ilana başvurdunuz') ?></h5>
+                        <h5 class="fw-bold mb-2"><?= __('Bu ilana başvurdunuz') ?></h5>
                         <p class="text-muted small mb-3">
                             <?= __('{date} tarihinde başvurdunuz.', ['date' => ui_datetime($myApplication['applied_at'] ?? null)]) ?>
 
@@ -244,7 +246,7 @@
                         <?php endif; ?>
 
                     <?php elseif (!$showAuthUser): ?>
-                        <h5 class="fw-bold mb-2"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Hemen Başvuru Yap') ?></h5>
+                        <h5 class="fw-bold mb-2"><?= __('Hemen Başvuru Yap') ?></h5>
                         <?php if ($isActiveJob): ?>
                             <p class="text-muted small mb-3"><?= __('İlana başvurmak için hesabınızla giriş yapın.') ?></p>
                             <a href="/login?from=/jobs/<?= (int)$job['id'] ?>" class="btn btn-primary w-100 fw-semibold py-2 mb-2">
@@ -260,7 +262,7 @@
                         <?php endif; ?>
 
                     <?php elseif (!$roleCanApply): ?>
-                        <h5 class="fw-bold mb-2"><i class="bi bi-info-circle" aria-hidden="true"></i> <?= __('Başvuru Bilgisi') ?></h5>
+                        <h5 class="fw-bold mb-2"><?= __('Başvuru Bilgisi') ?></h5>
                         <p class="text-muted small mb-0">
                             <?= __('İlanlara başvuru yalnızca öğrenci ve mezun hesaplarına açıktır.') ?>
 
@@ -272,13 +274,13 @@
                         <?php endif; ?>
 
                     <?php elseif (!$isActiveJob): ?>
-                        <h5 class="fw-bold mb-2"><i class="bi bi-pause-circle" aria-hidden="true"></i> <?= __('Başvurular kapandı') ?></h5>
+                        <h5 class="fw-bold mb-2"><?= __('Başvurular kapandı') ?></h5>
                         <p class="text-muted small mb-0"><?= $isExpiredJob
                             ? htmlspecialchars(__('Bu ilanın son başvuru tarihi ({date}) geçti.', ['date' => date('d.m.Y', strtotime($job['deadline']))]))
                             : __('Bu ilan artık başvuruya açık değil.') ?></p>
 
                     <?php else: ?>
-                        <h5 class="fw-bold mb-2"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Hemen Başvuru Yap') ?></h5>
+                        <h5 class="fw-bold mb-2"><?= __('Hemen Başvuru Yap') ?></h5>
                         <p class="text-muted small mb-3">
                             <?= $myApplication ? __('Daha önce geri çektiğiniz başvurunuzu yeniden gönderebilirsiniz.') : __('Mezun profilinizle bu ilana başvurun.') ?>
                         </p>

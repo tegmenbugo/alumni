@@ -90,10 +90,7 @@
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        <i class="bi bi-bank" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Veritabanı') ?>
-
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= __('İstanbul Üniversitesi Mezun Veritabanı') ?></span>
                     <h1 class="h2 fw-bold mb-1"><?= __('Mezunlar Portföyü & Ağ Rehberi') ?></h1>
                     <p class="mb-0 opacity-75 small"><?= __('Kayıtlı mezunların sektör, şirket ve mezuniyet yıllarına göre detaylı listesi.') ?></p>
                 </div>
@@ -114,7 +111,6 @@
         <!-- Bildirim Alanı -->
         <?php if (!empty($message)): ?>
             <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
-                <span class="fs-4 me-2"><i class="bi bi-stars" aria-hidden="true"></i></span>
                 <div class="flex-grow-1">
                     <strong><?= __('İşlem Başarılı!') ?></strong> <?= htmlspecialchars($message) ?>
                 </div>
@@ -180,7 +176,7 @@
                     <div class="col-12 d-flex align-items-center flex-wrap gap-3 pt-1 mentor-filter">
                         <div class="form-check form-switch mb-0">
                             <input class="form-check-input" type="checkbox" role="switch" name="mentor" value="1" id="mentorOnly" data-autosubmit<?= $mentorActive ? ' checked' : '' ?>>
-                            <label class="form-check-label fw-semibold small" for="mentorOnly"><i class="bi bi-person-raised-hand" aria-hidden="true"></i> <?= __('Sadece mentorlar') ?></label>
+                            <label class="form-check-label fw-semibold small" for="mentorOnly"><?= __('Sadece mentorlar') ?></label>
                         </div>
                         <select name="topic" class="form-select form-select-sm w-auto" aria-label="<?= __('Mentorluk konusu') ?>" data-autosubmit>
                             <option value=""><?= __('Tüm konular') ?></option>
@@ -327,7 +323,7 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="addUserModalLabel"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Yeni Mezun Kaydı Ekle') ?></h5>
+                        <h5 class="modal-title fw-bold" id="addUserModalLabel"><?= __('Yeni Mezun Kaydı Ekle') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">

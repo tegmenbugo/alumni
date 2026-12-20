@@ -251,6 +251,27 @@ $metaImage       = $metaAppUrl . '/assets/img/og-image.png?v=2';
         .site-breadcrumb a { color: rgba(255, 255, 255, 0.7); text-decoration: none; }
         .site-breadcrumb a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
         .site-breadcrumb li[aria-current] span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
+        /* Hafta 14 · Görsel sadeleştirme ("hazır şablon" görüntüsünden arındırma)
+           1) Lacivert başlıkların üstündeki ikonlu yarı saydam hap rozetler yerine altın, büyük harfli kısa etiket */
+        .header-eyebrow { display: inline-block; margin-bottom: 0.6rem; color: var(--brand-gold); }
+        .header-eyebrow.on-light { color: #a07d2c; }
+        /* 2) Bootstrap'ın parlak uyarı renkleri (turkuaz, sarı, kırmızı, yeşil) sitenin paletine çekilir:
+              açık zemin, ince kenarlık, solda 4 px renk çizgisi. bootstrap.css sonra yüklendiği için .alert.alert-* */
+        .alert.alert-info    { --bs-alert-bg: #f3f6fc; --bs-alert-color: #1e3a8a; --bs-alert-border-color: #d8e1f3; --bs-alert-link-color: #1e3a8a; border-left: 4px solid var(--brand-navy); }
+        .alert.alert-success { --bs-alert-bg: #f1f7f3; --bs-alert-color: #1f5a3a; --bs-alert-border-color: #d3e6da; --bs-alert-link-color: #1f5a3a; border-left: 4px solid #2f7d55; }
+        .alert.alert-warning { --bs-alert-bg: #fdfaf2; --bs-alert-color: #6b5317; --bs-alert-border-color: #efe2c2; --bs-alert-link-color: #6b5317; border-left: 4px solid var(--brand-gold); }
+        .alert.alert-danger  { --bs-alert-bg: #fbf3f3; --bs-alert-color: #8a2c2c; --bs-alert-border-color: #efd5d5; --bs-alert-link-color: #8a2c2c; border-left: 4px solid #b3413f; }
+        .alert { border-radius: 12px; }
+        /* Koyu panellerdeki maddeler: ikon yerine kısa altın çizgi */
+        .panel-list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+        .panel-list li { position: relative; padding-left: 20px; line-height: 1.5; }
+        .panel-list li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 10px; height: 2px; background: var(--brand-gold); }
+        /* Kart başlıkları: ikon yerine küçük, büyük harfli gri etiket; admin sayıları tek renk (lacivert, Fraunces) */
+        .card-caption { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
+        .admin-kpi { font-family: var(--font-display); font-size: 2.4rem; font-weight: 600; line-height: 1.1; color: var(--brand-navy); margin-top: 0.35rem; }
+        /* 3) Maaş ve sayılar yeşil değil, koyu lacivert (vurgu kalınlıktan gelir) */
+        code { color: #1e3a8a; }
+        .text-salary { color: var(--brand-ink, #0f172a); font-weight: 700; }
         /* Hafta 14 geri bildirim · Yazdırma / PDF: menü, dil seçici, footer, butonlar ve formlar gizlenir;
            lacivert başlıklar beyaz zemine siyah yazıya döner, harici bağlantıların adresi yanına yazılır.
            Bootstrap bu dosyadan sonra yüklendiği için !important gerekir (yalnızca baskıda). */

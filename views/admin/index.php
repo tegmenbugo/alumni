@@ -65,11 +65,8 @@
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <span class="badge bg-danger px-3 py-1 rounded-pill mb-2">
-                        <i class="bi bi-person-gear" aria-hidden="true"></i> <?= __('Sistem Yöneticisi Kontrol Merkezi') ?>
-
-                    </span>
-                    <h1 class="h2 fw-bold mb-1"><i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Alumni Tracking Admin Paneli') ?></h1>
+                    <span class="eyebrow header-eyebrow"><?= __('Yönetim') ?></span>
+                    <h1 class="h2 fw-bold mb-1"><?= __('Alumni Tracking Admin Paneli') ?></h1>
                     <p class="mb-0 opacity-75 small">
                         <?= __('Hoş geldiniz') ?> <strong><?= htmlspecialchars($adminUser['name']) ?></strong> <?= __('· Kullanıcı rolleri, iş ilanları, başvurular ve sistem loglarını buradan yönetebilirsiniz.') ?>
 
@@ -108,8 +105,8 @@
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><i class="bi bi-people" aria-hidden="true"></i> <?= __('Toplam Kullanıcı') ?></div>
-                    <div class="display-6 fw-bold text-primary mt-1"><?= (int)$totalUsers ?></div>
+                    <div class="card-caption"><?= __('Toplam Kullanıcı') ?></div>
+                    <div class="admin-kpi"><?= (int)$totalUsers ?></div>
                     <div class="small text-muted mt-1">
                         <i class="bi bi-person-gear" aria-hidden="true"></i> <?= $roleStats['admin'] ?? 0 ?> <?= __('Admin') ?> · <i class="bi bi-mortarboard" aria-hidden="true"></i> <?= $roleStats['alumnus'] ?? 0 ?> <?= __('Mezun') ?> · <i class="bi bi-book" aria-hidden="true"></i> <?= $roleStats['student'] ?? 0 ?> <?= \App\Core\Lang::isEnglish() ? 'Students' : 'Öğrenci' ?>
 
@@ -118,22 +115,22 @@
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İş & Staj İlanları') ?></div>
-                    <div class="display-6 fw-bold text-success mt-1"><?= (int)$totalJobs ?></div>
+                    <div class="card-caption"><?= __('İş & Staj İlanları') ?></div>
+                    <div class="admin-kpi"><?= (int)$totalJobs ?></div>
                     <div class="small text-muted mt-1"><?= __('Aktif, taslak ve kapalı tüm ilanlar') ?></div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Gelen Başvurular') ?></div>
-                    <div class="display-6 fw-bold text-info mt-1"><?= (int)$totalApplications ?></div>
+                    <div class="card-caption"><?= __('Gelen Başvurular') ?></div>
+                    <div class="admin-kpi"><?= (int)$totalApplications ?></div>
                     <div class="small text-muted mt-1"><?= __('Tüm aday değerlendirme kayıtları') ?></div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="kpi-card">
-                    <div class="text-muted small fw-semibold"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap Durumları') ?></div>
-                    <div class="display-6 fw-bold text-warning mt-1"><?= $statusStats['active'] ?? 0 ?></div>
+                    <div class="card-caption"><?= __('Hesap Durumları') ?></div>
+                    <div class="admin-kpi"><?= $statusStats['active'] ?? 0 ?></div>
                     <div class="small text-muted mt-1">
                         <?= __('Aktif') ?> · <i class="bi bi-hourglass-split" aria-hidden="true"></i> <?= $statusStats['pending'] ?? 0 ?> <?= __('Bekleyen') ?> · <i class="bi bi-slash-circle" aria-hidden="true"></i> <?= $statusStats['suspended'] ?? 0 ?> <?= __('Askıda') ?>
 
@@ -409,7 +406,7 @@
                 <div class="card card-custom p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h5 class="fw-bold mb-0"><i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('Son Sistem Hata Günlükleri (') ?><code>logs/error.logs</code>)</h5>
+                            <h5 class="fw-bold mb-0"><?= __('Son Sistem Hata Günlükleri (') ?><code>logs/error.logs</code>)</h5>
                             <small class="text-muted"><?= __('4xx ve 5xx Guardian katmanlarının kaydettiği son 15 olay.') ?></small>
                         </div>
                         <a href="/api/health" target="_blank" class="btn btn-outline-success btn-sm"><i class="bi bi-circle-fill" aria-hidden="true"></i> <?= __('Sağlık Kontrolü') ?></a>
@@ -431,7 +428,7 @@
                 <div class="card card-custom p-4">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
                         <div>
-                            <h5 class="fw-bold mb-1"><i class="bi bi-floppy" aria-hidden="true"></i> <?= __('Veritabanı Yedekleri (') ?><code>data/backups</code>)</h5>
+                            <h5 class="fw-bold mb-1"><?= __('Veritabanı Yedekleri (') ?><code>data/backups</code>)</h5>
                             <small class="text-muted d-block">
                                 <?= __('Her deploy\'da migrasyonlardan önce otomatik (') ?><strong><?= __('pre-deploy') ?></strong><?= __('), Coolify zamanlanmış göreviyle günlük (') ?><strong><?= __('daily') ?></strong><?= __(') veya buradan elle (') ?><strong><?= __('manual') ?></strong><?= __(') alınır.
                                 Saklama: günlük 14 · deploy öncesi 7 · elle 10.') ?>
@@ -475,7 +472,7 @@
                     <div class="col-lg-5">
                         <div class="card card-custom p-4 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h5 class="fw-bold mb-0"><i class="bi bi-envelope" aria-hidden="true"></i> <?= __('Mailtrap Bağlantı Durumu') ?></h5>
+                                <h5 class="fw-bold mb-0"><?= __('Mailtrap Bağlantı Durumu') ?></h5>
                                 <?php if (!empty($mailStatus['configured'])): ?>
                                     <span class="badge bg-success-subtle text-success border border-success-subtle"><?= __('● Aktif') ?></span>
                                 <?php else: ?>
@@ -516,7 +513,7 @@
 
                     <div class="col-lg-7">
                         <div class="card card-custom p-4 mb-4">
-                            <h5 class="fw-bold mb-1"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('Mailtrap Test E-Postası Gönder') ?></h5>
+                            <h5 class="fw-bold mb-1"><?= __('Mailtrap Test E-Postası Gönder') ?></h5>
                             <p class="text-muted small mb-3"><code>MailtrapService::sendTestEmail()</code> <?= __('metodunu canlı olarak tetikleyin.') ?></p>
                             <form action="/admin/mail/test" method="POST" class="row g-3"><?= \App\Core\Security::csrfField() ?>
                                 <div class="col-md-6">
@@ -538,7 +535,7 @@
                         </div>
 
                         <div class="card card-custom p-4">
-                            <h6 class="fw-bold mb-2"><i class="bi bi-journal-text" aria-hidden="true"></i> <?= __('E-Posta Gönderim Günlüğü (') ?><code>logs/mail.log</code>)</h6>
+                            <h6 class="fw-bold mb-2"><?= __('E-Posta Gönderim Günlüğü (') ?><code>logs/mail.log</code>)</h6>
                             <div class="log-box" style="max-height: 180px;">
                                 <?php if (!empty($mailLogs)): ?>
                                     <?php foreach ($mailLogs as $ml): ?>
@@ -561,7 +558,7 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/admin/users" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Rol Atamalı Yeni Kullanıcı Ekle') ?></h5>
+                        <h5 class="modal-title fw-bold"><?= __('Rol Atamalı Yeni Kullanıcı Ekle') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">

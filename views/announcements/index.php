@@ -55,9 +55,7 @@ $chipUrl = static function (string $category) use ($filters): string {
         <div class="container" style="max-width: 960px;">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        <i class="bi bi-megaphone" aria-hidden="true"></i> <?= __('Mezun Ağı Duyuruları') ?>
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= __('Mezun Ağı Duyuruları') ?></span>
                     <h1 class="h2 fw-bold mb-1"><?= __('Duyurular') ?></h1>
                     <p class="mb-0 opacity-75 small"><?= __('Kariyer fırsatları, burslar, akademik haberler ve mezun ağından gelişmeler.') ?></p>
                 </div>

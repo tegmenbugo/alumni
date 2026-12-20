@@ -63,10 +63,7 @@
             <!-- Sol Panel: Akış Bilgisi -->
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel">
-                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        <i class="bi bi-envelope" aria-hidden="true"></i> <?= __('Mailtrap Out Service') ?>
-
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= __('Hesap Kurtarma') ?></span>
                     <h1 class="h3 fw-bold mb-3"><?= __('Parolanızı mı unuttunuz?') ?></h1>
                     <p class="small opacity-90 mb-4">
                         <?= __('Endişelenmeyin. Kayıtlı e-posta adresinize tek kullanımlık bir sıfırlama bağlantısı gönderelim.') ?>
@@ -83,7 +80,7 @@
             <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
-                        <h2 class="h4 fw-bold mb-1"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Şifremi Unuttum') ?></h2>
+                        <h2 class="h4 fw-bold mb-1"><?= __('Şifremi Unuttum') ?></h2>
                         <p class="text-muted small mb-0"><?= __('Hesabınıza kayıtlı e-posta adresini giriniz.') ?></p>
                     </div>
 
@@ -95,7 +92,7 @@
 
                     <form method="POST" action="/forgot-password" id="forgotForm" data-no-submit-guard novalidate><?= \App\Core\Security::csrfField() ?>
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold"><i class="bi bi-envelope" aria-hidden="true"></i> <?= __('E-Posta Adresi') ?></label>
+                            <label for="email" class="form-label fw-semibold"><?= __('E-Posta Adresi') ?></label>
                             <input type="email" name="email" id="email"
                                    class="form-control form-control-lg <?= !empty($errors['email']) ? 'is-invalid' : '' ?>"
                                    placeholder="ornek@alumni.iu.edu.tr"

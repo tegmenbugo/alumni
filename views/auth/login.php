@@ -94,10 +94,7 @@
             <!-- Sol Panel: Marka & Tanıtım (demo hesaplar yalnızca yerelde) -->
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="brand-panel photo-band photo-band-even" style="--band-photo: url('/assets/img/hero-gate-mobile.jpg'); --band-pos: 60% 40%;">
-                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-3 align-self-start">
-                        <i class="bi bi-bank" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Ağı') ?>
-
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= __('İstanbul Üniversitesi Mezun Ağı') ?></span>
                     <h1 class="h3 fw-bold mb-3"><?= __('Sisteme Giriş Yapın') ?></h1>
                     <p class="small opacity-90 mb-4">
                         <?= __('Kariyer fırsatlarını keşfetmek, iş ilanlarına başvurmak veya kendi ilanlarınızı yönetmek için hesabınızla giriş yapın.') ?>
@@ -106,7 +103,7 @@
 
                     <?php if (\App\Core\Env::get('APP_ENV', 'development') !== 'production'): ?>
                     <!-- Hafta 13 güvenlik: Demo hesap kartları yalnızca yerel geliştirmede gösterilir -->
-                    <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><i class="bi bi-person-badge" aria-hidden="true"></i> <?= __('Demo Hesaplar (Tek Tıkla Doldur)') ?></h6>
+                    <h6 class="fw-bold text-uppercase small opacity-75 mb-3"><?= __('Demo Hesaplar (Tek Tıkla Doldur)') ?></h6>
 
                     <div class="demo-account mb-2" onclick="fillDemo('elif.kaya@alumni.iu.edu.tr', 'Alumni2026!')">
                         <div class="fw-bold small"><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Elif Kaya') ?> <span class="badge bg-success bg-opacity-75 ms-1"><?= __('alumnus') ?></span></div>
@@ -121,17 +118,17 @@
                         <div class="small opacity-75"><?= __('dr.aydin@iu.edu.tr · İlan açabilir, akademik referans') ?></div>
                     </div>
                     <?php else: ?>
-                    <ul class="list-unstyled small opacity-90 mb-0 d-grid gap-2">
-                        <li><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Güncel iş ve staj ilanlarına tek tıkla başvurun') ?></li>
-                        <li><i class="bi bi-mortarboard" aria-hidden="true"></i> <?= __('Mezun ağını keşfedin, kariyer yolculuklarından ilham alın') ?></li>
-                        <li><i class="bi bi-megaphone" aria-hidden="true"></i> <?= __('Mezunsanız kendi şirketiniz adına ilan yayınlayın') ?></li>
-                        <li><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın') ?></li>
+                    <ul class="panel-list small opacity-90 mb-0">
+                        <li><?= __('Güncel iş ve staj ilanlarına tek tıkla başvurun') ?></li>
+                        <li><?= __('Mezun ağını keşfedin, kariyer yolculuklarından ilham alın') ?></li>
+                        <li><?= __('Mezunsanız kendi şirketiniz adına ilan yayınlayın') ?></li>
+                        <li><?= __('Parolanızı mı unuttunuz? Giriş formundaki bağlantıyla sıfırlayın') ?></li>
                     </ul>
                     <?php endif; ?>
 
                     <div class="mt-4 pt-3 border-top border-light border-opacity-25">
                         <div class="small opacity-75">
-                            <i class="bi bi-lightbulb" aria-hidden="true"></i> <?= __('Hesabınız yok mu?') ?> <a href="/register" class="text-white fw-bold text-decoration-underline"><?= __('Ücretsiz Kayıt Olun →') ?></a>
+                            <?= __('Hesabınız yok mu?') ?> <a href="/register" class="text-white fw-bold text-decoration-underline"><?= __('Ücretsiz Kayıt Olun →') ?></a>
                         </div>
                     </div>
                 </div>
@@ -141,7 +138,7 @@
             <div class="col-lg-7 order-1 order-lg-2">
                 <div class="form-panel">
                     <div class="mb-4">
-                        <h2 class="h4 fw-bold mb-1"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Giriş Yap') ?></h2>
+                        <h2 class="h4 fw-bold mb-1"><?= __('Giriş Yap') ?></h2>
                         <p class="text-muted small mb-0"><?= __('E-posta adresiniz ve parolanız ile sisteme giriş yapın.') ?></p>
                     </div>
 
@@ -192,7 +189,7 @@
                     <form method="POST" action="/login" id="loginForm" data-no-submit-guard><?= \App\Core\Security::csrfField() ?>
                         <!-- E-Posta -->
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold"><i class="bi bi-envelope" aria-hidden="true"></i> <?= __('E-Posta Adresi') ?></label>
+                            <label for="email" class="form-label fw-semibold"><?= __('E-Posta Adresi') ?></label>
                             <input type="email" name="email" id="email" class="form-control form-control-lg"
                                    placeholder="ornek@alumni.iu.edu.tr"
                                    value="<?= htmlspecialchars($old['email'] ?? '') ?>"
@@ -202,7 +199,7 @@
                         <!-- Parola -->
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-baseline">
-                                <label for="password" class="form-label fw-semibold"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Parola') ?></label>
+                                <label for="password" class="form-label fw-semibold"><?= __('Parola') ?></label>
                                 <a href="/forgot-password" class="small fw-semibold text-decoration-none"><?= __('Şifremi unuttum?') ?></a>
                             </div>
                             <div class="position-relative">
@@ -236,7 +233,7 @@
 
                     <!-- Rol Yetki Bilgilendirmesi -->
                     <div class="mt-4 pt-4 border-top">
-                        <h6 class="fw-bold small text-muted mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap Türüne Göre Yetkiler') ?></h6>
+                        <h6 class="fw-bold small text-muted mb-3"><?= __('Hesap Türüne Göre Yetkiler') ?></h6>
                         <div class="row g-2">
                             <div class="col-sm-6">
                                 <div class="border rounded-3 p-3 bg-light h-100">

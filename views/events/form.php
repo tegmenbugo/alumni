@@ -50,9 +50,7 @@ $action = $isEdit ? '/events/' . (int)$event['id'] . '/edit' : '/events';
     <header class="page-header">
         <div class="container" style="max-width: 920px;">
             <a href="<?= $isEdit ? '/events/' . (int)$event['id'] : '/events' ?>" class="text-white text-decoration-none small opacity-75"><i class="bi bi-arrow-left" aria-hidden="true"></i> <?= $isEdit ? __('Etkinliğe dön') : __('Etkinlikler') ?></a>
-            <h1 class="h2 fw-bold mb-1 mt-2">
-                <i class="bi <?= $isEdit ? 'bi-pencil-square' : 'bi-calendar-plus' ?>" aria-hidden="true"></i>
-                <?= $isEdit ? __('Etkinliği Düzenle') : __('Etkinlik Oluştur') ?>
+            <h1 class="h2 fw-bold mb-1 mt-2"><?= $isEdit ? __('Etkinliği Düzenle') : __('Etkinlik Oluştur') ?>
             </h1>
             <p class="mb-0 opacity-75 small">
                 <?= $isEdit ? htmlspecialchars($event['title']) : __('Etkinlik yayınlandığında herkes görebilir. Giriş yapan kullanıcılar katılacaklarını bildirebilir.') ?>

@@ -45,7 +45,7 @@
 
         <div class="site-footer-bottom">
             <span><?= __('Designed &amp; Developed by') ?> <strong><?= __('Battal Buğra Karataş') ?></strong> · <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener"><?= __('@tegmenbugo') ?></a></span>
-            <span><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> <?= __('DigitalOcean + Coolify · her push\'ta otomatik deploy') ?></span>
+            <span><?= __('DigitalOcean + Coolify · her push\'ta otomatik deploy') ?></span>
         </div>
         <?php include __DIR__ . '/disclaimer.php'; ?>
     </div>

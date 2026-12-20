@@ -45,9 +45,7 @@ $back = $isEdit ? '/announcements/' . (int)$announcement['id'] : '/announcements
     <header class="page-header">
         <div class="container" style="max-width: 820px;">
             <a href="<?= $back ?>" class="text-white text-decoration-none small opacity-75"><i class="bi bi-arrow-left" aria-hidden="true"></i> <?= $isEdit ? __('Duyuruya dön') : __('Duyurular') ?></a>
-            <h1 class="h2 fw-bold mb-1 mt-2">
-                <i class="bi <?= $isEdit ? 'bi-pencil-square' : 'bi-megaphone' ?>" aria-hidden="true"></i>
-                <?= $isEdit ? __('Duyuruyu Düzenle') : __('Duyuru Yayınla') ?>
+            <h1 class="h2 fw-bold mb-1 mt-2"><?= $isEdit ? __('Duyuruyu Düzenle') : __('Duyuru Yayınla') ?>
             </h1>
             <p class="mb-0 opacity-75 small"><?= $isEdit ? htmlspecialchars($announcement['title']) : __('Duyurular herkese açıktır ve yayınlandığı anda listede görünür.') ?></p>
         </div>
@@ -81,7 +79,7 @@ $back = $isEdit ? '/announcements/' . (int)$announcement['id'] : '/announcements
                 <div class="col-md-6 d-flex align-items-end">
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" name="is_pinned" id="is_pinned" value="1"<?= !empty($old['is_pinned']) ? ' checked' : '' ?>>
-                        <label class="form-check-label small fw-semibold" for="is_pinned"><i class="bi bi-pin-angle" aria-hidden="true"></i> <?= __('En üste sabitle') ?></label>
+                        <label class="form-check-label small fw-semibold" for="is_pinned"><?= __('En üste sabitle') ?></label>
                     </div>
                 </div>
                 <div class="col-12">

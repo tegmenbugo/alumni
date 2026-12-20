@@ -58,7 +58,7 @@
                 </div>
             <?php else: ?>
                 <div class="mb-4">
-                    <h2 class="h4 fw-bold mb-1"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Yeni Parola Belirle') ?></h2>
+                    <h2 class="h4 fw-bold mb-1"><?= __('Yeni Parola Belirle') ?></h2>
                     <p class="text-muted small mb-0"><?= __('En az 6 karakter, en az 1 harf ve 1 rakam içermelidir.') ?></p>
                 </div>
 
@@ -72,7 +72,7 @@
                     <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
 
                     <div class="mb-3">
-                        <label for="password" class="form-label fw-semibold"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Yeni Parola') ?></label>
+                        <label for="password" class="form-label fw-semibold"><?= __('Yeni Parola') ?></label>
                         <input type="password" name="password" id="password"
                                class="form-control form-control-lg <?= !empty($errors['password']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required minlength="6" autofocus>
@@ -82,7 +82,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="password_confirm" class="form-label fw-semibold"><i class="bi bi-lock" aria-hidden="true"></i> <?= __('Yeni Parola (Tekrar)') ?></label>
+                        <label for="password_confirm" class="form-label fw-semibold"><?= __('Yeni Parola (Tekrar)') ?></label>
                         <input type="password" name="password_confirm" id="password_confirm"
                                class="form-control form-control-lg <?= !empty($errors['password_confirm']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required minlength="6">

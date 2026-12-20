@@ -41,7 +41,7 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
 
     <header class="page-header">
         <div class="container" style="max-width: 760px;">
-            <h1 class="h2 fw-bold mb-1"><i class="bi bi-gear" aria-hidden="true"></i> <?= __('Hesap Ayarları') ?></h1>
+            <h1 class="h2 fw-bold mb-1"><?= __('Hesap Ayarları') ?></h1>
             <p class="mb-0 opacity-75 small"><?= htmlspecialchars($user['name'] ?? '') ?> · <?= htmlspecialchars($user['email'] ?? '') ?> · <?= htmlspecialchars(ui_role_label($user['role'] ?? null)) ?></p>
         </div>
     </header>
@@ -59,7 +59,7 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
             <section class="card card-custom p-4 mb-4" aria-labelledby="verifyTitle">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                     <div>
-                        <h2 id="verifyTitle" class="h5 fw-bold mb-1"><i class="bi bi-envelope-check" aria-hidden="true"></i> <?= __('E-posta Doğrulama') ?></h2>
+                        <h2 id="verifyTitle" class="h5 fw-bold mb-1"><?= __('E-posta Doğrulama') ?></h2>
                         <?php if (!empty($emailVerified)): ?>
                             <p class="small mb-0 text-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= htmlspecialchars(__('{email} adresi doğrulandı.', ['email' => $user['email'] ?? ''])) ?></p>
                         <?php else: ?>
@@ -78,7 +78,7 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
 
         <!-- Parola Değiştir -->
         <section class="card card-custom p-4 mb-4" aria-labelledby="pwTitle">
-            <h2 id="pwTitle" class="h5 fw-bold mb-1"><i class="bi bi-key" aria-hidden="true"></i> <?= __('Parolayı Değiştir') ?></h2>
+            <h2 id="pwTitle" class="h5 fw-bold mb-1"><?= __('Parolayı Değiştir') ?></h2>
             <p class="small text-muted mb-3"><?= __('Güvenliğiniz için mevcut parolanızı da girmeniz gerekir. Değişiklikten sonra e-posta adresinize bilgilendirme gönderilir.') ?></p>
             <form action="/account/password" method="POST" class="row g-3" novalidate data-loading-text="<?= __('Kaydediliyor...') ?>">
                 <?= \App\Core\Security::csrfField() ?>
@@ -106,7 +106,7 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
 
         <!-- Hesabı Sil -->
         <section class="card card-custom p-4 border-danger-subtle" aria-labelledby="delTitle">
-            <h2 id="delTitle" class="h5 fw-bold text-danger mb-1"><i class="bi bi-trash" aria-hidden="true"></i> <?= __('Hesabımı Sil') ?></h2>
+            <h2 id="delTitle" class="h5 fw-bold text-danger mb-1"><?= __('Hesabımı Sil') ?></h2>
             <?php if ($isAdmin): ?>
                 <p class="small text-muted mb-0"><?= __('Yönetici hesabı buradan silinemez. Önce başka bir kullanıcıya yönetici rolü verilmelidir.') ?></p>
             <?php else: ?>

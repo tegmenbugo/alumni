@@ -56,12 +56,9 @@
                     <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
                         <div>
                             <?php $isOwnProfile = (\App\Middlewares\AuthMiddleware::id() === (int)$user['id']); ?>
-                            <span class="badge tag tag-gold mb-1">
-                                <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= __('Profil Düzenleme') ?>
-
-                            </span>
+                            <span class="eyebrow header-eyebrow on-light mb-1"><?= __('Profil Düzenleme') ?></span>
                             <h2 class="h4 fw-bold mb-0 text-dark"><?= $isOwnProfile ? __('Profilimi Düzenle') : __('Mezun Kaydını Güncelle') ?></h2>
-                            <small class="text-muted"><?= __('Kayıt No: #') ?><?= htmlspecialchars((string)$user['id']) ?></small>
+                            <small class="text-muted"><?= htmlspecialchars($user['name']) ?></small>
                         </div>
                         <a href="/users/<?= $user['id'] ?>" class="btn btn-sm btn-outline-primary"><?= __('Profil Detayı') ?></a>
                     </div>
@@ -140,7 +137,7 @@
                             <?= $fieldError('github_url') ?>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small" for="skills"><i class="bi bi-stars" aria-hidden="true"></i> <?= __('Yetenekler') ?></label>
+                            <label class="form-label fw-semibold small" for="skills"><?= __('Yetenekler') ?></label>
                             <input type="text" name="skills" id="skills" class="form-control<?= $fieldClass('skills') ?>" maxlength="700"
                                    placeholder="<?= __('Örn: PHP, SQL, Power BI, Proje Yönetimi') ?>" value="<?= htmlspecialchars((string)($skillsRaw ?? '')) ?>">
                             <div class="form-text"><?= __('Virgülle ayırın; en fazla {max} yetenek. Profilinizde rozet olarak görünür.', ['max' => \App\Models\Skill::MAX_PER_USER]) ?></div>

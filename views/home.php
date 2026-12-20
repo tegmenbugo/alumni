@@ -473,7 +473,7 @@
                         <?php endif; ?>
                     </div>
                     <div class="hero-signature mt-4">
-                        <i class="bi bi-stars" aria-hidden="true"></i> <?= __('Designed &amp; Developed by') ?>
+                        <?= __('Designed &amp; Developed by') ?>
                         <a href="https://github.com/tegmenbugo" target="_blank" rel="noopener" class="fw-bold"><?= __('Battal Buğra Karataş') ?></a>
                     </div>
                 </div>
@@ -617,7 +617,7 @@
                         <div class="d-flex justify-content-between align-items-center small">
                             <span class="text-muted"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars(__place($lj['location'] ?? 'İstanbul')) ?></span>
                             <?php if (!empty($lj['salary_min'])): ?>
-                                <span class="fw-semibold text-success"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?><?= (empty($lj['salary_max']) || $lj['salary_max'] != $lj['salary_min']) ? '+' : '' ?></span>
+                                <span class="text-salary"><?= htmlspecialchars(ui_money($lj['salary_min'], $lj['salary_currency'] ?? 'TRY')) ?><?= (empty($lj['salary_max']) || $lj['salary_max'] != $lj['salary_min']) ? '+' : '' ?></span>
                             <?php endif; ?>
                         </div>
                     </a>
@@ -765,7 +765,7 @@
         <div class="dev-console shadow-sm">
             <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                 <div>
-                    <h5 class="fw-bold mb-1"><i class="bi bi-tools" aria-hidden="true"></i> <?= __('Geliştirici & Mimari Kontrol Paneli') ?></h5>
+                    <h5 class="fw-bold mb-1"><?= __('Geliştirici & Mimari Kontrol Paneli') ?></h5>
                     <small class="text-muted"><?= __('Saf PHP 8.3 Nesne Yönelimli MVC Omurgası ve Canlı Uç Noktalar') ?></small>
                 </div>
                 <div class="d-flex gap-2">

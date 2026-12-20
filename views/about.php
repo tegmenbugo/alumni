@@ -143,7 +143,7 @@
                     ['bi-envelope-paper',   __('E-posta'),               __('Başvuru ve hesap bildirimleri Mailtrap e-posta API\'siyle gönderilir.')],
                     ['bi-currency-exchange', __('Döviz kurları'),        __('Maaşlar Avrupa Merkez Bankası kurlarıyla (Frankfurter API) çevrilir.')],
                     ['bi-braces',           __('REST API'),              __('Kullanıcılar, ilanlar ve başvurular için Swagger ile belgelenmiş JSON API.')],
-                    ['bi-rocket-takeoff',   __('Otomatik yayın'),        __('Docker + Coolify: her push\'ta deploy; GitHub Actions 500\'den fazla uçtan uca testi çalıştırır.')],
+                    ['bi-cloud-check',      __('Otomatik yayın'),        __('Docker + Coolify: her push\'ta deploy; GitHub Actions 500\'den fazla uçtan uca testi çalıştırır.')],
                 ] as [$icon, $title, $text]): ?>
                     <div class="tech-tile">
                         <span class="tech-icon"><i class="bi <?= $icon ?>" aria-hidden="true"></i></span>

@@ -45,11 +45,11 @@
     <?php
         $role = $user['role'] ?? 'alumnus';
         $roleTitle = match ($role) {
-            'admin'   => '<i class="bi bi-person-gear" aria-hidden="true"></i> ' . __('Sistem Yöneticisi Çalışma Alanı'),
-            'faculty' => '<i class="bi bi-easel2" aria-hidden="true"></i> ' . __('Akademisyen Kariyer & İlan Alanı'),
-            'alumnus' => '<i class="bi bi-mortarboard" aria-hidden="true"></i> ' . __('Mezun Kariyer & Ağ Alanı'),
-            'student' => '<i class="bi bi-book" aria-hidden="true"></i> ' . __('Öğrenci Staj & Kariyer Alanı'),
-            default   => '<i class="bi bi-person" aria-hidden="true"></i> ' . __('Kullanıcı Paneli'),
+            'admin'   => __('Sistem Yöneticisi Çalışma Alanı'),
+            'faculty' => __('Akademisyen Kariyer & İlan Alanı'),
+            'alumnus' => __('Mezun Kariyer & Ağ Alanı'),
+            'student' => __('Öğrenci Staj & Kariyer Alanı'),
+            default   => __('Kullanıcı Paneli'),
         };
     ?>
 
@@ -57,9 +57,7 @@
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill mb-2 text-wrap text-start lh-base">
-                        <?= $roleTitle ?>
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= $roleTitle ?></span>
                     <h1 class="h2 fw-bold mb-1"><?= __('Hoş Geldiniz,') ?> <?= htmlspecialchars($user['name']) ?></h1>
                     <p class="mb-0 opacity-75 small">
                         <i class="bi bi-book" aria-hidden="true"></i> <?= htmlspecialchars($user['department'] ?? 'Yönetim Bilişim Sistemleri') ?> ·
@@ -72,7 +70,7 @@
 
                     </a>
                     <?php if ($role === 'admin'): ?>
-                        <a href="/admin" class="btn btn-danger btn-sm fw-semibold px-3">
+                        <a href="/admin" class="btn btn-outline-light btn-sm fw-semibold px-3">
                             <i class="bi bi-shield-check" aria-hidden="true"></i> <?= __('Admin Paneli') ?>
 
                         </a>
@@ -120,7 +118,7 @@
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="card card-custom p-4 h-100">
-                    <div class="small text-muted fw-semibold"><i class="bi bi-shield-lock" aria-hidden="true"></i> <?= __('Hesap & Rol Yetkiniz') ?></div>
+                    <div class="card-caption"><?= __('Hesap & Rol Yetkiniz') ?></div>
                     <div class="h4 fw-bold mt-2 mb-1" style="color: var(--brand-ink);"><?= htmlspecialchars(ui_role_label($role)) ?></div>
                     <div class="small text-muted">
                         <?php if ($canPostJob && $canApplyJob): ?>
@@ -140,7 +138,7 @@
             <?php if ($canPostJob): ?>
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100">
-                        <div class="small text-muted fw-semibold"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Yayınladığım İlanlar') ?></div>
+                        <div class="card-caption"><?= __('Yayınladığım İlanlar') ?></div>
                         <div class="h4 fw-bold mt-2 mb-1" style="color: var(--brand-ink);"><?= count($myJobs) ?> <?= __('İlan ·') ?> <?= (int)$incomingCount ?> <?= __('Başvuru') ?></div>
                         <div class="mt-2">
                             <a href="/my-jobs" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('İlanlarımı & Adayları Yönet →') ?></a>
@@ -152,7 +150,7 @@
             <?php if ($canApplyJob): ?>
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100">
-                        <div class="small text-muted fw-semibold"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Başvurularım') ?></div>
+                        <div class="card-caption"><?= __('Başvurularım') ?></div>
                         <div class="h4 fw-bold mt-2 mb-1" style="color: var(--brand-ink);"><?= count($myApplications) ?> <?= __('Aktif Başvuru') ?></div>
                         <div class="mt-2">
                             <a href="/my-applications" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Başvuru Durumlarımı Gör →') ?></a>
@@ -163,8 +161,8 @@
 
             <div class="col-md-4">
                 <div class="card card-custom p-4 h-100">
-                    <div class="small text-muted fw-semibold"><i class="bi bi-person" aria-hidden="true"></i> <?= __('Kişisel Profil Bilgisi') ?></div>
-                    <div class="h5 fw-bold text-dark mt-2 mb-1"><?= htmlspecialchars($user['email'] ?? '—') ?></div>
+                    <div class="card-caption"><?= __('Kişisel Profil Bilgisi') ?></div>
+                    <div class="fw-semibold text-dark mt-2 mb-1 text-truncate" title="<?= htmlspecialchars($user['email'] ?? '') ?>"><?= htmlspecialchars($user['email'] ?? '—') ?></div>
                     <div class="small text-muted mb-2"><?= __('Mezuniyet / Dönem:') ?> <?= htmlspecialchars((string)($user['graduationYear'] ?? '—')) ?></div>
                     <a href="/users/<?= (int)$user['id'] ?>" class="btn btn-sm btn-outline-primary fw-semibold"><?= __('Profil Kartıma Git →') ?></a>
                 </div>
@@ -177,7 +175,7 @@
                 <?php if ($canApplyJob): ?>
                     <div class="card card-custom p-4 mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-inbox" aria-hidden="true"></i> <?= __('Son Başvurularım') ?></h5>
+                            <h5 class="fw-bold mb-0"><?= __('Son Başvurularım') ?></h5>
                             <a href="/my-applications" class="small text-decoration-none fw-semibold"><?= __('Tümünü Gör →') ?></a>
                         </div>
                         <?php if (!empty($myApplications)): ?>
@@ -203,7 +201,7 @@
                 <?php if ($canPostJob): ?>
                     <div class="card card-custom p-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-clipboard" aria-hidden="true"></i> <?= __('Yayındaki İlanlarım') ?></h5>
+                            <h5 class="fw-bold mb-0"><?= __('Yayındaki İlanlarım') ?></h5>
                             <a href="/my-jobs" class="small text-decoration-none fw-semibold"><?= __('Tümünü Yönet →') ?></a>
                         </div>
                         <?php if (!empty($myJobs)): ?>
@@ -231,7 +229,7 @@
             <div class="col-lg-5">
                 <div class="card card-custom p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Güncel Kariyer Fırsatları') ?></h5>
+                        <h5 class="fw-bold mb-0"><?= __('Güncel Kariyer Fırsatları') ?></h5>
                         <a href="/jobs" class="small text-decoration-none fw-semibold"><?= __('Portal →') ?></a>
                     </div>
                     <?php if (!empty($openJobs)): ?>

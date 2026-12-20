@@ -98,12 +98,9 @@
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div>
-                    <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
-                        <i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('İstanbul Üniversitesi Mezun Kariyer Merkezi') ?>
-
-                    </span>
+                    <span class="eyebrow header-eyebrow"><?= __('İstanbul Üniversitesi Mezun Kariyer Merkezi') ?></span>
                     <h1 class="h2 fw-bold mb-1"><?= __('İş & Staj İlanları Portalı') ?></h1>
-                    <p class="mb-0 opacity-75 small"><?= __('Mezunlarımızın ve partner teknoloji şirketlerinin güncel kariyer fırsatları.') ?></p>
+                    <p class="mb-0 opacity-75 small"><?= __('Mezunların ve işverenlerin paylaştığı güncel iş ve staj ilanları.') ?></p>
                 </div>
                 <?php $heroUser = \App\Middlewares\AuthMiddleware::user(); ?>
                 <?php if ($heroUser === null): ?>
@@ -305,7 +302,7 @@
                                 <?php if (!empty($job['salary_min'])): ?>
                                     <div class="small mb-2">
                                         <span class="text-muted"><i class="bi bi-cash-coin" aria-hidden="true"></i> <?= __('Maaş:') ?></span>
-                                        <strong class="text-success">
+                                        <strong class="text-salary">
                                             <?= ui_money($job['salary_min'], $job['salary_currency'] ?? 'TRY') ?>
                                             <?php if (!empty($job['salary_max']) && $job['salary_max'] != $job['salary_min']): ?>
                                                 – <?= ui_money($job['salary_max'], $job['salary_currency'] ?? 'TRY') ?>
@@ -360,7 +357,7 @@
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <form action="/jobs" method="POST"><?= \App\Core\Security::csrfField() ?>
                     <div class="modal-header bg-primary text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="newJobModalLabel"><i class="bi bi-briefcase" aria-hidden="true"></i> <?= __('Yeni Kariyer / Staj İlanı Yayınla') ?></h5>
+                        <h5 class="modal-title fw-bold" id="newJobModalLabel"><?= __('Yeni Kariyer / Staj İlanı Yayınla') ?></h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= __('Kapat') ?>"></button>
                     </div>
                     <div class="modal-body p-4 row g-3">
