@@ -22,20 +22,16 @@ if (!function_exists('ui_initials')) {
         return mb_strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[count($parts) - 1], 0, 1));
     }
 
-    /** İsme göre her zaman aynı kalan, marka paletine uygun avatar rengi (inline style). */
-    function ui_avatar_style(?string $seed): string
+    /**
+     * Baş harf avatarı (monogram) stili, inline. Hafta 14 sadeleştirme: isme göre 7 pastel renk (mavi, yeşil,
+     * pembe, mor...) yerine herkes için aynı sakin görünüm: açık lacivert-gri zemin, ince kenarlık, Fraunces
+     * ile lacivert baş harfler. Satır içi stil, sayfaların kendi avatar sınıflarındaki renk ve kenarlığı ezer.
+     * $seed artık kullanılmıyor; çağıran yerler değişmesin diye parametre korunuyor.
+     */
+    function ui_avatar_style(?string $seed = null): string
     {
-        $palette = [
-            ['#eff6ff', '#1d4ed8', '#bfdbfe'], // mavi
-            ['#eef2ff', '#4338ca', '#c7d2fe'], // indigo
-            ['#ecfdf5', '#047857', '#a7f3d0'], // yeşil
-            ['#fffbeb', '#b45309', '#fde68a'], // amber
-            ['#fdf2f8', '#be185d', '#fbcfe8'], // pembe
-            ['#f5f3ff', '#6d28d9', '#ddd6fe'], // mor
-            ['#f0f9ff', '#0369a1', '#bae6fd'], // gök mavisi
-        ];
-        [$bg, $fg, $border] = $palette[crc32(mb_strtolower(trim((string)$seed))) % count($palette)];
-        return "background:{$bg};color:{$fg};border-color:{$border};";
+        return 'background:#eef2f8;color:#1e3a8a;border:1px solid #d5ddeb;'
+            . 'font-family:var(--font-display);font-weight:600;letter-spacing:0.02em;';
     }
 
     /**

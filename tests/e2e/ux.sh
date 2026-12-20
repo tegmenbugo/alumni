@@ -181,4 +181,7 @@ ok "job status is plain text, not a green badge" "$(curl -s $B/jobs/1 | grep -c 
 ok "headings have no leading icons (jobs/1)" "$(curl -s $B/jobs/1 | grep -cE '<h[1-6][^>]*>\s*<i class="bi ')" 0
 ok "500 page has no emoji" "$(emoji_lines < src/Middlewares/ServerErrorGuardianMiddleware.php)" 0
 
+ok "initials avatars use one calm style (no pastel palette)" "$(curl -s $B/jobs | grep -c 'background:#fdf2f8\|background:#ecfdf5\|background:#f5f3ff\|background:#fffbeb')" 0
+ok "company initials use the monogram style" "$(curl -s $B/jobs | grep -c 'background:#eef2f8;color:#1e3a8a')" "$(curl -s $B/jobs | grep -c 'class="company-logo" style=')"
+
 summary
