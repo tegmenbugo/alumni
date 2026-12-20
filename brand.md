@@ -146,4 +146,12 @@ Bu tasarım rehberi, GitHub üzerindeki [VoltAgent/awesome-design-md](https://gi
 * **Şirket logoları (veriye bağlı):** `assets/img/logos/*.png` (128 px kare kutucuk). Logo yalnızca o şirket veride geçtiğinde (ilan veren şirket, mezunun çalıştığı şirket) gösterilir; "iş ortaklarımız" türünde bir logo duvarı yapılmaz. Eşleştirme `ui_company_logo()` ile büyük/küçük harf ve Türkçe karakterden bağımsızdır; logosu olmayan ve kurgusal (Demo) şirketler renkli baş harf rozetiyle görünür. Footer'da logoların ilgili şirketlere ait olduğu ve iş birliği anlamına gelmediği belirtilir.
 * **Ana sayfa metinleri kullanıcıya hitap eder:** Teknik ayrıntılar (Swagger, Guardian, Docker) Hakkında sayfasında ve yalnızca admin'e görünen geliştirici panelindedir.
 * **Emoji yok:** Tüm ikonlar Bootstrap Icons'tır (her işletim sisteminde aynı görünür).
+* **Hazır şablon görüntüsünden kaçınma (Hafta 14):**
+  * **Başlık üstü etiket:** Lacivert başlıkların üstünde ikonlu, yarı saydam "hap" rozet kullanılmaz; yerine altın, büyük harfli kısa etiket (`.eyebrow.header-eyebrow`, açık zeminde `.on-light`).
+  * **Başlıklarda ve form etiketlerinde ikon yok.** İkonlar butonlarda, menüde ve bilgi satırlarında (konum, tarih) kalır. LinkedIn/GitHub gibi marka ikonları istisnadır.
+  * **Uyarı kutuları paletten:** Bootstrap'ın turkuaz/sarı/kırmızı/yeşil kutuları yerine açık zemin, ince kenarlık ve solda 4 px renk çizgisi (bilgi lacivert, uyarı altın, başarı koyu yeşil, hata koyu kırmızı).
+  * **Tek renkli sayılar ve maaşlar:** İstatistikler ve maaşlar yeşil/turkuaz değil, koyu lacivert (`.admin-kpi`, `.text-salary`). Kart başlıkları ikonsuz, küçük, büyük harfli gri etiket (`.card-caption`).
+  * **Durum yazısı rozet değil:** İlan başlığında "● Başvuruya Açık" yeşil rozeti yerine küçük büyük harfli yazı, açık ilanda altın nokta.
+  * **Parıltı ve roket ikonları yok** (`bi-stars`, `bi-rocket`). Cam efektli kutular yerine ince çizgiyle ayrılan bölümler, koyu panellerde maddeler altın kısa çizgiyle (`.panel-list`).
+  * **Kullanıcıya teknik ifade gösterilmez:** "HTTP 201 Created", "Mailtrap Out Service", kayıt/kimlik numaraları, sunucudaki günlük dosyasının yolu arayüzden kaldırıldı. 500 sayfası 403/404 ile aynı dilde, emojisiz.
 
