@@ -865,6 +865,8 @@ Sistem mimarisine sunucu kararlılığını, hata izlenebilirliğini ve rol bazl
    * **Güvenli Hata Sözleşmesi:** Sistem şifrelerini veya sunucu dosya yollarını istemciye sızdırmadan gerekçeli (reason) ve benzersiz bir takip numaralı (`error_id`, örn: `ERR-A1B2C3D4`) yanıt döner.
    * **Derinlemesine Loglama:** Hatanın sınıfını, sebebini, kaynak dosyasını, satırını ve tam çağrı yığınını (stack trace) `logs/error.logs` dosyasına arşivler.
    * **Test Uç Noktası:** `GET /api/test-500` rotası üzerinden 5xx Guardian'ın devreye girişi anında test edilebilir.
+   * **Veritabanına ulaşılamazsa (Hafta 14):** `Database::connect()` hatayı ekrana düz metin yazıp çalışmayı durdurmaz, genel mesajlı bir `PDOException` fırlatır (ayrıntı ve dosya yolu yalnızca sunucu günlüğüne). Web sayfalarında 500 sayfası, API'de JSON hata, `GET /api/health`'te `503 unhealthy` döner. Önceden kullanıcı ham SQL hatasını görüyor, sağlık kontrolü de JSON yerine düz metin dönüyordu.
+   * **Görünüm (Hafta 14):** 500 sayfası 403/404 ile aynı lacivert-altın düzendedir; emoji ve günlük dosyasının yolu gösterilmez, takip numarası ve saat (İstanbul) gösterilir.
 
 4. **`AuthMiddleware` (`App\Middlewares\AuthMiddleware` - Kimlik Doğrulama & RBAC Bekçisi - Hafta 09):**
    * **İşlevi:** Oturum durumunu (`$_SESSION['user']`), kullanıcı rollerini (`guest`, `student`, `alumnus`, `faculty`, `admin`), kaynak sahipliğini (ownership) ve çıkar çatışması (conflict of interest) kurallarını Web ve REST API katmanlarında merkezi olarak denetler.
