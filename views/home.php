@@ -415,6 +415,7 @@
                 ['img' => 'hero-gate',        'pos' => '60% 40%', 'caption' => __('Beyazıt Kapısı · İstanbul Üniversitesi')],
                 ['img' => 'hero-campus',      'pos' => '50% 55%', 'caption' => __('Rektörlük Binası · Beyazıt Kampüsü')],
                 ['img' => 'hero-courtyard',   'pos' => '55% 60%', 'caption' => __('Kampüsten Süleymaniye\'ye')],
+                ['img' => 'hero-facade',      'pos' => '55% 65%', 'caption' => __('İstanbul Üniversitesi · Beyazıt Kampüsü')],
                 ['img' => 'hero-suleymaniye', 'pos' => '45% 60%', 'caption' => __('Süleymaniye ve Haliç')],
                 ['img' => 'hero-tower-night', 'pos' => '62% 55%', 'caption' => __('Beyazıt Kulesi')],
             ];

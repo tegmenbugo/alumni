@@ -129,7 +129,7 @@ ok "year chart rows link to the filtered directory" "$(echo "$HOME_HTML" | grep 
 ok "company chart lists as many companies as the stat says" "$(echo "$HOME_HTML" | sed -n '/id="companyChartModal"/,$p' | grep -c 'class="bar-row" href=')" "$(echo "$HOME_HTML" | grep -A1 'data-bs-target="#companyChartModal"' | grep -o 'stat-value">[0-9]*' | grep -o '[0-9]*$')"
 
 echo "== home hero slides"
-ok "hero has five photo slides" "$(echo "$HOME_HTML" | grep -cE 'class="hero-slide( |")')" 5
+ok "hero has six photo slides" "$(echo "$HOME_HTML" | grep -cE 'class="hero-slide( |")')" 6
 ok "hero photos change every 4 seconds" "$(echo "$HOME_HTML" | grep -c 'setInterval(tick, 4000)')" 1
 ok "only the first slide image loads with the page" "$(echo "$HOME_HTML" | grep -c -- "--img: url(")" 1
 MISSING=""

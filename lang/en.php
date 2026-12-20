@@ -1227,4 +1227,5 @@ return [
     'Son Başvuru Tarihi Geçti' => 'Application Deadline Passed',
     'Başvuruya Açık' => 'Open for Applications',
     'Başvurulara Kapandı' => 'Closed to Applications',
+    'İstanbul Üniversitesi · Beyazıt Kampüsü' => 'Istanbul University · Beyazit Campus',
 ];
