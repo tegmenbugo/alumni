@@ -250,7 +250,7 @@ class ApiJobController
         $uId = (int)$userId;
         if ($authUser['role'] !== 'admin' && (int)$authUser['id'] !== $uId) {
             AuthMiddleware::denyForbidden(
-                '🚫 Başka bir kullanıcı adına iş ilanı açamazsınız. Yalnızca kendi adınıza veya admin yetkisiyle ilan açabilirsiniz.',
+                'Başka bir kullanıcı adına iş ilanı açamazsınız. Yalnızca kendi adınıza veya admin yetkisiyle ilan açabilirsiniz.',
                 ['owner', 'admin'],
                 true
             );

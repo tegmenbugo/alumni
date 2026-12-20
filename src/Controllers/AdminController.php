@@ -218,7 +218,7 @@ class AdminController
         AuthMiddleware::startSession();
 
         $result = BackupService::create('manual');
-        $_SESSION[$result['success'] ? 'admin_flash_success' : 'admin_flash_error'] = '💾 ' . $result['message'];
+        $_SESSION[$result['success'] ? 'admin_flash_success' : 'admin_flash_error'] = '' . $result['message'];
 
         header('Location: /admin#backups-tab');
         exit;

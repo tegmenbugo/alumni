@@ -142,18 +142,18 @@ class MailtrapService
             : 'Mezun hesabınızla iş/staj ilanları yayınlayabilir ve diğer kariyer fırsatlarına başvurabilirsiniz.';
 
         $html = self::wrapHtmlLayout(
-            '🎓 Alumni Tracking System\'e Hoş Geldiniz!',
+            'Alumni Tracking System\'e Hoş Geldiniz!',
             "<p>Merhaba <strong>{$name}</strong>,</p>
              <p>İstanbul Üniversitesi Mezun Takip Sistemi'ne kaydınız <strong>{$role}</strong> rolüyle başarıyla tamamlandı.</p>
              <p>{$roleDesc}</p>
              <p style=\"margin-top:20px;\">
                 <a href=\"{$appUrl}/dashboard\" style=\"background:#2563eb;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
-                    📊 Kişisel Panelime Git
+                    Kişisel Panelime Git
                 </a>
              </p>"
         );
 
-        return self::send($email, $user['name'] ?? '', '🎓 Hoş Geldiniz · Alumni Tracking System', $html, '', 'User Registration');
+        return self::send($email, $user['name'] ?? '', 'Hoş Geldiniz · Alumni Tracking System', $html, '', 'User Registration');
     }
 
     /**
@@ -172,33 +172,33 @@ class MailtrapService
         // Adaya başvuru alındı onayı
         if ($appEmail !== '') {
             $htmlApplicant = self::wrapHtmlLayout(
-                '✅ Başvurunuz Alındı',
+                'Başvurunuz Alındı',
                 "<p>Merhaba <strong>{$appName}</strong>,</p>
                  <p><strong>{$company}</strong> bünyesindeki <strong>{$jobTitle}</strong> pozisyonuna yaptığınız başvuru başarıyla kaydedildi.</p>
                  <p>Başvurunuzun durumunu kişisel panelinizden takip edebilirsiniz.</p>
                  <p style=\"margin-top:20px;\">
                     <a href=\"{$appUrl}/my-applications\" style=\"background:#10b981;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
-                        📥 Başvurularımı Görüntüle
+                        Başvurularımı Görüntüle
                     </a>
                  </p>"
             );
-            $results['applicant'] = self::send($appEmail, $applicant['name'] ?? '', "✅ Başvurunuz Alındı: {$job['title']}", $htmlApplicant, '', 'Job Application Confirmation');
+            $results['applicant'] = self::send($appEmail, $applicant['name'] ?? '', "Başvurunuz Alındı: {$job['title']}", $htmlApplicant, '', 'Job Application Confirmation');
         }
 
         // İlan sahibine yeni aday bildirimi
         if ($jobOwner && !empty($jobOwner['email']) && $jobOwner['email'] !== $appEmail) {
             $ownerName = htmlspecialchars($jobOwner['name'] ?? 'İlan Sahibi');
             $htmlOwner = self::wrapHtmlLayout(
-                '📥 İlanınıza Yeni Başvuru Geldi',
+                'İlanınıza Yeni Başvuru Geldi',
                 "<p>Merhaba <strong>{$ownerName}</strong>,</p>
                  <p>Yayınladığınız <strong>{$jobTitle} ({$company})</strong> ilanına <strong>{$appName}</strong> tarafından yeni bir başvuru yapıldı.</p>
                  <p style=\"margin-top:20px;\">
                     <a href=\"{$appUrl}/my-jobs\" style=\"background:#1e3a8a;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
-                        📋 Adayı Değerlendir (İlan ID #{$jobId})
+                        Adayı Değerlendir (İlan ID #{$jobId})
                     </a>
                  </p>"
             );
-            $results['owner'] = self::send($jobOwner['email'], $jobOwner['name'] ?? '', "📥 Yeni Aday Başvurusu: {$job['title']}", $htmlOwner, '', 'New Applicant Alert');
+            $results['owner'] = self::send($jobOwner['email'], $jobOwner['name'] ?? '', "Yeni Aday Başvurusu: {$job['title']}", $htmlOwner, '', 'New Applicant Alert');
         }
 
         return $results;
@@ -280,7 +280,7 @@ class MailtrapService
         }
 
         $html = self::wrapHtmlLayout(
-            '🛡️ Hesap Yetki ve Durum Güncellemesi',
+            'Hesap Yetki ve Durum Güncellemesi',
             "<p>Merhaba <strong>{$name}</strong>,</p>
              <p>Sistem yöneticisi tarafından hesabınızın yetki ve erişim bilgileri güncellenmiştir:</p>
              <ul>
@@ -290,7 +290,7 @@ class MailtrapService
              <p>Bir sonraki oturumunuzda yeni yetkileriniz aktif olacaktır.</p>"
         );
 
-        return self::send($email, $user['name'] ?? '', '🛡️ Hesap Rol & Durum Güncellemesi · Alumni Tracking', $html, '', 'Admin Role Update');
+        return self::send($email, $user['name'] ?? '', 'Hesap Rol & Durum Güncellemesi · Alumni Tracking', $html, '', 'Admin Role Update');
     }
 
     /**
@@ -303,12 +303,12 @@ class MailtrapService
         $safeUrl = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
 
         $html = self::wrapHtmlLayout(
-            '🔐 Şifre Sıfırlama Talebi',
+            'Şifre Sıfırlama Talebi',
             "<p>Merhaba <strong>{$name}</strong>,</p>
              <p>Hesabınız için bir şifre sıfırlama talebi aldık. Yeni parolanızı belirlemek için aşağıdaki butona tıklayın:</p>
              <p style=\"margin-top:20px;\">
                 <a href=\"{$safeUrl}\" style=\"background:#2563eb;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
-                    🔑 Yeni Parola Belirle
+                    Yeni Parola Belirle
                 </a>
              </p>
              <p style=\"font-size:13px;color:#475569;\">Bu bağlantı <strong>{$ttlMinutes} dakika</strong> geçerlidir ve yalnızca <strong>bir kez</strong> kullanılabilir.</p>
@@ -322,7 +322,7 @@ class MailtrapService
             . "{$resetUrl}\n\n"
             . "Bu talebi siz yapmadıysanız bu e-postayı yok sayabilirsiniz.";
 
-        return self::send($email, $user['name'] ?? '', '🔐 Şifre Sıfırlama · Alumni Tracking System', $html, $text, 'Password Reset');
+        return self::send($email, $user['name'] ?? '', 'Şifre Sıfırlama · Alumni Tracking System', $html, $text, 'Password Reset');
     }
 
     /**
@@ -335,20 +335,20 @@ class MailtrapService
         $appUrl = rtrim((string)Env::get('APP_URL', 'http://localhost:8000'), '/');
 
         $html = self::wrapHtmlLayout(
-            '✅ Parolanız Değiştirildi',
+            'Parolanız Değiştirildi',
             "<p>Merhaba <strong>{$name}</strong>,</p>
              <p>Alumni Tracking System hesabınızın parolası <strong>" . \App\Core\Clock::now()->format('d.m.Y H:i') . "</strong> tarihinde başarıyla değiştirildi.</p>
              <p>Artık yeni parolanızla giriş yapabilirsiniz.</p>
              <p style=\"margin-top:20px;\">
                 <a href=\"{$appUrl}/login\" style=\"background:#10b981;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;\">
-                    🔑 Giriş Yap
+                    Giriş Yap
                 </a>
              </p>
              <hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\">
              <p style=\"font-size:12px;color:#64748b;\">Bu değişikliği siz yapmadıysanız hemen yeni bir şifre sıfırlama talebi oluşturun ve sistem yöneticisiyle iletişime geçin.</p>"
         );
 
-        return self::send($email, $user['name'] ?? '', '✅ Parolanız Değiştirildi · Alumni Tracking System', $html, '', 'Password Changed');
+        return self::send($email, $user['name'] ?? '', 'Parolanız Değiştirildi · Alumni Tracking System', $html, '', 'Password Changed');
     }
 
     /**
@@ -356,11 +356,11 @@ class MailtrapService
      */
     public static function sendTestEmail(string $toEmail, string $subject = '', string $message = ''): array
     {
-        $subject = trim($subject) !== '' ? trim($subject) : '🧪 Mailtrap Entegrasyon Testi · Alumni Tracking System';
+        $subject = trim($subject) !== '' ? trim($subject) : 'Mailtrap Entegrasyon Testi · Alumni Tracking System';
         $message = trim($message) !== '' ? trim($message) : 'Bu e-posta İstanbul Üniversitesi Mezun Takip Sistemi MailtrapService üzerinden başarıyla gönderilmiştir.';
 
         $html = self::wrapHtmlLayout(
-            '🧪 Mailtrap Bağlantı Testi Başarılı!',
+            'Mailtrap Bağlantı Testi Başarılı!',
             "<p>" . nl2br(htmlspecialchars($message)) . "</p>
              <hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\">
              <p style=\"color:#64748b;font-size:12px;\">Gönderim Zamanı: " . \App\Core\Clock::now()->format('Y-m-d H:i:s') . "</p>"
@@ -600,7 +600,7 @@ class MailtrapService
             . "<body style=\"margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;\">"
             . "<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;\">"
             . "<div style=\"background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);padding:24px;color:#ffffff;\">"
-            . "<div style=\"font-size:12px;opacity:0.85;margin-bottom:4px;\">🏛️ İstanbul Üniversitesi · Alumni Tracking System</div>"
+            . "<div style=\"font-size:12px;opacity:0.85;margin-bottom:4px;\">İstanbul Üniversitesi · Alumni Tracking System</div>"
             . "<h2 style=\"margin:0;font-size:20px;\">{$title}</h2>"
             . "</div>"
             . "<div style=\"padding:24px;line-height:1.6;font-size:15px;\">{$content}</div>"
